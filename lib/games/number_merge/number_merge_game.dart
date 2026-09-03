@@ -1,0 +1,187 @@
+import 'dart:math';
+
+enum MergeDirection { up, down, left, right }
+
+/// An immutable tile on the board. [id] stays stable while a tile slides, so
+/// the UI can animate it; merged tiles reuse the left/up tile's id (with a
+/// pop animation) and spawned tiles get fresh ids.
+class MergeCell {
+  const MergeCell({required this.id, required this.value});
+
+  final int id;
+  final int value;
+}
+
+class MoveResult {
+  const MoveResult({required this.moved, required this.gained});
+
+  final bool moved;
+  final int gained;
+}
+
+/// Pure 4×4 tile-merge board (the "Number Merge" game).
+///
+/// Movement, merging, win/lose detection and undo are deterministic and
+/// unit-testable; the screen owns gestures and animations.
+class NumberMergeBoard {
+  NumberMergeBoard({Random? random}) : _random = random ?? Random() {
+    reset();
+  }
+
+  static const int size = 4;
+  static const int winValue = 2048;
+
+  final Random _random;
+
+  /// Row-major cells; `null` is an empty cell.
+  List<MergeCell?> cells = List<MergeCell?>.filled(size * size, null);
+  int score = 0;
+  bool hasWon = false;
+  int _nextId = 1;
+  List<MergeCell?>? _lastSnapshot;
+
+  /// When false, no tile is spawned after a successful move (test seam).
+  bool autoSpawn = true;
+
+  MergeCell? cellAt(int row, int col) => cells[row * size + col];
+  int? valueAt(int row, int col) => cells[row * size + col]?.value;
+
+  int get emptyCount => cells.where((c) => c == null).length;
+
+  bool get canMove => emptyCount > 0 || _hasMergeablePair();
+
+  bool get isGameOver => !canMove;
+
+  MergeCell _newCell(int value) => MergeCell(id: _nextId++, value: value);
+
+  void reset() {
+    cells = List<MergeCell?>.filled(size * size, null);
+    score = 0;
+    hasWon = false;
+    _nextId = 1;
+    _lastSnapshot = null;
+    _spawn();
+    _spawn();
+  }
+
+  void takeSnapshot() {
+    _lastSnapshot = List<MergeCell?>.from(cells);
+  }
+
+  /// Restores the snapshot taken before the last move (single-step undo).
+  bool undo() {
+    final snap = _lastSnapshot;
+    if (snap == null) return false;
+    cells = snap;
+    _lastSnapshot = null;
+    return true;
+  }
+
+  MoveResult move(MergeDirection direction) {
+    takeSnapshot();
+    final before = List<MergeCell?>.from(cells);
+    var gained = 0;
+
+    for (var line = 0; line < size; line++) {
+      final raw = _lineCells(direction, line);
+      final merged = _mergeLine(raw);
+      gained += merged.$2;
+      _writeLine(direction, line, merged.$1);
+    }
+
+    final moved = !_listEquals(before, cells);
+    if (moved) {
+      score += gained;
+      if (autoSpawn) _spawn();
+      if (!hasWon && cells.any((c) => c != null && c.value >= winValue)) {
+        hasWon = true;
+      }
+    } else {
+      _lastSnapshot = null;
+    }
+    return MoveResult(moved: moved, gained: gained);
+  }
+
+  /// Extracts one line (row or column) in movement order.
+  List<MergeCell?> _lineCells(MergeDirection direction, int line) {
+    switch (direction) {
+      case MergeDirection.left:
+        return [for (var c = 0; c < size; c++) cellAt(line, c)];
+      case MergeDirection.right:
+        return [for (var c = size - 1; c >= 0; c--) cellAt(line, c)];
+      case MergeDirection.up:
+        return [for (var r = 0; r < size; r++) cellAt(r, line)];
+      case MergeDirection.down:
+        return [for (var r = size - 1; r >= 0; r--) cellAt(r, line)];
+    }
+  }
+
+  void _writeLine(MergeDirection direction, int line, List<MergeCell?> values) {
+    for (var i = 0; i < size; i++) {
+      switch (direction) {
+        case MergeDirection.left:
+          cells[line * size + i] = values[i];
+        case MergeDirection.right:
+          cells[line * size + (size - 1 - i)] = values[i];
+        case MergeDirection.up:
+          cells[i * size + line] = values[i];
+        case MergeDirection.down:
+          cells[(size - 1 - i) * size + line] = values[i];
+      }
+    }
+  }
+
+  /// Compacts a line (empties removed) and merges equal neighbours once each.
+  /// Returns the compacted line and points gained.
+  (List<MergeCell?>, int) _mergeLine(List<MergeCell?> raw) {
+    final values = raw.whereType<MergeCell>().toList();
+    final result = <MergeCell?>[];
+    var gained = 0;
+    var i = 0;
+    while (i < values.length) {
+      if (i + 1 < values.length && values[i].value == values[i + 1].value) {
+        final merged = _newCell(values[i].value * 2);
+        result.add(merged);
+        gained += merged.value;
+        i += 2;
+      } else {
+        result.add(values[i]);
+        i++;
+      }
+    }
+    while (result.length < size) {
+      result.add(null);
+    }
+    return (result, gained);
+  }
+
+  bool _hasMergeablePair() {
+    for (var r = 0; r < size; r++) {
+      for (var c = 0; c < size; c++) {
+        final v = valueAt(r, c);
+        if (v == null) continue;
+        if (c + 1 < size && valueAt(r, c + 1) == v) return true;
+        if (r + 1 < size && valueAt(r + 1, c) == v) return true;
+      }
+    }
+    return false;
+  }
+
+  void _spawn() {
+    final empties = <int>[];
+    for (var i = 0; i < cells.length; i++) {
+      if (cells[i] == null) empties.add(i);
+    }
+    if (empties.isEmpty) return;
+    final index = empties[_random.nextInt(empties.length)];
+    cells[index] = _newCell(_random.nextDouble() < 0.9 ? 2 : 4);
+  }
+
+  bool _listEquals(List<MergeCell?> a, List<MergeCell?> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i]?.id != b[i]?.id || a[i]?.value != b[i]?.value) return false;
+    }
+    return true;
+  }
+}
