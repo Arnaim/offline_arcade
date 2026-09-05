@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../app/theme/app_colors.dart';
 import '../core/models/game_definition.dart';
 import '../core/widgets/game_cards.dart';
 import 'game_registry.dart';
@@ -41,6 +42,7 @@ class _GamesScreenState extends State<GamesScreen> {
               children: [
                 _CategoryChip(
                   label: 'All',
+                  accent: Theme.of(context).colorScheme.primary,
                   selected: _filter == null,
                   onTap: () => setState(() => _filter = null),
                 ),
@@ -48,6 +50,8 @@ class _GamesScreenState extends State<GamesScreen> {
                   _CategoryChip(
                     label: category.label,
                     icon: category.icon,
+                    accent: AppColors
+                        .categoryAccents[GameCategory.values.indexOf(category)],
                     selected: _filter == category,
                     onTap: () => setState(() => _filter = category),
                   ),
@@ -77,23 +81,29 @@ class _GamesScreenState extends State<GamesScreen> {
 class _CategoryChip extends StatelessWidget {
   const _CategoryChip({
     required this.label,
+    required this.accent,
     required this.selected,
     required this.onTap,
     this.icon,
   });
 
   final String label;
+  final Color accent;
   final bool selected;
   final VoidCallback onTap;
   final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: const EdgeInsets.only(right: 8),
       child: Material(
-        color: selected ? scheme.primary : scheme.surfaceContainer,
+        color: selected
+            ? accent
+            : isDark
+                ? Colors.white.withValues(alpha: 0.06)
+                : accent.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
@@ -106,7 +116,7 @@ class _CategoryChip extends StatelessWidget {
                   Icon(
                     icon,
                     size: 16,
-                    color: selected ? scheme.onPrimary : scheme.onSurfaceVariant,
+                    color: selected ? Colors.white : accent,
                   ),
                   const SizedBox(width: 6),
                 ],
@@ -114,7 +124,7 @@ class _CategoryChip extends StatelessWidget {
                   label,
                   style: TextStyle(
                     fontWeight: FontWeight.w700,
-                    color: selected ? scheme.onPrimary : scheme.onSurface,
+                    color: selected ? Colors.white : accent,
                   ),
                 ),
               ],

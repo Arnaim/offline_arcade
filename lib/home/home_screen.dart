@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../app/theme/app_colors.dart';
 import '../core/models/game_definition.dart';
 import '../core/widgets/game_cards.dart';
 import '../games/game_registry.dart';
@@ -23,12 +24,22 @@ class HomeScreen extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
         children: [
-          Text(
-            'OFFLINE ARCADE',
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 1.2,
-                ),
+          ShaderMask(
+            shaderCallback: (bounds) => const LinearGradient(
+              colors: [
+                AppColors.seed,
+                Color(0xFFEC4899),
+                Color(0xFFF97316),
+              ],
+            ).createShader(bounds),
+            child: Text(
+              'OFFLINE ARCADE',
+              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1.2,
+                    color: Colors.white,
+                  ),
+            ),
           ),
           const SizedBox(height: 2),
           Text(
@@ -36,7 +47,7 @@ class HomeScreen extends StatelessWidget {
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w600,
-              color: scheme.onSurfaceVariant,
+              color: scheme.primary,
             ),
           ),
           const SizedBox(height: 4),

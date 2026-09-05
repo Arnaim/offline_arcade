@@ -10,6 +10,10 @@ No internet, no accounts, no cloud services, no ads. Every score, statistic,
 level and setting lives on the device — the app works in airplane mode, on
 power outages, in waiting rooms, anywhere.
 
+## Demo
+
+![App demo](demo.jpeg)
+
 ## Games
 
 | # | Game | Category | What you do |
@@ -81,4 +85,3 @@ fvm flutter analyze
 Only two packages are used beyond the Flutter SDK:
 [`shared_preferences`](https://pub.dev/packages/shared_preferences) for local
 storage and `flutter_lints` for analysis.
-# offline_arcade
