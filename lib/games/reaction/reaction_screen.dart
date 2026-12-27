@@ -128,6 +128,9 @@ class _ReactionScreenState extends GameScreenState<ReactionScreen> {
     final bestLabel =
         _bestMs != null ? 'Best $_bestMs ms' : null;
     return GameScaffold(
+      paused: manualPaused,
+      onPauseToggle: (!_game.isComplete) ? toggleManualPause : null,
+      pauseMessage: 'Reaction trials restart after a pause to keep timings fair.',
       title: 'Reaction',
       gameId: ReactionScreen.gameId,
       bestLabel: bestLabel,

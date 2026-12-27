@@ -132,6 +132,8 @@ class _ColorMatchScreenState extends GameScreenState<ColorMatchScreen> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return GameScaffold(
+      paused: manualPaused,
+      onPauseToggle: (!_game.finished) ? toggleManualPause : null,
       title: 'Color Match',
       gameId: ColorMatchScreen.gameId,
       bestLabel: _bestScore > 0 ? 'Best $_bestScore' : null,

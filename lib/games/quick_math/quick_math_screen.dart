@@ -172,6 +172,8 @@ class _QuickMathScreenState extends GameScreenState<QuickMathScreen> {
     final scheme = Theme.of(context).colorScheme;
     final question = _game.current!;
     return GameScaffold(
+      paused: manualPaused,
+      onPauseToggle: (!_game.finished) ? toggleManualPause : null,
       title: 'Quick Math',
       gameId: QuickMathScreen.gameId,
       bestLabel: _bestScore > 0 ? 'Best $_bestScore' : null,

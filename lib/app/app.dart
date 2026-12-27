@@ -20,6 +20,10 @@ class OfflineGamesApp extends StatelessWidget {
           theme: AppTheme.light(),
           darkTheme: AppTheme.dark(),
           themeMode: SettingsController.instance.themeMode,
+          builder: (context, child) {
+            final media = MediaQuery.of(context);
+            return MediaQuery(data: media.copyWith(disableAnimations: media.disableAnimations || SettingsController.instance.reducedMotion), child: child ?? const SizedBox.shrink());
+          },
           home: const AppShell(),
         );
       },

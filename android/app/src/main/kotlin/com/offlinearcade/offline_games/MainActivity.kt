@@ -87,7 +87,7 @@ private class ArcadeAudio(private val context: Context) {
         if (!closed) {
             focus = change == AudioManager.AUDIOFOCUS_GAIN
             if (focus) {
-                pool.autoResume()
+                if (active && effectsEnabled) pool.autoResume()
                 updateMusic()
             } else {
                 music?.pause()
@@ -165,7 +165,7 @@ private class ArcadeAudio(private val context: Context) {
                 music?.isLooping = true
             }
             music?.setVolume(musicVolume, musicVolume)
-            music?.start()
+            if (music?.isPlaying == false) music?.start()
         } else {
             music?.pause()
         }

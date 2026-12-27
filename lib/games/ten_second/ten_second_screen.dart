@@ -350,6 +350,8 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
   Widget build(BuildContext context) {
     final spec = _spec!;
     return GameScaffold(
+      paused: manualPaused,
+      onPauseToggle: (_phase != _RoundPhase.finished) ? toggleManualPause : null,
       title: '10 Second Challenge',
       gameId: TenSecondScreen.gameId,
       bestLabel: _bestScore > 0 ? 'Best $_bestScore' : null,

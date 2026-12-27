@@ -18,12 +18,21 @@ class GameScaffold extends StatefulWidget {
     required this.gameId,
     this.bestLabel,
     required this.child,
+    this.paused = false,
+    this.trackPaused = false,
+    this.onPauseToggle,
+    this.pauseMessage = 'Resume when you are ready.',
   });
 
   final String title;
   final String gameId;
   final String? bestLabel;
   final Widget child;
+  final bool paused;
+  final bool trackPaused;
+  bool get timePaused => paused || trackPaused;
+  final VoidCallback? onPauseToggle;
+  final String pauseMessage;
 
   @override
   State<GameScaffold> createState() => _GameScaffoldState();
@@ -43,8 +52,20 @@ class _GameScaffoldState extends State<GameScaffold> with WidgetsBindingObserver
   }
 
   @override
+  void didUpdateWidget(covariant GameScaffold oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.timePaused != widget.timePaused) {
+      if (widget.timePaused) {
+        _foregroundTime.stop();
+      } else if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
+        _foregroundTime.start();
+      }
+    }
+  }
+
+  @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
+    if (state == AppLifecycleState.resumed && !widget.timePaused) {
       _foregroundTime.start();
     } else {
       _foregroundTime.stop();
@@ -93,6 +114,9 @@ class _GameScaffoldState extends State<GameScaffold> with WidgetsBindingObserver
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
+                  if (widget.onPauseToggle != null && !widget.paused) IconButton(
+                    tooltip: 'Pause game', onPressed: widget.onPauseToggle, icon: const Icon(Icons.pause_circle_outline),
+                  ),
                   if (widget.bestLabel != null) ...[
                     const SizedBox(width: 8),
                     Container(
@@ -128,7 +152,17 @@ class _GameScaffoldState extends State<GameScaffold> with WidgetsBindingObserver
                   Theme.of(context).brightness == Brightness.dark,
                   widget.gameId,
                 ))),
-                widget.child,
+                ExcludeSemantics(excluding: widget.paused, child: AbsorbPointer(absorbing: widget.paused, child: widget.child)),
+                if (widget.paused) ColoredBox(color: const Color(0xF010101C), child: Center(child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(20), child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(Icons.pause_circle_outline, color: accent, size: 56),
+                    const Text('PAUSED', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 28)),
+                    const SizedBox(height: 8),
+                    Text(widget.pauseMessage, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70)),
+                    const SizedBox(height: 20),
+                    FilledButton.icon(onPressed: widget.onPauseToggle, icon: const Icon(Icons.play_arrow), label: const Text('Resume')),
+                  ]),
+                ))),
               ],
             )),
           ],

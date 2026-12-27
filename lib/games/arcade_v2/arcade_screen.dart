@@ -108,9 +108,11 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
         engine.won = false;
       }
     });
-    if (engine.score > before) {
+    final tone = engine.takeTone();
+    if (tone != null) SoundService.pad(tone);
+    if (engine.score > before && tone == null) {
       SoundService.correct();
-    } else if (feedback && !engine.finished) {
+    } else if (feedback && !engine.finished && tone == null) {
       SoundService.tap();
     }
     if (feedback || engine.finished || engine.score != before) _persist();
@@ -200,6 +202,7 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
     final scheme = Theme.of(context).colorScheme;
     return GameScaffold(
       title: widget.playerLabel ?? engine.title, gameId: engine.id,
+      trackPaused: _paused,
       bestLabel: _best == null ? null : 'Best $_best',
       child: engine.finished ? GameResultPanel(
         data: GameResultData(title: widget.goal != null ? (engine.won ? 'GOAL REACHED' : 'TRY AGAIN') : (widget.returnResult ? 'RUN COMPLETE' : (engine.won ? 'VICTORY' : 'GAME OVER')),

@@ -154,6 +154,8 @@ class _MemoryGridScreenState extends GameScreenState<MemoryGridScreen> {
   @override
   Widget build(BuildContext context) {
     return GameScaffold(
+      paused: manualPaused,
+      onPauseToggle: (_game.phase != MemoryGridPhase.done) ? toggleManualPause : null,
       title: 'Memory Grid',
       gameId: MemoryGridScreen.gameId,
       bestLabel: _bestLevel != null ? 'Best Lv $_bestLevel' : null,

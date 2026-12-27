@@ -118,6 +118,8 @@ class _OddOneOutScreenState extends GameScreenState<OddOneOutScreen> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return GameScaffold(
+      paused: manualPaused,
+      onPauseToggle: (!_game.finished) ? toggleManualPause : null,
       title: 'Odd One Out',
       gameId: OddOneOutScreen.gameId,
       bestLabel: _bestLevel != null ? 'Best Lv $_bestLevel' : null,

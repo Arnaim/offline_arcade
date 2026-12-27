@@ -8,6 +8,19 @@ import 'package:flutter/material.dart';
 abstract class GameScreenState<T extends StatefulWidget> extends State<T>
     with WidgetsBindingObserver {
   bool _backgrounded = false;
+  bool _manualPaused = false;
+  bool get manualPaused => _manualPaused;
+
+  void toggleManualPause() {
+    if (!mounted || _backgrounded) return;
+    if (_manualPaused) {
+      setState(() => _manualPaused = false);
+      handleAppResumed();
+    } else {
+      setState(() => _manualPaused = true);
+      handleAppPaused();
+    }
+  }
 
   @override
   void initState() {
@@ -28,10 +41,10 @@ abstract class GameScreenState<T extends StatefulWidget> extends State<T>
         state == AppLifecycleState.hidden || state == AppLifecycleState.detached) {
       if (_backgrounded) return;
       _backgrounded = true;
-      handleAppPaused();
+      if (!_manualPaused) handleAppPaused();
     } else if (state == AppLifecycleState.resumed && _backgrounded) {
       _backgrounded = false;
-      handleAppResumed();
+      if (!_manualPaused) handleAppResumed();
     }
   }
 

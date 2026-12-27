@@ -25,6 +25,7 @@ abstract class ArcadeEngine {
   void cancelDrag() {}
   void longPress(Offset p) {}
   void command(String label) {}
+  int? takeTone() => null;
   void paint(Canvas canvas);
   String? save() => null;
   bool restore(String data) => false;

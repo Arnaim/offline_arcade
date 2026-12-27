@@ -131,6 +131,8 @@ class _ConnectScreenState extends GameScreenState<ConnectScreen> {
   @override
   Widget build(BuildContext context) {
     return GameScaffold(
+      paused: manualPaused,
+      onPauseToggle: (!_game.finished) ? toggleManualPause : null,
       title: 'Connect',
       gameId: ConnectScreen.gameId,
       bestLabel: _bestScore > 0 ? 'Best $_bestScore' : null,

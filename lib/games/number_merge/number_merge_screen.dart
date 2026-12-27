@@ -124,6 +124,8 @@ class _NumberMergeScreenState extends GameScreenState<NumberMergeScreen> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return GameScaffold(
+      paused: manualPaused,
+      onPauseToggle: (!_gameOver) ? toggleManualPause : null,
       title: 'Number Merge',
       gameId: NumberMergeScreen.gameId,
       bestLabel: _bestScore > 0 ? 'Best $_bestScore' : null,

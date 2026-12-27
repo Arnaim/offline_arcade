@@ -10,6 +10,8 @@ class SimonSaysEngine extends ArcadeEngine {
   int input=0, displayIndex=0;
   double elapsed=0, flash=0;
   int? highlighted;
+  int? _pendingTone;
+  @override int? takeTone() { final tone = _pendingTone; _pendingTone = null; return tone; }
   bool showing=true;
   @override String get id=>'simon_says';
   @override String get title=>'Simon Says';
@@ -22,7 +24,7 @@ class SimonSaysEngine extends ArcadeEngine {
   double get beat=>math.max(0.32,0.78-(stage-1)*0.035);
 
   @override void reset() {
-    score=0;stage=1;finished=false;won=false;sequence.clear();sequence.add(random.nextInt(4));_show();
+    score=0;stage=1;finished=false;won=false;_pendingTone=null;sequence.clear();sequence.add(random.nextInt(4));_show();
   }
   void _show() {
     showing=true;input=0;displayIndex=0;elapsed=0;highlighted=null;flash=0;
@@ -37,7 +39,9 @@ class SimonSaysEngine extends ArcadeEngine {
       if(displayIndex>sequence.length) {
         showing=false;highlighted=null;elapsed=0;
       } else {
-        highlighted=displayIndex==0 || elapsed>beat*0.65?null:sequence[displayIndex-1];
+        final next=displayIndex==0 || elapsed>beat*0.65?null:sequence[displayIndex-1];
+        if (next != null && next != highlighted) _pendingTone=next;
+        highlighted=next;
       }
     } else if(flash>0) {
       flash=math.max(0.0,flash-seconds);
@@ -46,7 +50,7 @@ class SimonSaysEngine extends ArcadeEngine {
   }
   void select(int pad) {
     if(showing || finished || pad<0 || pad>3)return;
-    highlighted=pad;flash=0.18;
+    highlighted=pad;flash=0.18;_pendingTone=pad;
     if(pad!=sequence[input]) {finished=true;return;}
     input++;
     if(input==sequence.length) {

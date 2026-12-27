@@ -145,6 +145,8 @@ class _NumberRushScreenState extends GameScreenState<NumberRushScreen> {
   @override
   Widget build(BuildContext context) {
     return GameScaffold(
+      paused: manualPaused,
+      onPauseToggle: (!_game.finished) ? toggleManualPause : null,
       title: 'Number Rush',
       gameId: NumberRushScreen.gameId,
       bestLabel: _bestScore > 0 ? 'Best $_bestScore' : null,

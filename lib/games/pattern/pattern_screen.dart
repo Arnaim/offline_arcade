@@ -123,6 +123,8 @@ class _PatternScreenState extends GameScreenState<PatternScreen> {
     final scheme = Theme.of(context).colorScheme;
     final question = _game.current!;
     return GameScaffold(
+      paused: manualPaused,
+      onPauseToggle: (!_game.finished) ? toggleManualPause : null,
       title: 'Pattern',
       gameId: PatternScreen.gameId,
       bestLabel: _bestLevel != null ? 'Best Lv $_bestLevel' : null,
