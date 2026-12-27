@@ -96,6 +96,7 @@ class _GameScaffoldState extends State<GameScaffold> with WidgetsBindingObserver
                   if (widget.bestLabel != null) ...[
                     const SizedBox(width: 8),
                     Container(
+                      constraints: const BoxConstraints(maxWidth: 112),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 12,
                         vertical: 6,
@@ -106,6 +107,8 @@ class _GameScaffoldState extends State<GameScaffold> with WidgetsBindingObserver
                       ),
                       child: Text(
                         widget.bestLabel!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,

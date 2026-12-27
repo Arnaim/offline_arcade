@@ -206,6 +206,7 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
             score: engine.score, bestLabel: widget.returnResult ? null : 'Best ${_best ?? engine.score}',
             isNewBest: _newBest, stats: [('Stage', '${engine.stage}'), if (widget.goal != null) ('Goal', '${widget.goal}')]),
         playAgainLabel: widget.returnResult ? 'Continue' : 'Play Again',
+        showHome: !widget.returnResult,
         onPlayAgain: () {
           if (_saving) return;
           if (widget.returnResult) {
@@ -294,17 +295,18 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
                     onPressed: () => _act(() => engine.command(control)), child: Text(control)),
             ]),
           if (engine.id == 'brick_breaker' && _started && !_paused)
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onHorizontalDragStart: (d) => _act(() => engine.pointer(Offset(d.localPosition.dx / (context.size?.width ?? 300) * 100, 90)), feedback: false),
-              onHorizontalDragUpdate: (d) {
-                final width = context.size?.width ?? 300;
-                _act(() => engine.pointer(Offset(d.localPosition.dx / width * 100, 90)), feedback: false);
-              },
-              child: Container(height: 48, width: double.infinity, alignment: Alignment.center,
-                decoration: BoxDecoration(color: scheme.surfaceContainer, borderRadius: BorderRadius.circular(6)),
-                child: const Text('←   DRAG TO STEER   →', style: TextStyle(fontWeight: FontWeight.w800))),
-            ),
+            LayoutBuilder(builder: (context, box) {
+              void steer(Offset p) => _act(() => engine.pointer(Offset(p.dx / box.maxWidth * 100, 90)), feedback: false);
+              return GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTapDown: (d) => steer(d.localPosition),
+                onHorizontalDragStart: (d) => steer(d.localPosition),
+                onHorizontalDragUpdate: (d) => steer(d.localPosition),
+                child: Container(height: 48, width: double.infinity, alignment: Alignment.center,
+                  decoration: BoxDecoration(color: scheme.surfaceContainer, borderRadius: BorderRadius.circular(6)),
+                  child: const Text('←   DRAG TO STEER   →', style: TextStyle(fontWeight: FontWeight.w800))),
+              );
+            }),
           const SizedBox(height: 4),
           Wrap(spacing: 8, alignment: WrapAlignment.center, children: [
             if (_started && !_paused) TextButton.icon(onPressed: _pause, icon: const Icon(Icons.pause), label: const Text('Pause')),

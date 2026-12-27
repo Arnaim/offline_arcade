@@ -52,7 +52,8 @@ void main() {
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
     expect(find.text('Sound effects').hitTestable(), findsOneWidget);
-    expect(find.text('Reset statistics'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Reset statistics'), 150);
+    expect(find.text('Reset statistics').hitTestable(), findsOneWidget);
 
     // Back to Home.
     await tester.pageBack();

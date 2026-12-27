@@ -30,6 +30,7 @@ class _NumberMergeScreenState extends GameScreenState<NumberMergeScreen> {
   bool _gameOver = false;
   bool _wonFlash = false;
   int _lastGain = 0;
+  Offset _swipeDelta = Offset.zero;
 
   @override
   void initState() {
@@ -184,13 +185,18 @@ class _NumberMergeScreenState extends GameScreenState<NumberMergeScreen> {
                     builder: (context, constraints) {
                       return GestureDetector(
                         behavior: HitTestBehavior.opaque,
-                        onHorizontalDragEnd: (details) {
-                          final v = details.primaryVelocity ?? 0;
-                          _onSwipe(v < 0 ? MergeDirection.left : MergeDirection.right);
-                        },
-                        onVerticalDragEnd: (details) {
-                          final v = details.primaryVelocity ?? 0;
-                          _onSwipe(v < 0 ? MergeDirection.up : MergeDirection.down);
+                        onPanStart: (_) => _swipeDelta = Offset.zero,
+                        onPanUpdate: (details) => _swipeDelta += details.delta,
+                        onPanCancel: () => _swipeDelta = Offset.zero,
+                        onPanEnd: (_) {
+                          final delta = _swipeDelta;
+                          _swipeDelta = Offset.zero;
+                          if (delta.distance < 16) return;
+                          if (delta.dx.abs() > delta.dy.abs()) {
+                            _onSwipe(delta.dx < 0 ? MergeDirection.left : MergeDirection.right);
+                          } else {
+                            _onSwipe(delta.dy < 0 ? MergeDirection.up : MergeDirection.down);
+                          }
                         },
                         child: _Board(
                           board: _board,
@@ -208,13 +214,14 @@ class _NumberMergeScreenState extends GameScreenState<NumberMergeScreen> {
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
               child: Wrap(
                 alignment: WrapAlignment.center,
+                spacing: 6,
+                runSpacing: 6,
                 children: [
                   IconButton.filledTonal(
                     tooltip: 'Undo',
                     onPressed: _undo,
                     icon: const Icon(Icons.undo),
                   ),
-                  const SizedBox(width: 12),
                   IconButton.filledTonal(
                     tooltip: 'Restart',
                     onPressed: () {
@@ -223,7 +230,6 @@ class _NumberMergeScreenState extends GameScreenState<NumberMergeScreen> {
                     },
                     icon: const Icon(Icons.refresh),
                   ),
-                  const SizedBox(width: 12),
                   IconButton.filledTonal(
                     tooltip: 'Move left',
                     onPressed: () => _onSwipe(MergeDirection.left),

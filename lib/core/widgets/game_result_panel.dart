@@ -37,12 +37,14 @@ class GameResultPanel extends StatelessWidget {
     required this.onPlayAgain,
     required this.onHome,
     this.playAgainLabel = 'Play Again',
+    this.showHome = true,
   });
 
   final GameResultData data;
   final VoidCallback onPlayAgain;
   final VoidCallback onHome;
   final String playAgainLabel;
+  final bool showHome;
 
   @override
   Widget build(BuildContext context) {
@@ -136,6 +138,7 @@ class GameResultPanel extends StatelessWidget {
                     label: Text(playAgainLabel),
                   ),
                 ),
+                if (showHome) ...[
                 const SizedBox(height: 10),
                 SizedBox(
                   width: double.infinity,
@@ -145,6 +148,7 @@ class GameResultPanel extends StatelessWidget {
                     label: const Text('Home'),
                   ),
                 ),
+                ],
               ],
             ),
           ),
