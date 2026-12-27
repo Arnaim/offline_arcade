@@ -94,4 +94,4 @@ storage and `flutter_lints` for analysis.
 
 ## Android release and upgrades
 
-The production APK retains the original application ID (`com.offlinearcade.offline_games`) and uses version 2.0.0. The signed-release workflow publishes to GitHub Releases only after passing tests, validating the signature against v1.0.1 and checking the APK's identity and permissions. A separately installable preview remains an optional development-branch artifact, not the production release. See [release checklist](docs/v2-release-checklist.md).
+The production APK retains the original application ID (`com.offlinearcade.offline_games`) and uses version 2.0.0. The signed-release workflow publishes to GitHub Releases only after passing tests, validating the signature against the new permanent certificate and checking the APK's identity and permissions. Version 2.0.0 starts a new signing lineage: uninstall the old v1 app before installing v2, which removes v1's local data. Future releases must reuse the permanent v2 key. A separately installable preview remains an optional development-branch artifact, not the production release. See [release checklist](docs/v2-release-checklist.md).

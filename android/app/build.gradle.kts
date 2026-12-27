@@ -52,7 +52,7 @@ android {
     buildTypes {
         release {
             // Preview builds are safe to install alongside the original app.
-            // A production APK is never silently signed using a new debug key.
+            // Production APKs require the permanent distribution key; never silently sign with a debug key.
             signingConfig = when {
                 previewBuild -> signingConfigs.getByName("debug")
                 hasReleaseKey -> signingConfigs.getByName("distribution")
