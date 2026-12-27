@@ -8,6 +8,7 @@ import '../../core/widgets/game_result_panel.dart';
 import '../../core/widgets/game_scaffold.dart';
 import '../../core/widgets/game_screen_state.dart';
 import '../../core/widgets/hud.dart';
+import '../../core/widgets/pixel_effects.dart';
 import 'arcade_engine.dart';
 
 class ArcadeRunResult {
@@ -46,6 +47,9 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
   Offset? _dragStart;
   Offset? _dragEnd;
   bool _swipeSent = false;
+  int _effectSerial = 0;
+  int _scoreGain = 0;
+  Offset _effectAnchor = const Offset(0.5,0.4);
   bool get _directional => engine.id == 'snake' || engine.id == 'maze_escape';
 
   @override
@@ -96,7 +100,7 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
     }
   }
 
-  void _act(VoidCallback action, {bool feedback = true}) {
+  void _act(VoidCallback action, {bool feedback = true, Offset? point}) {
     if (!_started || _paused || engine.finished) return;
     final before = engine.score;
     setState(() {
@@ -106,6 +110,12 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
         engine.finished = true; engine.won = true;
       } else if (goal != null && engine.finished) {
         engine.won = false;
+      }
+      if (engine.score > before && !MediaQuery.disableAnimationsOf(context)) {
+        _scoreGain = engine.score - before;
+        _effectSerial++;
+        if (point != null) _effectAnchor = Offset((point.dx / 100).clamp(0.12,0.88).toDouble(),(point.dy / 100).clamp(0.12,0.8).toDouble());
+        else _effectAnchor = const Offset(0.5,0.4);
       }
     });
     final tone = engine.takeTone();
@@ -182,6 +192,7 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
       _newBest = false;
       _started = false;
       _paused = false;
+      _scoreGain = 0;
     });
     if (_classic) unawaited(LocalStorage.instance.clearGameState(engine.id));
   }
@@ -236,7 +247,7 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
                   GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     dragStartBehavior: DragStartBehavior.down,
-                    onTapUp: (d) => _act(() => engine.tap(logical(d.localPosition))),
+                    onTapUp: (d) => _act(() => engine.tap(logical(d.localPosition)), point: logical(d.localPosition)),
                     onLongPressStart: engine.id == 'minesweeper' ? (d) => _act(() => engine.longPress(logical(d.localPosition))) : null,
                     onPanStart: (d) {
                       _dragStart = logical(d.localPosition); _dragEnd = _dragStart; _swipeSent = false;
@@ -248,7 +259,7 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
                       final to = _dragEnd!;
                       if (_directional && !_swipeSent && from != null && (to - from).distance >= 5) {
                         _swipeSent = true;
-                        _act(() => engine.drag(from, to));
+                        _act(() => engine.drag(from, to), point: to);
                       } else if (!_directional) {
                         _act(() => engine.pointer(to), feedback: false);
                       }
@@ -261,6 +272,14 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
                     },
                     child: Semantics(label: '${engine.title} playfield. ${engine.instruction}', child: CustomPaint(painter: _BoardPainter(engine))),
                   ),
+                  if (_scoreGain > 0 && !_paused && _started && !MediaQuery.disableAnimationsOf(context))
+                    Positioned(left: box.maxWidth*_effectAnchor.dx-36,top: box.maxHeight*_effectAnchor.dy-36,width:72,height:72,
+                      child: IgnorePointer(child: Stack(alignment:Alignment.center,children:[
+                        Positioned.fill(child: PixelBurst(key:ValueKey('burst$_effectSerial'),color:engine.accent,count:12,spread:34,duration:const Duration(milliseconds:400))),
+                        TweenAnimationBuilder<double>(key:ValueKey('gain$_effectSerial'),tween:Tween(begin:0,end:1),duration:const Duration(milliseconds:500),
+                          builder:(context,t,child)=>Opacity(opacity:1-t,child:Transform.translate(offset:Offset(0,-t*26),child:child)),
+                          child:Text('+$_scoreGain',style:const TextStyle(color:Colors.white,fontSize:18,fontWeight:FontWeight.w900,shadows:[Shadow(color:Colors.black,blurRadius:3)]))),
+                      ]))),
                   if (!_started || _paused) ColoredBox(
                     color: const Color(0xDD10101C),
                     child: Center(child: SingleChildScrollView(

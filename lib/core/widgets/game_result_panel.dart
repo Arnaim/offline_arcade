@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'pixel_effects.dart';
 
 /// Data shown on the shared result panel.
 class GameResultData {
@@ -69,7 +70,7 @@ class GameResultPanel extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 if (data.isNewBest)
-                  _NewBestBadge()
+                  const _NewBestBadge()
                 else
                   Icon(Icons.sports_esports, size: 38, color: scheme.primary),
                 const SizedBox(height: 12),
@@ -102,12 +103,13 @@ class GameResultPanel extends StatelessWidget {
                             style: TextStyle(color: scheme.onSurfaceVariant),
                           ),
                           const SizedBox(width: 8),
-                          Text(
+                          Flexible(child: Text(
                             row.$2,
                             style: const TextStyle(
                               fontWeight: FontWeight.w800,
                             ),
-                          ),
+                            textAlign: TextAlign.center,
+                          )),
                         ],
                       ),
                     ),
@@ -159,12 +161,15 @@ class GameResultPanel extends StatelessWidget {
 }
 
 class _NewBestBadge extends StatelessWidget {
+  const _NewBestBadge();
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return TweenAnimationBuilder<double>(
+    return Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
+      Positioned.fill(child: PixelBurst(color: scheme.primary,spread: 95,count: 30)),
+      TweenAnimationBuilder<double>(
       tween: Tween(begin: 0.4, end: 1),
-      duration: const Duration(milliseconds: 600),
+      duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 600),
       curve: Curves.elasticOut,
       builder: (context, scale, child) => Transform.scale(
         scale: scale,
@@ -191,6 +196,7 @@ class _NewBestBadge extends StatelessWidget {
           ),
         ),
       ),
-    );
+      ),
+    ]);
   }
 }

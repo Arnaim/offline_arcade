@@ -46,6 +46,12 @@ abstract final class PixelArt {
     final inner = r.deflate(0.35);
     if (inner.isEmpty) return;
     rect(c, inner, color);
+    if (inner.width > 3 && inner.height > 3) {
+      final shine = Color.lerp(color, Colors.white, 0.13)!;
+      final shadow = Color.lerp(color, Colors.black, 0.12)!;
+      rect(c, Rect.fromLTWH(inner.left+inner.width*0.22,inner.top+inner.height*0.26,inner.width*0.16,inner.height*0.16), shine);
+      rect(c, Rect.fromLTWH(inner.right-inner.width*0.28,inner.bottom-inner.height*0.32,inner.width*0.13,inner.height*0.13), shadow);
+    }
     final edge = math.min(inner.width, inner.height) * 0.14;
     rect(c, Rect.fromLTWH(inner.left, inner.top, inner.width, edge),
         Color.lerp(color, Colors.white, 0.35)!);
@@ -89,6 +95,10 @@ abstract final class PixelArt {
         }
       }
     } else if (environment == 'space') {
+      final planet = Paint()..color=const Color(0xFF24365C)..isAntiAlias=false;
+      c.drawCircle(const Offset(78,28),19,planet);
+      rect(c,const Rect.fromLTWH(65,17,22,3),const Color(0xFF354F79));
+      rect(c,const Rect.fromLTWH(60,29,32,3),const Color(0xFF30456D));
       for (var i = 0; i < 55; i++) {
         rect(c, Rect.fromLTWH((i * 29 % 97).toDouble(), (i * 37 % 97).toDouble(),
           i % 5 == 0 ? 0.8 : 0.35, i % 5 == 0 ? 0.8 : 0.35),
