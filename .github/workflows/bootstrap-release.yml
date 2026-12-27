@@ -57,18 +57,43 @@ jobs:
           mkdir -p dist
           tar -czf - -C "$dir" release.p12 password.txt initialized.json | openssl cms -encrypt -aes-256-gcm -binary -outform DER -out dist/signing-backup.cms -recip scripts/release-recovery-certificate.pem -keyopt rsa_padding_mode:oaep -keyopt rsa_oaep_md:sha256
           test -s dist/signing-backup.cms
+          export ARCADE_PREVIEW=false
           flutter build apk --release --build-name=2.0.0 --build-number=4 --dart-define=ARCADE_VERSION=2.0.0
           tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          test -x "$tools/apksigner" || { echo "apksigner is missing"; exit 1; }
           apk=build/app/outputs/flutter-apk/app-release.apk
-          "$tools/apksigner" verify --print-certs "$apk" > "$dir/apk-signer.txt"
-          actual="$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$dir/apk-signer.txt" | tr '[:upper:]' '[:lower:]')"
-          test "$actual" = "$fingerprint"
-          test "$(grep -c '^Signer #[0-9]* certificate SHA-256 digest:' "$dir/apk-signer.txt")" -eq 1
-          "$tools/aapt" dump badging "$apk" | tee dist/apk-info.txt
-          grep -F "package: name='com.offlinearcade.offline_games' versionCode='4' versionName='2.0.0'" dist/apk-info.txt
-          if grep -E 'android.permission.INTERNET|application-debuggable' dist/apk-info.txt; then exit 1; fi
-          grep -F "application-label:'Offline Arcade'" dist/apk-info.txt
-          cp "$apk" dist/offline_arcade.apk
+          test -s "$apk" || { echo "Flutter output APK missing"; exit 1; }
+          echo "Signing final APK explicitly with the generated permanent key"
+          "$tools/apksigner" sign --ks "$ARCADE_KEYSTORE_PATH" --ks-type PKCS12 --ks-key-alias "$ARCADE_KEY_ALIAS" --ks-pass env:ARCADE_KEYSTORE_PASSWORD --key-pass env:ARCADE_KEY_PASSWORD --v4-signing-enabled false --out dist/offline_arcade.apk "$apk"
+          echo "Verifying final APK certificate"
+          "$tools/apksigner" verify --verbose --print-certs dist/offline_arcade.apk | tee "$dir/apk-signer.txt"
+          python3 - "$dir/apk-signer.txt" "$fingerprint" <<'PY'
+          import re, sys
+          from pathlib import Path
+          report = Path(sys.argv[1]).read_text()
+          expected = sys.argv[2].strip().lower()
+          hashes = re.findall(r"(?im)^\s*Signer\s*#?\s*\d+\s+certificate\s+SHA-256\s+digest\s*:\s*([0-9a-f:]+)\s*$", report)
+          actual = [h.replace(":", "").lower() for h in hashes]
+          if actual != [expected]:
+              raise SystemExit(f"Expected one permanent signing certificate {expected}, got {actual}")
+          print("Permanent certificate verified:", expected)
+          PY
+          "$tools/aapt" dump badging dist/offline_arcade.apk | tee dist/apk-info.txt
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          info = Path("dist/apk-info.txt").read_text()
+          package = next((line for line in info.splitlines() if line.startswith("package:")), "")
+          values = dict(re.findall(r"(\w+)='([^']*)'", package))
+          expected = {"name":"com.offlinearcade.offline_games", "versionCode":"4", "versionName":"2.0.0"}
+          if any(values.get(k) != v for k, v in expected.items()):
+              raise SystemExit(f"Unexpected APK package/version: {package}")
+          if "android.permission.INTERNET" in info or "application-debuggable" in info:
+              raise SystemExit("Unexpected INTERNET permission or debuggable APK")
+          if "application-label:'Offline Arcade'" not in info:
+              raise SystemExit("Unexpected application label")
+          print("APK package, version, label and offline permissions verified")
+          PY
           printf '%s\n' "$fingerprint" > dist/SIGNER-SHA256.txt
           (cd dist && sha256sum offline_arcade.apk signing-backup.cms > SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
