@@ -9,6 +9,30 @@ void main() {
     LocalStorage.resetInstance();
   });
 
+  test('schema migration preserves legacy records and is idempotent', () async {
+    SharedPreferences.setMockInitialValues({
+      'best_reaction': 218,
+      'stat_sessions_reaction': 7,
+      'settings_sound': false,
+      'settings_theme': 'dark',
+    });
+    var storage = await LocalStorage.init();
+    expect(storage.schemaVersion, LocalStorage.currentSchemaVersion);
+    expect(storage.getBestScore('reaction'), 218);
+    expect(storage.totalSessions, 7);
+    expect(storage.soundEnabled, isFalse);
+    expect(storage.themeMode, ThemeMode.dark);
+    expect(storage.hapticsEnabled, isTrue);
+    await storage.setHapticsEnabled(false);
+    LocalStorage.resetInstance();
+    storage = await LocalStorage.init();
+    expect(storage.hapticsEnabled, isFalse);
+    expect(storage.getBestScore('reaction'), 218);
+    await storage.resetStatistics();
+    expect(storage.schemaVersion, LocalStorage.currentSchemaVersion);
+    expect(storage.hapticsEnabled, isFalse);
+  });
+
   group('LocalStorage best scores', () {
     test('updateBestScore keeps the better value per direction', () async {
       final storage = await LocalStorage.init();
@@ -59,6 +83,29 @@ void main() {
       expect(storage.soundEnabled, isFalse);
       expect(storage.themeMode, ThemeMode.dark);
     });
+  });
+
+  test('audio and reduced-motion settings persist independently', () async {
+    var s=await LocalStorage.init();
+    expect(s.musicEnabled,isFalse);
+    expect(s.soundEnabled,isTrue);
+    await s.setMusicEnabled(true);
+    await s.setMusicVolume(0.25);
+    await s.setEffectsVolume(0.4);
+    await s.setReducedMotion(true);
+    await s.setHapticsEnabled(false);
+    await s.setSoundEnabled(false);
+    LocalStorage.resetInstance();
+    s=await LocalStorage.init();
+    expect(s.musicEnabled,isTrue);
+    expect(s.musicVolume,0.25);
+    expect(s.effectsVolume,0.4);
+    expect(s.reducedMotion,isTrue);
+    expect(s.hapticsEnabled,isFalse);
+    expect(s.soundEnabled,isFalse);
+    await s.resetStatistics();
+    expect(s.musicEnabled,isTrue);
+    expect(s.reducedMotion,isTrue);
   });
 
   group('LocalStorage settings', () {

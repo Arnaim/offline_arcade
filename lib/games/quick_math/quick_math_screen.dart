@@ -21,13 +21,16 @@ class QuickMathScreen extends StatefulWidget {
 }
 
 class _QuickMathScreenState extends GameScreenState<QuickMathScreen> {
-  final QuickMathGame _game = QuickMathGame();
+  QuickMathGame _game = QuickMathGame();
+  int _mode = 0;
+  String get _scoreId => _mode == 0 ? QuickMathScreen.gameId : 'quick_math_mode_$_mode';
   Timer? _tick;
   int _remainingMs = 0;
   int _totalMs = 0;
   int _bestScore = 0;
   bool _newBest = false;
   bool _saved = false;
+  bool _saving = false;
   bool _timeoutPending = false;
   int? _wrongOption;
 
@@ -51,10 +54,19 @@ class _QuickMathScreenState extends GameScreenState<QuickMathScreen> {
     _timeoutPending = false;
   }
 
+  @override
+  void handleAppResumed() {
+    if (!_game.finished) _startTick();
+  }
+
   void _beginQuestion() {
-    _totalMs = QuickMathGame.timeLimitFor(_game.questionIndex) * 1000;
+    _totalMs = _game.timeLimit * 1000;
     _remainingMs = _totalMs;
     _timeoutPending = false;
+    _startTick();
+  }
+
+  void _startTick() {
     _tick?.cancel();
     _tick = Timer.periodic(const Duration(milliseconds: 100), (_) {
       setState(() {
@@ -104,8 +116,9 @@ class _QuickMathScreenState extends GameScreenState<QuickMathScreen> {
   Future<void> _finish() async {
     if (!_saved) {
       _saved = true;
+      _saving = true;
       final isNewBest = await LocalStorage.instance.updateBestScore(
-        QuickMathScreen.gameId,
+        _scoreId,
         _game.score,
         lowerIsBetter: false,
       );
@@ -114,17 +127,30 @@ class _QuickMathScreenState extends GameScreenState<QuickMathScreen> {
         maxOf(_game.bestStreak,
             LocalStorage.instance.getStatistic('quick_math_best_streak') ?? 0),
       );
-      await LocalStorage.instance.recordSession(QuickMathScreen.gameId);
+      await LocalStorage.instance.recordSession(QuickMathScreen.gameId, score: _game.score, newBest: isNewBest, mode: ['classic','hard','survival'][_mode]);
       _bestScore =
-          LocalStorage.instance.getBestScore(QuickMathScreen.gameId) ?? 0;
+          LocalStorage.instance.getBestScore(_scoreId) ?? 0;
       _newBest = isNewBest;
+      _saving = false;
       if (mounted) setState(() {});
     }
   }
 
   static int maxOf(int a, int b) => a > b ? a : b;
 
+  void _changeMode(int mode) {
+    if (_saving) return;
+    _tick?.cancel();
+    setState(() {
+      _mode = mode;
+      _game = QuickMathGame(difficulty: mode == 1 ? 1 : 0, survival: mode == 2);
+      _bestScore = LocalStorage.instance.getBestScore(_scoreId) ?? 0;
+    });
+    _playAgain();
+  }
+
   void _playAgain() {
+    if (_saving) return;
     setState(() {
       _saved = false;
       _newBest = false;
@@ -146,6 +172,8 @@ class _QuickMathScreenState extends GameScreenState<QuickMathScreen> {
     final scheme = Theme.of(context).colorScheme;
     final question = _game.current!;
     return GameScaffold(
+      paused: manualPaused,
+      onPauseToggle: (!_game.finished) ? toggleManualPause : null,
       title: 'Quick Math',
       gameId: QuickMathScreen.gameId,
       bestLabel: _bestScore > 0 ? 'Best $_bestScore' : null,
@@ -175,7 +203,7 @@ class _QuickMathScreenState extends GameScreenState<QuickMathScreen> {
                           HudChip(
                             label: 'Q',
                             value:
-                                '${_game.questionIndex + 1}/${QuickMathGame.totalQuestions}',
+                                _game.survival ? '${_game.questionIndex + 1}' : '${_game.questionIndex + 1}/${QuickMathGame.totalQuestions}',
                           ),
                           HudChip(
                             label: 'Streak',
@@ -193,6 +221,7 @@ class _QuickMathScreenState extends GameScreenState<QuickMathScreen> {
                     ],
                   ),
                 ),
+                Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Wrap(spacing: 6, children: [for (var i = 0; i < 3; i++) ChoiceChip(label: Text(['Classic', 'Hard', 'Survival'][i]), selected: _mode == i, onSelected: (selected) { if (selected && i != _mode) _changeMode(i); })])),
                 const Spacer(),
                 AnimatedSwitcher(
                   duration: const Duration(milliseconds: 180),
@@ -214,15 +243,17 @@ class _QuickMathScreenState extends GameScreenState<QuickMathScreen> {
                   ),
                 ),
                 const Spacer(),
-                Padding(
-                  padding: const EdgeInsets.all(20),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 460),
+                  child: Padding(
+                  padding: const EdgeInsets.all(12),
                   child: GridView.count(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     crossAxisCount: 2,
                     mainAxisSpacing: 10,
                     crossAxisSpacing: 10,
-                    childAspectRatio: 2.6,
+                    mainAxisExtent: 64,
                     children: [
                       for (final option in question.options)
                         _OptionButton(
@@ -232,7 +263,7 @@ class _QuickMathScreenState extends GameScreenState<QuickMathScreen> {
                         ),
                     ],
                   ),
-                ),
+                )),
               ],
             ),
     );

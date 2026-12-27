@@ -7,13 +7,20 @@ import 'package:flutter/material.dart';
 /// the shared semantic feedback colors used across games.
 abstract final class AppColors {
   /// Punchy violet used as the Material 3 seed for both themes.
-  static const Color seed = Color(0xFF7C4DFF);
+  static const Color seed = Color(0xFF7252C7);
 
   /// Dark theme scaffold background.
-  static const Color darkBackground = Color(0xFF14101F);
+  static const Color darkBackground = Color(0xFF10101C);
 
   /// Light theme scaffold background.
-  static const Color lightBackground = Color(0xFFFDF8FF);
+  static const Color lightBackground = Color(0xFFFFF5DF);
+
+  static const midnight = Color(0xFF10101C);
+  static const cabinet = Color(0xFF24213E);
+  static const gold = Color(0xFFFBBF24);
+  static const cyan = Color(0xFF67E8F9);
+  static const pink = Color(0xFFF472B6);
+  static const mint = Color(0xFF86EFAC);
 
   /// Feedback color for correct answers / success.
   static const Color correct = Color(0xFF22C55E);
@@ -37,6 +44,15 @@ abstract final class AppColors {
     Color(0xFFF43F5E), // Pattern        — rose
     Color(0xFF14B8A6), // Number Merge   — teal
     Color(0xFFA855F7), // 10s Challenge  — purple
+    Color(0xFF49DCA2),
+    Color(0xFFFFCB59),
+    Color(0xFF61A8FF),
+    Color(0xFFF084C8),
+    Color(0xFF4BC4A7),
+    Color(0xFFE274D5),
+    Color(0xFFBA8BFF),
+    Color(0xFFD89B51),
+    Color(0xFFFF9A58),
   ];
 
   /// Accent for a game at [index] in the registry (wraps safely).

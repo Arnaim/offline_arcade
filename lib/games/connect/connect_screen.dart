@@ -27,6 +27,7 @@ class _ConnectScreenState extends GameScreenState<ConnectScreen> {
   int _bestScore = 0;
   bool _newBest = false;
   bool _saved = false;
+  bool _saving = false;
   int? _wrongNumber;
   bool _roundFlash = false;
   int _roundsDone = 0;
@@ -50,6 +51,11 @@ class _ConnectScreenState extends GameScreenState<ConnectScreen> {
     _tick?.cancel();
   }
 
+  @override
+  void handleAppResumed() {
+    if (!_game.finished) _startClock();
+  }
+
   void _startClock() {
     _tick?.cancel();
     _tick = Timer.periodic(const Duration(seconds: 1), (_) {
@@ -57,8 +63,9 @@ class _ConnectScreenState extends GameScreenState<ConnectScreen> {
     });
   }
 
-  void _onNodeTap(int number) {
-    final result = _game.tap(number);
+  void _onNodeTap(int number, {bool alternate = false}) {
+    if (_roundFlash) return;
+    final result = _game.tap(number, useAlternate: alternate);
     switch (result) {
       case ConnectTapResult.ignored:
         return;
@@ -81,6 +88,7 @@ class _ConnectScreenState extends GameScreenState<ConnectScreen> {
           if (mounted) setState(() => _wrongNumber = null);
         });
       case ConnectTapResult.lost:
+        _tick?.cancel();
         SoundService.wrong();
         setState(() {});
         _finish();
@@ -90,19 +98,22 @@ class _ConnectScreenState extends GameScreenState<ConnectScreen> {
   Future<void> _finish() async {
     if (!_saved) {
       _saved = true;
+      _saving = true;
       final isNewBest = await LocalStorage.instance.updateBestScore(
         ConnectScreen.gameId,
         _game.score,
         lowerIsBetter: false,
       );
-      await LocalStorage.instance.recordSession(ConnectScreen.gameId);
+      await LocalStorage.instance.recordSession(ConnectScreen.gameId, score: _game.score, newBest: isNewBest, mode: 'classic');
       _bestScore = LocalStorage.instance.getBestScore(ConnectScreen.gameId) ?? 0;
       _newBest = isNewBest;
+      _saving = false;
       if (mounted) setState(() {});
     }
   }
 
   void _playAgain() {
+    if (_saving) return;
     setState(() {
       _saved = false;
       _newBest = false;
@@ -120,6 +131,8 @@ class _ConnectScreenState extends GameScreenState<ConnectScreen> {
   @override
   Widget build(BuildContext context) {
     return GameScaffold(
+      paused: manualPaused,
+      onPauseToggle: (!_game.finished) ? toggleManualPause : null,
       title: 'Connect',
       gameId: ConnectScreen.gameId,
       bestLabel: _bestScore > 0 ? 'Best $_bestScore' : null,
@@ -156,7 +169,7 @@ class _ConnectScreenState extends GameScreenState<ConnectScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Tap the nodes in order',
+                  'Tap or drag in order • avoid × • choose either branch',
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -168,7 +181,24 @@ class _ConnectScreenState extends GameScreenState<ConnectScreen> {
                     padding: const EdgeInsets.all(16),
                     child: LayoutBuilder(
                       builder: (context, constraints) {
-                        return AnimatedOpacity(
+                        return GestureDetector(
+                          behavior: HitTestBehavior.translucent,
+                          onPanUpdate: (details) {
+                            if (_game.finished || _roundFlash) return;
+                            final branch = _game.alternate;
+                            if (branch != null && branch.number == _game.nextTarget && (details.localPosition - Offset(branch.x * constraints.maxWidth, branch.y * constraints.maxHeight)).distance <= 24) {
+                              _onNodeTap(branch.number, alternate: true);
+                              return;
+                            }
+                            if (_wrongNumber != 0 && _game.obstacles.any((n) => (details.localPosition - Offset(n.x * constraints.maxWidth, n.y * constraints.maxHeight)).distance <= 20)) {
+                              _onNodeTap(0);
+                              return;
+                            }
+                            final node = _game.nodes[_game.nextTarget - 1];
+                            final center = Offset(node.x * constraints.maxWidth, node.y * constraints.maxHeight);
+                            if ((details.localPosition - center).distance <= 24) _onNodeTap(node.number);
+                          },
+                          child: AnimatedOpacity(
                           opacity: _roundFlash ? 0.35 : 1,
                           duration: const Duration(milliseconds: 300),
                           child: CustomPaint(
@@ -180,6 +210,13 @@ class _ConnectScreenState extends GameScreenState<ConnectScreen> {
                             ),
                             child: Stack(
                               children: [
+                                for (final obstacle in _game.obstacles)
+                                  Positioned(left: obstacle.x * constraints.maxWidth - 20, top: obstacle.y * constraints.maxHeight - 20,
+                                    child: Material(color: Theme.of(context).colorScheme.errorContainer, shape: const CircleBorder(), child: InkWell(
+                                      customBorder: const CircleBorder(), onTap: () => _onNodeTap(0), child: const SizedBox(width: 40, height: 40, child: Icon(Icons.close))))),
+                                if (_game.alternate case final branch?)
+                                  Positioned(left: branch.x * constraints.maxWidth - 24, top: branch.y * constraints.maxHeight - 24,
+                                    child: _NodeDot(number: branch.number, isNext: branch.number == _game.nextTarget, isWrong: false, onTap: () => _onNodeTap(branch.number, alternate: true))),
                                 for (final node in _game.nodes)
                                   Positioned(
                                     left: node.x * constraints.maxWidth - 24,
@@ -195,7 +232,7 @@ class _ConnectScreenState extends GameScreenState<ConnectScreen> {
                               ],
                             ),
                           ),
-                        );
+                        ));
                       },
                     ),
                   ),

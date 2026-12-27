@@ -28,6 +28,7 @@ class _NumberRushScreenState extends GameScreenState<NumberRushScreen> {
   int _bestScore = 0;
   bool _newBest = false;
   bool _saved = false;
+  bool _saving = false;
   int? _wrongValue;
   int _roundsDone = 0;
 
@@ -54,9 +55,18 @@ class _NumberRushScreenState extends GameScreenState<NumberRushScreen> {
     }
   }
 
+  @override
+  void handleAppResumed() {
+    if (!_game.finished) _startTick();
+  }
+
   void _beginRound() {
     _totalMs = NumberRushGame.timeLimitFor(_game.round) * 1000;
     _remainingMs = _totalMs;
+    _startTick();
+  }
+
+  void _startTick() {
     _tick?.cancel();
     _tick = Timer.periodic(const Duration(milliseconds: 100), (_) {
       setState(() {
@@ -101,26 +111,30 @@ class _NumberRushScreenState extends GameScreenState<NumberRushScreen> {
   Future<void> _finish() async {
     if (!_saved) {
       _saved = true;
+      _saving = true;
       final isNewBest = await LocalStorage.instance.updateBestScore(
         NumberRushScreen.gameId,
         _game.score,
         lowerIsBetter: false,
       );
-      await LocalStorage.instance.recordSession(NumberRushScreen.gameId);
+      await LocalStorage.instance.recordSession(NumberRushScreen.gameId, score: _game.score, newBest: isNewBest, mode: 'classic');
       _bestScore =
           LocalStorage.instance.getBestScore(NumberRushScreen.gameId) ?? 0;
       _newBest = isNewBest;
+      _saving = false;
       if (mounted) setState(() {});
     }
   }
 
   void _playAgain() {
+    if (_saving) return;
     setState(() {
       _saved = false;
       _newBest = false;
       _roundsDone = 0;
       _game
         ..score = 0
+        ..totalMistakes = 0
         ..round = 1
         ..finished = false;
       _game.start();
@@ -131,6 +145,8 @@ class _NumberRushScreenState extends GameScreenState<NumberRushScreen> {
   @override
   Widget build(BuildContext context) {
     return GameScaffold(
+      paused: manualPaused,
+      onPauseToggle: (!_game.finished) ? toggleManualPause : null,
       title: 'Number Rush',
       gameId: NumberRushScreen.gameId,
       bestLabel: _bestScore > 0 ? 'Best $_bestScore' : null,
@@ -142,7 +158,7 @@ class _NumberRushScreenState extends GameScreenState<NumberRushScreen> {
                 bestLabel: 'Best $_bestScore',
                 stats: [
                   ('Rounds', '$_roundsDone'),
-                  ('Mistakes', '${_game.mistakes}'),
+                  ('Mistakes', '${_game.totalMistakes}'),
                 ],
               ),
               onPlayAgain: _playAgain,
@@ -172,7 +188,7 @@ class _NumberRushScreenState extends GameScreenState<NumberRushScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Tap ${_game.nextNumber}',
+                        '${_game.reverse ? "REVERSE" : "ASCENDING"}${_game.moving ? " / SHUFFLE" : ""} • Tap ${_game.nextNumber}',
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -212,7 +228,8 @@ class _NumberRushScreenState extends GameScreenState<NumberRushScreen> {
             final isWrong = value == _wrongValue;
             return _NumberTile(
               value: value,
-              highlighted: isNext,
+              highlighted: isNext && _game.round <= 2,
+              cleared: _game.isCleared(value),
               wrong: isWrong,
               onTap: () => _onTileTap(value, index),
             );
@@ -227,12 +244,14 @@ class _NumberTile extends StatelessWidget {
   const _NumberTile({
     required this.value,
     required this.highlighted,
+    required this.cleared,
     required this.wrong,
     required this.onTap,
   });
 
   final int value;
   final bool highlighted;
+  final bool cleared;
   final bool wrong;
   final VoidCallback onTap;
 
@@ -265,10 +284,10 @@ class _NumberTile extends StatelessWidget {
             color: Colors.transparent,
             child: InkWell(
               borderRadius: BorderRadius.circular(14),
-              onTap: onTap,
+              onTap: cleared ? null : onTap,
               child: Center(
                 child: Text(
-                  '$value',
+                  cleared ? '✓' : '$value',
                   style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w800,

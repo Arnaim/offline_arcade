@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/widgets/shape_glyph.dart';
 
-/// The eight rotating mini-challenges.
+/// The eleven rotating mini-challenges.
 enum ChallengeType {
   tapCircles,
   numberOrder,
@@ -14,6 +14,9 @@ enum ChallengeType {
   countObjects,
   largerNumber,
   movingTarget,
+  reverseOrder,
+  smallerNumber,
+  countTriangles,
 }
 
 /// Everything the UI needs to render one 10-second round.
@@ -84,6 +87,9 @@ class TenSecondGame {
 
   int round = 1;
   int score = 0;
+  int combo = 0;
+  int bestCombo = 0;
+  void resetCombo() { combo = 0; bestCombo = 0; }
   int lives = maxLives;
   bool finished = false;
   ChallengeSpec? current;
@@ -96,8 +102,8 @@ class TenSecondGame {
   static int basePoints() => 100;
 
   ChallengeSpec generateChallenge() {
-    final type =
-        ChallengeType.values[_random.nextInt(ChallengeType.values.length)];
+    final choices = ChallengeType.values.where((t) => t != current?.type).toList();
+    final type = choices[_random.nextInt(choices.length)];
     current = _build(type);
     return current!;
   }
@@ -112,13 +118,14 @@ class TenSecondGame {
           targetCount: count,
           positions: _scatteredPositions(count),
         );
+      case ChallengeType.reverseOrder:
       case ChallengeType.numberOrder:
         final count = min(5 + (round - 1) ~/ 2, 9);
         final order = List<int>.generate(count, (i) => i + 1)
           ..shuffle(_random);
         return ChallengeSpec(
           type: type,
-          instruction: 'Tap the numbers 1 → $count in order',
+          instruction: type == ChallengeType.reverseOrder ? 'Tap numbers $count → 1 in reverse order' : 'Tap the numbers 1 → $count in order',
           targetCount: count,
           order: order,
         );
@@ -161,26 +168,29 @@ class TenSecondGame {
           totalItems: total,
           shapes: shapes,
         );
+      case ChallengeType.countTriangles:
       case ChallengeType.countObjects:
         final total = 5 + round % 5;
-        final answer = 2 + round % 4;
+        final answer = min(total - 1, 2 + round % 4);
+        final target = type == ChallengeType.countTriangles ? GlyphShape.triangle : GlyphShape.circle;
         final shapes = <GlyphShape>[
-          for (var i = 0; i < answer; i++) GlyphShape.circle,
+          for (var i = 0; i < answer; i++) target,
           for (var i = answer; i < total; i++)
-            _random.nextBool() ? GlyphShape.square : GlyphShape.triangle,
+            _random.nextBool() ? GlyphShape.square : (target == GlyphShape.circle ? GlyphShape.triangle : GlyphShape.circle),
         ]..shuffle(_random);
         return ChallengeSpec(
           type: type,
-          instruction: 'How many circles?',
+          instruction: type == ChallengeType.countTriangles ? 'How many triangles?' : 'How many circles?',
           totalItems: total,
           answer: answer,
           shapes: shapes,
         );
+      case ChallengeType.smallerNumber:
       case ChallengeType.largerNumber:
         final pairs = min(2 + (round - 1) ~/ 2, 5);
         return ChallengeSpec(
           type: type,
-          instruction: 'Tap the larger number ×$pairs',
+          instruction: type == ChallengeType.smallerNumber ? 'Tap the smaller number ×$pairs' : 'Tap the larger number ×$pairs',
           targetCount: pairs,
           pairs: List.generate(pairs, (_) {
             final a = 10 + _random.nextInt(90);
@@ -223,11 +233,16 @@ class TenSecondGame {
 
   /// Awards points for completing a round and advances.
   void completeRound(int remainingMs) {
+    if (finished) return;
+    combo++;
+    bestCombo = max(combo, bestCombo);
     score += basePoints() + bonusForRemaining(remainingMs);
     round++;
   }
 
   void failRound() {
+    if (finished) return;
+    combo = 0;
     lives--;
     if (lives <= 0) {
       finished = true;

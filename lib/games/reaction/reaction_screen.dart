@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 
@@ -28,8 +29,14 @@ class _ReactionScreenState extends GameScreenState<ReactionScreen> {
   int? _bestMs;
   bool _newBest = false;
   bool _saved = false;
+  bool _saving = false;
+  bool _targetMode = false;
+  final _random = Random();
+  Alignment _targetPosition = Alignment.center;
+  String get _scoreId => _targetMode ? 'reaction_target' : ReactionScreen.gameId;
 
-  int get _nowMs => DateTime.now().millisecondsSinceEpoch;
+  final Stopwatch _clock = Stopwatch()..start();
+  int get _nowMs => _clock.elapsedMilliseconds;
 
   @override
   void initState() {
@@ -54,14 +61,17 @@ class _ReactionScreenState extends GameScreenState<ReactionScreen> {
   }
 
   void _start() {
+    if (_game.phase == ReactionPhase.waiting || _game.phase == ReactionPhase.go || _game.isComplete) return;
     SoundService.tap();
     setState(() => _game.beginWait(_game.nextWaitMs(), _nowMs));
     _tick?.cancel();
-    _tick = Timer.periodic(const Duration(milliseconds: 33), (_) {
+    _tick = Timer.periodic(const Duration(milliseconds: 8), (_) {
       _game.tick(_nowMs);
       if (_game.phase == ReactionPhase.go) {
         _tick?.cancel();
-        setState(() {});
+        setState(() {
+          _targetPosition = Alignment(_random.nextDouble() * 1.6 - 0.8, _random.nextDouble() * 1.6 - 0.8);
+        });
       }
     });
   }
@@ -99,13 +109,15 @@ class _ReactionScreenState extends GameScreenState<ReactionScreen> {
     setState(() {});
     if (!_saved) {
       _saved = true;
+      _saving = true;
       final isNewBest = await LocalStorage.instance.updateBestScore(
-        ReactionScreen.gameId,
+        _scoreId,
         _game.bestMs,
         lowerIsBetter: true,
       );
-      await LocalStorage.instance.recordSession(ReactionScreen.gameId);
-      _bestMs = LocalStorage.instance.getBestScore(ReactionScreen.gameId);
+      await LocalStorage.instance.recordSession(ReactionScreen.gameId, score: _game.bestMs, newBest: isNewBest, mode: _targetMode ? 'target' : 'classic');
+      _bestMs = LocalStorage.instance.getBestScore(_scoreId);
+      _saving = false;
       _newBest = isNewBest;
       if (mounted) setState(() {});
     }
@@ -116,6 +128,9 @@ class _ReactionScreenState extends GameScreenState<ReactionScreen> {
     final bestLabel =
         _bestMs != null ? 'Best $_bestMs ms' : null;
     return GameScaffold(
+      paused: manualPaused,
+      onPauseToggle: (!_game.isComplete) ? toggleManualPause : null,
+      pauseMessage: 'Reaction trials restart after a pause to keep timings fair.',
       title: 'Reaction',
       gameId: ReactionScreen.gameId,
       bestLabel: bestLabel,
@@ -126,6 +141,7 @@ class _ReactionScreenState extends GameScreenState<ReactionScreen> {
             child: HudBar(
               children: [
                 HudChip(label: 'Attempts', value: '${_game.attempts}/5'),
+                HudChip(label: 'False starts', value: '${_game.falseStarts}'),
                 if (_game.averageMs > 0)
                   HudChip(
                     label: 'Avg',
@@ -146,8 +162,8 @@ class _ReactionScreenState extends GameScreenState<ReactionScreen> {
       case ReactionPhase.ready:
         return _Stage(
           color: Theme.of(context).colorScheme.surfaceContainer,
-          onTap: _start,
-          child: Column(
+          child: SingleChildScrollView(padding: const EdgeInsets.all(10), child: Column(
+            mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
@@ -158,19 +174,31 @@ class _ReactionScreenState extends GameScreenState<ReactionScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Tap the moment the screen turns green.\nFive rounds.',
+                _targetMode ? 'Tap the green target when it appears.\nFive rounds.' : 'Tap the moment the screen turns green.\nFive rounds.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 12),
+              Wrap(spacing: 8, children: [
+                for (final target in [false, true])
+                  ChoiceChip(label: Text(target ? 'Random target' : 'Classic'), selected: _targetMode == target, onSelected: (selected) {
+                    if (selected) {
+                      setState(() {
+                        _targetMode = target;
+                        _bestMs = LocalStorage.instance.getBestScore(_scoreId);
+                      });
+                    }
+                  }),
+              ]),
+              const SizedBox(height: 12),
               FilledButton(
                 onPressed: _start,
                 child: const Text('Start'),
               ),
             ],
-          ),
+          )),
         );
       case ReactionPhase.waiting:
         return _Stage(
@@ -182,6 +210,13 @@ class _ReactionScreenState extends GameScreenState<ReactionScreen> {
           ),
         );
       case ReactionPhase.go:
+        if (_targetMode) {
+          return _Stage(color: Theme.of(context).colorScheme.surfaceContainer, child: Align(
+            alignment: _targetPosition, child: FilledButton(onPressed: _onTap,
+              style: FilledButton.styleFrom(backgroundColor: AppColors.correct, foregroundColor: Colors.black, minimumSize: const Size(76,76), shape: const CircleBorder()),
+              child: const Icon(Icons.gps_fixed, size: 32)),
+          ));
+        }
         return _Stage(
           color: AppColors.correct,
           onTap: _onTap,
@@ -206,14 +241,18 @@ class _ReactionScreenState extends GameScreenState<ReactionScreen> {
         return GameResultPanel(
           data: GameResultData(
             title: 'Result',
+            score: _game.bestMs,
+            scoreLabel: 'Best time (ms)',
             isNewBest: _newBest,
             stats: [
               ('Best', '${_game.bestMs} ms'),
               ('Average', '${_game.averageMs.round()} ms'),
               ('Attempts', _roundsDone),
+              ('False starts', '${_game.falseStarts}'),
             ],
           ),
           onPlayAgain: () {
+            if (_saving) return;
             setState(() {
               _game.reset();
               _saved = false;

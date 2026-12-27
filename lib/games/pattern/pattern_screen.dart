@@ -27,6 +27,8 @@ class _PatternScreenState extends GameScreenState<PatternScreen> {
   bool _flashCorrect = false;
   bool _flashWrong = false;
   bool _lockInput = false;
+  bool _saved = false;
+  bool _saving = false;
 
   @override
   void initState() {
@@ -78,10 +80,14 @@ class _PatternScreenState extends GameScreenState<PatternScreen> {
           });
           if (_game.finished) _finish();
         });
+        if (_game.finished) _finish();
     }
   }
 
   Future<void> _finish() async {
+    if (_saved) return;
+    _saved = true;
+      _saving = true;
     final isNewLevelBest = (_bestLevel ?? 0) < _game.level;
     final isNewScoreBest = await LocalStorage.instance.updateBestScore(
       PatternScreen.gameId,
@@ -91,18 +97,21 @@ class _PatternScreenState extends GameScreenState<PatternScreen> {
     if (isNewLevelBest) {
       await LocalStorage.instance.saveStatistic('pattern_best_level', _game.level);
     }
-    await LocalStorage.instance.recordSession(PatternScreen.gameId);
+    await LocalStorage.instance.recordSession(PatternScreen.gameId, score: _game.score, newBest: isNewScoreBest, mode: 'classic');
     _bestLevel = LocalStorage.instance.getStatistic('pattern_best_level');
     _bestScore = LocalStorage.instance.getBestScore(PatternScreen.gameId) ?? 0;
     _newBest = isNewScoreBest;
+      _saving = false;
     if (mounted) setState(() {});
   }
 
   void _playAgain() {
+    if (_saving) return;
     setState(() {
       _game = PatternGame();
       _game.generate();
       _newBest = false;
+      _saved = false;
       _flashCorrect = false;
       _flashWrong = false;
       _lockInput = false;
@@ -114,6 +123,8 @@ class _PatternScreenState extends GameScreenState<PatternScreen> {
     final scheme = Theme.of(context).colorScheme;
     final question = _game.current!;
     return GameScaffold(
+      paused: manualPaused,
+      onPauseToggle: (!_game.finished) ? toggleManualPause : null,
       title: 'Pattern',
       gameId: PatternScreen.gameId,
       bestLabel: _bestLevel != null ? 'Best Lv $_bestLevel' : null,
@@ -125,7 +136,7 @@ class _PatternScreenState extends GameScreenState<PatternScreen> {
                 bestLabel: 'Best score $_bestScore · Best level $_bestLevel',
                 stats: [
                   ('Level reached', '${_game.level}'),
-                  ('Best streak', '${_game.streak}'),
+                  ('Best streak', '${_game.bestStreak}'),
                 ],
               ),
               onPlayAgain: _playAgain,
@@ -160,8 +171,8 @@ class _PatternScreenState extends GameScreenState<PatternScreen> {
                 const Spacer(),
                 _SequenceRow(question: question),
                 const Spacer(),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                ConstrainedBox(constraints: const BoxConstraints(maxWidth: 440),child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
                   child: Column(
                     children: [
                       if (_flashCorrect)
@@ -197,7 +208,7 @@ class _PatternScreenState extends GameScreenState<PatternScreen> {
                       ),
                     ],
                   ),
-                ),
+                )),
               ],
             ),
     );

@@ -1,0 +1,98 @@
+name: Signed Android release
+on:
+  push:
+    branches: [main]
+    paths: ['pubspec.yaml']
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish the verified 2.0.0 APK to GitHub'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check original signing credentials are configured
+        env:
+          KEYSTORE_B64: ${{ secrets.ARCADE_KEYSTORE_BASE64 }}
+          ARCADE_KEYSTORE_PASSWORD: ${{ secrets.ARCADE_KEYSTORE_PASSWORD }}
+          ARCADE_KEY_ALIAS: ${{ secrets.ARCADE_KEY_ALIAS }}
+          ARCADE_KEY_PASSWORD: ${{ secrets.ARCADE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_B64" && test -n "$ARCADE_KEYSTORE_PASSWORD" && test -n "$ARCADE_KEY_ALIAS" && test -n "$ARCADE_KEY_PASSWORD" || { echo 'Missing original signing credentials; see docs/v2-release-checklist.md'; exit 1; }
+          grep -Fx 'version: 2.0.0+4' pubspec.yaml
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.2'
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - name: Build with original signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.ARCADE_KEYSTORE_BASE64 }}
+          ARCADE_KEYSTORE_PASSWORD: ${{ secrets.ARCADE_KEYSTORE_PASSWORD }}
+          ARCADE_KEY_ALIAS: ${{ secrets.ARCADE_KEY_ALIAS }}
+          ARCADE_KEY_PASSWORD: ${{ secrets.ARCADE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_B64" && test -n "$ARCADE_KEYSTORE_PASSWORD" && test -n "$ARCADE_KEY_ALIAS" && test -n "$ARCADE_KEY_PASSWORD" || { echo "Missing original signing credentials"; exit 1; }
+          export ARCADE_KEYSTORE_PATH="$RUNNER_TEMP/arcade-signing.jks"
+          umask 077
+          trap 'rm -f "$ARCADE_KEYSTORE_PATH"' EXIT
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$ARCADE_KEYSTORE_PATH"
+          flutter build apk --release --build-name=2.0.0 --build-number=4 --dart-define=ARCADE_VERSION=2.0.0
+      - name: Verify upgrade compatibility against original release
+        run: |
+          set -euo pipefail
+          tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          curl --fail --location --retry 2 'https://github.com/Arnaim/offline_arcade/releases/download/v1.0.1/offline_arcade.apk' --output "$RUNNER_TEMP/original.apk"
+          echo "1a2ccfb06380ab6db1d39ce25afcca0a8c65ab29800d1b66c0c1d2fdd50c0f27  $RUNNER_TEMP/original.apk" | sha256sum -c -
+          apk=build/app/outputs/flutter-apk/app-release.apk
+          "$tools/apksigner" verify --print-certs "$RUNNER_TEMP/original.apk" > old-signer.txt
+          "$tools/apksigner" verify --print-certs "$apk" > new-signer.txt
+          grep 'certificate SHA-256 digest:' old-signer.txt | sort > old-fingerprint.txt
+          grep 'certificate SHA-256 digest:' new-signer.txt | sort > new-fingerprint.txt
+          test -s old-fingerprint.txt
+          diff -u old-fingerprint.txt new-fingerprint.txt
+          "$tools/aapt" dump badging "$apk" | tee apk-info.txt
+          grep -F "package: name='com.offlinearcade.offline_games' versionCode='4' versionName='2.0.0'" apk-info.txt
+          if grep -E 'android.permission.INTERNET|application-debuggable' apk-info.txt; then exit 1; fi
+          mkdir -p dist
+          cp "$apk" dist/offline_arcade.apk
+          (cd dist && sha256sum offline_arcade.apk > SHA256SUMS.txt)
+          cp apk-info.txt new-fingerprint.txt dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: offline-arcade-signed-2.0.0
+          path: dist/
+          if-no-files-found: error
+  publish:
+    if: github.event_name == 'push' || inputs.publish
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: offline-arcade-signed-2.0.0
+          path: dist
+      - name: Publish verified APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view v2.0.0 >/dev/null 2>&1; then echo 'Release already exists; not overwriting it.'; exit 0; fi
+          gh release create v2.0.0 dist/offline_arcade.apk dist/SHA256SUMS.txt --target "$GITHUB_SHA" --title "Offline Arcade 2.0" --notes-file CHANGELOG.md

@@ -1,175 +1,131 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
-
+import '../core/models/player_progress.dart';
+import '../core/models/game_definition.dart';
 import '../core/storage/local_storage.dart';
 import '../games/game_registry.dart';
 
-/// Stats tab: everything is computed from on-device data.
-class StatisticsScreen extends StatelessWidget {
+class StatisticsScreen extends StatefulWidget {
   const StatisticsScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final storage = LocalStorage.instance;
-    final favorite = storage.favoriteGameId == null
-        ? null
-        : gameById(storage.favoriteGameId!);
-    final bestReaction = storage.getBestScore('reaction');
-    final memoryLevel = storage.getStatistic('memory_best_level');
-    final mathStreak = storage.getStatistic('quick_math_best_streak');
-    final patternLevel = storage.getStatistic('pattern_best_level');
-
-    return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-        children: [
-          Text(
-            'Statistics',
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.w900,
-                ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'All stored on this device. No account, no cloud.',
-            style: TextStyle(
-              fontSize: 12,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: 16),
-          _StatCard(
-            icon: Icons.play_circle_outline,
-            label: 'Total sessions',
-            value: '${storage.totalSessions}',
-          ),
-          _StatCard(
-            icon: Icons.timer_outlined,
-            label: 'Total play time',
-            value: _formatDuration(storage.totalPlayTime),
-          ),
-          _StatCard(
-            icon: Icons.star_outline,
-            label: 'Favorite game',
-            value: favorite?.title ?? '—',
-          ),
-          _StatCard(
-            icon: Icons.bolt,
-            label: 'Best reaction',
-            value: bestReaction != null ? '$bestReaction ms' : '—',
-          ),
-          _StatCard(
-            icon: Icons.grid_on,
-            label: 'Highest memory level',
-            value: memoryLevel != null ? 'Level $memoryLevel' : '—',
-          ),
-          _StatCard(
-            icon: Icons.calculate,
-            label: 'Best quick math streak',
-            value: mathStreak != null ? '$mathStreak' : '—',
-          ),
-          _StatCard(
-            icon: Icons.linear_scale,
-            label: 'Best pattern level',
-            value: patternLevel != null ? 'Level $patternLevel' : '—',
-          ),
-          const SizedBox(height: 20),
-          Text(
-            'Best scores',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
-          ),
-          const SizedBox(height: 10),
-          for (final game in gameRegistry) _BestRow(gameId: game.id),
-        ],
-      ),
-    );
-  }
-
-  static String _formatDuration(Duration d) {
-    final minutes = d.inMinutes;
-    if (minutes < 1) return '${d.inSeconds}s';
-    if (minutes < 60) return '${minutes}m ${d.inSeconds % 60}s';
-    return '${d.inHours}h ${minutes % 60}m';
-  }
+  @override State<StatisticsScreen> createState()=>_StatisticsScreenState();
 }
-
-class _StatCard extends StatelessWidget {
-  const _StatCard({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
-
-  final IconData icon;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        child: Row(
-          children: [
-            Icon(icon, color: scheme.primary, size: 22),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Text(
-                label,
-                style: TextStyle(color: scheme.onSurfaceVariant),
-              ),
-            ),
-            Text(
-              value,
-              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
-            ),
-          ],
+class _StatisticsScreenState extends State<StatisticsScreen> {
+  int _period=7;
+  @override Widget build(BuildContext context) {
+    final store=LocalStorage.instance;
+    return ListenableBuilder(listenable:store,builder:(context,_) {
+      final now=DateTime.now();
+      final days=List.generate(_period==0?30:_period,(i)=>arcadeDay(calendarOffset(now,i-(_period==0?30:_period)+1)));
+      final counts=days.map(store.sessionsOn).toList();
+      final sessions=_period==0?store.totalSessions:counts.fold<int>(0,(a,b)=>a+b);
+      final playTime=_period==0?store.totalPlayTime.inMilliseconds:days.map(store.playMsOn).fold<int>(0,(a,b)=>a+b);
+      final favorite=store.favoriteGameId==null?null:gameById(store.favoriteGameId!);
+      final history=store.sessionHistory.where((r)=>_period==0||days.contains(r.date)).toList();
+      final scheme=Theme.of(context).colorScheme;
+      return SafeArea(child:ListView(padding:const EdgeInsets.fromLTRB(16,16,16,24),children:[
+        Text('Statistics',style:Theme.of(context).textTheme.headlineMedium),
+        const Text('Private, on-device arcade activity.'),
+        const SizedBox(height:12),
+        SegmentedButton<int>(
+          segments:const [ButtonSegment(value:7,label:Text('7 days')),ButtonSegment(value:30,label:Text('30 days')),ButtonSegment(value:0,label:Text('Lifetime'))],
+          selected:{_period},onSelectionChanged:(s)=>setState(()=>_period=s.first)),
+        const SizedBox(height:12),
+        _Summary(label:'Total sessions',value:'$sessions',icon:Icons.play_circle_outline),
+        _Summary(label:'Play time',value:durationLabel(playTime),icon:Icons.timer_outlined),
+        _Summary(label:'Favorite game • lifetime',value:favorite?.title??'—',icon:Icons.star_outline),
+        _Summary(label:'Daily streak',value:'${store.dailyStreak} days',icon:Icons.local_fire_department),
+        _Summary(label:'Player level • lifetime',value:'${store.playerLevel}',icon:Icons.emoji_events),
+        const SizedBox(height:16),
+        Text(_period==0?'Last 30 days':'Daily sessions',style:Theme.of(context).textTheme.titleLarge),
+        Card(child:Padding(padding:const EdgeInsets.all(12),child:_ActivityBars(values:counts,labels:days.map((d)=>d.substring(8)).toList()))),
+        const Text('Dates and score history are recorded from v2 onward; old lifetime totals remain.'),
+        const SizedBox(height:16),
+        Text('Game records • lifetime',style:Theme.of(context).textTheme.titleLarge),
+        for(final g in gameRegistry) Card(child:ListTile(
+          leading:Icon(g.icon,color:scheme.primary),
+          title:Text(g.title),subtitle:Text('${store.getSessions(g.id)} runs • ${masteryFor(store.getSessions(g.id))}'),
+          trailing:Row(mainAxisSize:MainAxisSize.min,children:[
+            Text(store.getBestScore(g.id)==null?'—':g.formatBest(store.getBestScore(g.id)!)),
+            const Icon(Icons.chevron_right),
+          ]),
+          onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>_GameHistory(game:g))),
+        )),
+        const SizedBox(height:16),
+        Text('Recent sessions',style:Theme.of(context).textTheme.titleLarge),
+        if(history.isEmpty) const Padding(padding:EdgeInsets.all(12),child:Text('Finish a game to start your history.')),
+        for(final record in history.take(20)) ListTile(
+          contentPadding:EdgeInsets.zero,title:Text(gameById(record.gameId)?.title??record.gameId),
+          subtitle:Text('${record.date} • ${record.mode}'),
+          trailing:Text(record.score==null?'—':(record.gameId=='reaction'?'${record.score} ms':'${record.score}')),
         ),
-      ),
-    );
+      ]));
+    });
   }
 }
 
-class _BestRow extends StatelessWidget {
-  const _BestRow({required this.gameId});
-
-  final String gameId;
-
-  @override
-  Widget build(BuildContext context) {
-    final game = gameById(gameId);
-    if (game == null) return const SizedBox.shrink();
-    final scheme = Theme.of(context).colorScheme;
-    final best = LocalStorage.instance.getBestScore(gameId);
-    final sessions = LocalStorage.instance.getSessions(gameId);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        children: [
-          Icon(game.icon, size: 20, color: scheme.onSurfaceVariant),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              game.title,
-              style: const TextStyle(fontWeight: FontWeight.w700),
-            ),
-          ),
-          if (sessions > 0)
-            Text(
-              '$sessions played · ',
-              style: TextStyle(
-                fontSize: 12,
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-          Text(
-            best != null ? game.formatBest(best) : '—',
-            style: const TextStyle(fontWeight: FontWeight.w800),
-          ),
-        ],
-      ),
-    );
+String durationLabel(int milliseconds) {
+  final d=Duration(milliseconds:milliseconds);
+  if(d.inHours>0)return '${d.inHours}h ${d.inMinutes%60}m';
+  return '${d.inMinutes}m ${d.inSeconds%60}s';
+}
+class _Summary extends StatelessWidget {
+  const _Summary({required this.label,required this.value,required this.icon});
+  final String label,value;final IconData icon;
+  @override Widget build(BuildContext context)=>Card(child:ListTile(leading:Icon(icon,color:Theme.of(context).colorScheme.primary),
+    title:Text(label),trailing:FlexibleText(value)));
+}
+class FlexibleText extends StatelessWidget {
+  const FlexibleText(this.value,{super.key});
+  final String value;
+  @override Widget build(BuildContext context)=>ConstrainedBox(constraints:const BoxConstraints(maxWidth:130),
+    child:Text(value,maxLines:2,overflow:TextOverflow.ellipsis,textAlign:TextAlign.end,style:const TextStyle(fontWeight:FontWeight.w800)));
+}
+class _ActivityBars extends StatelessWidget {
+  const _ActivityBars({required this.values,required this.labels});
+  final List<int> values;final List<String> labels;
+  @override Widget build(BuildContext context) {
+    final maxValue=values.fold<int>(1,math.max),scheme=Theme.of(context).colorScheme;
+    return SizedBox(height:124,child:Row(crossAxisAlignment:CrossAxisAlignment.end,children:[
+      for(var i=0;i<values.length;i++) Expanded(child:Tooltip(message:'${labels[i]}: ${values[i]}',child:Padding(
+        padding:const EdgeInsets.symmetric(horizontal:1),
+        child:Column(mainAxisAlignment:MainAxisAlignment.end,children:[
+          if(values.length<=7) Text('${values[i]}',style:const TextStyle(fontSize:10)),
+          Container(height:math.max(2.0,values[i]/maxValue*88),decoration:BoxDecoration(color:scheme.primary,borderRadius:BorderRadius.circular(2))),
+          SizedBox(height:16,child:values.length<=7||i%5==0?FittedBox(fit:BoxFit.scaleDown,child:Text(labels[i],style:const TextStyle(fontSize:10))):null),
+        ]),
+      ))),
+    ]));
+  }
+}
+class _GameHistory extends StatefulWidget {
+  const _GameHistory({required this.game});
+  final GameDefinition game;
+  @override State<_GameHistory> createState()=>_GameHistoryState();
+}
+class _GameHistoryState extends State<_GameHistory> {
+  String _mode='classic';
+  @override Widget build(BuildContext context) {
+    final store=LocalStorage.instance,g=widget.game;
+    final all=store.sessionHistory.where((r)=>r.gameId==g.id).toList();
+    final modes={'classic',...all.map((r)=>r.mode)}.toList();
+    final records=all.where((r)=>r.mode==_mode&&r.score!=null).toList();
+    final recent=records.take(12).toList().reversed.toList();
+    final decided=store.decided(g.id);
+    return Scaffold(appBar:AppBar(title:Text(g.title)),body:ListView(padding:const EdgeInsets.all(16),children:[
+      _Summary(icon:g.icon,label:'Classic best',value:store.getBestScore(g.id)==null?'—':g.formatBest(store.getBestScore(g.id)!)),
+      _Summary(icon:Icons.timer_outlined,label:'Recorded play time',value:durationLabel(store.playMsFor(g.id))),
+      _Summary(icon:Icons.workspace_premium,label:'Mastery',value:masteryFor(store.getSessions(g.id))),
+      if(decided>0)_Summary(icon:Icons.emoji_events,label:'Classic win rate',value:'${(100*store.wins(g.id)/decided).round()}%'),
+      const SizedBox(height:12),
+      Wrap(spacing:8,children:[for(final mode in modes)ChoiceChip(label:Text(mode),selected:mode==_mode,onSelected:(selected){if(selected)setState(()=>_mode=mode);})]),
+      Text('Recent scores • $_mode',style:Theme.of(context).textTheme.titleLarge),
+      if(g.bestIsLower)const Text('Lower reaction times are better.'),
+      if(recent.isNotEmpty)Card(child:Padding(padding:const EdgeInsets.all(12),child:_ActivityBars(
+        values:recent.map((r)=>r.score!).toList(),labels:List.generate(recent.length,(i)=>'${i+1}')))),
+      if(records.isEmpty)const Text('No recorded scores for this mode yet.'),
+      for(final record in records.take(30))ListTile(contentPadding:EdgeInsets.zero,
+        title:Text(g.bestIsLower?'${record.score} ms':'${record.score} points'),
+        subtitle:Text(record.date),trailing:record.newBest?const Icon(Icons.star):null),
+    ]));
   }
 }

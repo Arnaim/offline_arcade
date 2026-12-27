@@ -63,11 +63,11 @@ class _GamesScreenState extends State<GamesScreen> {
             child: GridView.builder(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
               itemCount: games.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
+              gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: 245,
                 mainAxisSpacing: 12,
                 crossAxisSpacing: 12,
-                childAspectRatio: 1.05,
+                mainAxisExtent: 194 + (MediaQuery.textScalerOf(context).scale(14) - 14).clamp(0.0, 70.0).toDouble() * 4,
               ),
               itemBuilder: (context, index) => GameCard(game: games[index]),
             ),

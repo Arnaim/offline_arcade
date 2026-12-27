@@ -26,6 +26,8 @@ class ConnectGame {
   int score = 0;
   bool finished = false;
   List<ConnectNode> nodes = [];
+  List<ConnectNode> obstacles = [];
+  ConnectNode? alternate;
 
   static const _maxMistakesPerRound = 3;
 
@@ -60,13 +62,24 @@ class ConnectGame {
         y: (p.dy + jy).clamp(0.06, 0.94),
       ));
     }
+    obstacles = round < 3 ? [] : [for (final p in candidates.skip(count).take(2)) ConnectNode(number: 0, x: p.dx, y: p.dy)];
+    alternate = null;
+    if (round >= 4 && count + 2 < candidates.length) {
+      final p = candidates[count + 2];
+      alternate = ConnectNode(number: 2, x: p.dx, y: p.dy);
+    }
     nextTarget = 1;
     mistakes = 0;
   }
 
-  ConnectTapResult tap(int nodeNumber) {
-    if (finished) return ConnectTapResult.ignored;
+  ConnectTapResult tap(int nodeNumber, {bool useAlternate = false}) {
+    if (finished || (nodeNumber >= 1 && nodeNumber < nextTarget)) return ConnectTapResult.ignored;
+    if (useAlternate && (alternate == null || alternate!.number != nextTarget)) return ConnectTapResult.ignored;
     if (nodeNumber == nextTarget) {
+      if (alternate?.number == nodeNumber) {
+        if (useAlternate) nodes[nodeNumber - 1] = alternate!;
+        alternate = null;
+      }
       nextTarget++;
       if (nextTarget > nodes.length) {
         score += roundScore(round, mistakes);

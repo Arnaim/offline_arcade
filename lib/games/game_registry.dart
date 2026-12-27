@@ -1,6 +1,16 @@
 import 'package:flutter/material.dart';
 
 import '../core/models/game_definition.dart';
+import 'arcade_v2/arcade_screen.dart';
+import 'arcade_v2/snake.dart';
+import 'arcade_v2/block_puzzle.dart';
+import 'arcade_v2/brick_breaker.dart';
+import 'arcade_v2/minesweeper.dart';
+import 'arcade_v2/color_sort.dart';
+import 'arcade_v2/bubble_shooter.dart';
+import 'arcade_v2/simon_says.dart';
+import 'arcade_v2/maze_escape.dart';
+import 'arcade_v2/tower_stack.dart';
 import 'color_match/color_match_screen.dart';
 import 'connect/connect_screen.dart';
 import 'memory_grid/memory_grid_screen.dart';
@@ -29,7 +39,7 @@ final List<GameDefinition> gameRegistry = [
   GameDefinition(
     id: MemoryGridScreen.gameId,
     title: 'Memory Grid',
-    description: 'Memorize the pattern, reproduce it.',
+    description: 'Remember patterns and numbered sequences.',
     icon: Icons.grid_on,
     category: GameCategory.memory,
     difficulty: GameDifficulty.easy,
@@ -39,7 +49,7 @@ final List<GameDefinition> gameRegistry = [
   GameDefinition(
     id: NumberRushScreen.gameId,
     title: 'Number Rush',
-    description: 'Tap 1, 2, 3… before time runs out.',
+    description: 'Count up, reverse and race shifting tiles.',
     icon: Icons.tag,
     category: GameCategory.numbers,
     difficulty: GameDifficulty.medium,
@@ -99,7 +109,7 @@ final List<GameDefinition> gameRegistry = [
   GameDefinition(
     id: NumberMergeScreen.gameId,
     title: 'Number Merge',
-    description: 'Swipe and merge matching tiles.',
+    description: 'Merge tiles, undo and resume anytime.',
     icon: Icons.view_module,
     category: GameCategory.numbers,
     difficulty: GameDifficulty.medium,
@@ -115,6 +125,51 @@ final List<GameDefinition> gameRegistry = [
     difficulty: GameDifficulty.hard,
     instruction: 'Complete each challenge before the timer hits zero.',
     builder: (_) => const TenSecondScreen(),
+  ),
+  GameDefinition(
+    id: 'snake', title: 'Snake', description: 'Eat fruit and dodge obstacles.',
+    icon: Icons.sports_esports, category: GameCategory.reflex, difficulty: GameDifficulty.medium,
+    instruction: 'Swipe or use arrows to steer.', builder: (_) => ArcadeScreen(create: SnakeEngine.new),
+  ),
+  GameDefinition(
+    id: 'block_puzzle', title: 'Block Puzzle', description: 'Fit blocks and clear complete lines.',
+    icon: Icons.view_module, category: GameCategory.logic, difficulty: GameDifficulty.easy,
+    instruction: 'Place shapes to clear rows or columns.', builder: (_) => ArcadeScreen(create: BlockPuzzleEngine.new),
+  ),
+  GameDefinition(
+    id: 'brick_breaker', title: 'Brick Breaker', description: 'Bounce the ball through space bricks.',
+    icon: Icons.sports_esports, category: GameCategory.reflex, difficulty: GameDifficulty.medium,
+    instruction: 'Move the paddle and clear all bricks.', builder: (_) => ArcadeScreen(create: BrickBreakerEngine.new),
+  ),
+  GameDefinition(
+    id: 'minesweeper', title: 'Minesweeper', description: 'Reveal safe cells and mark mines.',
+    icon: Icons.flag, category: GameCategory.logic, difficulty: GameDifficulty.medium,
+    instruction: 'Reveal safe squares, flag hidden mines.', builder: (_) => ArcadeScreen(create: MinesweeperEngine.new),
+  ),
+  GameDefinition(
+    id: 'color_sort', title: 'Color Sort', description: 'Sort potions into matching bottles.',
+    icon: Icons.science, category: GameCategory.logic, difficulty: GameDifficulty.medium,
+    instruction: 'Pour one color unit at a time.', builder: (_) => ArcadeScreen(create: ColorSortEngine.new),
+  ),
+  GameDefinition(
+    id: 'bubble_shooter', title: 'Bubble Shooter', description: 'Aim, bounce and pop matching bubbles.',
+    icon: Icons.bubble_chart, category: GameCategory.focus, difficulty: GameDifficulty.medium,
+    instruction: 'Match three bubbles to clear clusters.', builder: (_) => ArcadeScreen(create: BubbleShooterEngine.new),
+  ),
+  GameDefinition(
+    id: 'simon_says', title: 'Simon Says', description: 'Repeat glowing memory sequences.',
+    icon: Icons.grid_on, category: GameCategory.memory, difficulty: GameDifficulty.easy,
+    instruction: 'Watch the lights, then repeat them.', builder: (_) => ArcadeScreen(create: SimonSaysEngine.new),
+  ),
+  GameDefinition(
+    id: 'maze_escape', title: 'Maze Escape', description: 'Explore generated pixel dungeons.',
+    icon: Icons.route, category: GameCategory.logic, difficulty: GameDifficulty.medium,
+    instruction: 'Collect gems and find the exit.', builder: (_) => ArcadeScreen(create: MazeEscapeEngine.new),
+  ),
+  GameDefinition(
+    id: 'tower_stack', title: 'Tower Stack', description: 'Time each drop to build a skyscraper.',
+    icon: Icons.layers, category: GameCategory.reflex, difficulty: GameDifficulty.medium,
+    instruction: 'Drop moving blocks onto the tower.', builder: (_) => ArcadeScreen(create: TowerStackEngine.new),
   ),
 ];
 

@@ -1,43 +1,69 @@
+import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../storage/local_storage.dart';
 
-/// Plays lightweight, fully local feedback (system click sound + haptics).
-///
-/// No audio assets, no network, no extra dependencies. Everything is gated by
-/// the user's sound setting; the app is fully functional with sound off.
+/// Original bundled Android chiptune audio. Other platforms retain system
+/// feedback. All audio settings and haptics are independent.
 abstract final class SoundService {
-  static bool get _enabled => LocalStorage.instance.soundEnabled;
+  static const _channel = MethodChannel('offline_arcade/audio');
+  static bool get _android => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+  static bool _nativeReady = false;
 
-  /// Subtle feedback for a plain tap (buttons, cells).
+  static Future<void> syncSettings() async {
+    if (!_android) return;
+    final s=LocalStorage.instance;
+    try {
+      _nativeReady = await _channel.invokeMethod<bool>('settings', {
+        'music':s.musicEnabled,'effects':s.soundEnabled,
+        'musicVolume':s.musicVolume,'effectsVolume':s.effectsVolume,
+      }) ?? false;
+    } on MissingPluginException {
+      _nativeReady=false;
+    } on PlatformException {
+      _nativeReady=false;
+    }
+  }
+
+  static Future<void> _effect(String name, SystemSoundType fallback) async {
+    final s=LocalStorage.instance;
+    if (!s.soundEnabled || s.effectsVolume==0) return;
+    if (_android && _nativeReady) {
+      try {
+        // Do not fall back to a system sound when native audio focus is denied.
+        await _channel.invokeMethod<bool>('effect',{'name':name});
+        return;
+      } on MissingPluginException {
+        _nativeReady=false;
+      } on PlatformException {
+        _nativeReady=false;
+      }
+    }
+    await SystemSound.play(fallback);
+  }
+
   static void tap() {
-    if (_enabled) {
-      SystemSound.play(SystemSoundType.click);
-    }
-    HapticFeedback.lightImpact();
+    unawaited(_effect('tap',SystemSoundType.click));
+    if (LocalStorage.instance.hapticsEnabled) HapticFeedback.lightImpact();
   }
-
-  /// Feedback for a correct answer.
   static void correct() {
-    if (_enabled) {
-      SystemSound.play(SystemSoundType.click);
-    }
-    HapticFeedback.lightImpact();
+    unawaited(_effect('correct',SystemSoundType.click));
+    if (LocalStorage.instance.hapticsEnabled) HapticFeedback.lightImpact();
   }
-
-  /// Feedback for a wrong answer or a failed round.
   static void wrong() {
-    if (_enabled) {
-      SystemSound.play(SystemSoundType.alert);
-    }
-    HapticFeedback.heavyImpact();
+    unawaited(_effect('wrong',SystemSoundType.alert));
+    if (LocalStorage.instance.hapticsEnabled) HapticFeedback.heavyImpact();
   }
-
-  /// Feedback when a session finishes.
   static void finished() {
-    if (_enabled) {
-      SystemSound.play(SystemSoundType.alert);
-    }
-    HapticFeedback.mediumImpact();
+    unawaited(_effect('finish',SystemSoundType.alert));
+    if (LocalStorage.instance.hapticsEnabled) HapticFeedback.mediumImpact();
+  }
+  static void achievement() {
+    unawaited(_effect('achievement',SystemSoundType.click));
+    if (LocalStorage.instance.hapticsEnabled) HapticFeedback.mediumImpact();
+  }
+  static void pad(int i) {
+    if (i>=0 && i<4) unawaited(_effect('pad$i',SystemSoundType.click));
   }
 }

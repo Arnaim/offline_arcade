@@ -1,0 +1,8 @@
+# Milestone 4: player systems and mobile control pass
+
+- Original records and settings survive schema v3 migration. XP is earned by new completed sessions (20 base, 10 bonus for a new record, 10 for a defined victory); coins are 5 base, 3 record bonus and 2 victory bonus. One level per 200 XP. All games remain unlocked.
+- Ten achievements are derived from persisted milestones. Mastery is deliberately play-based (1/5/15/30 completed runs). Cabinet cosmetics can be purchased only with earned virtual coins and equipped; no ads or payments.
+- Daily challenges use local calendar-day seeds and award a once-per-day bonus. Marathon is three seeded trials, each with a 75-second target. Zen Maze, Endless Simon and turn-based local Tower Stack versus are available from Arcade modes. Modes are deliberately game-specific. Classic and alternative best scores are separate. Versus is same-device, not simultaneous or networked.
+- Dated sessions, recent score history (last 500 runs), daily activity, lifetime mastery, per-game play time and classic finite-game win rates are local. Old totals are preserved; historical dates or scores are not invented. The foreground game screen time includes time spent looking at that screen.
+- Mobile control changes: responsive touch boards, fast swipe detection, 56dp arrow buttons, steering strip for Brick Breaker, long-press flags, Block Puzzle placement preview. No physical device testing has occurred; individual canvas cell accessibility and landscape refinements remain pending.
+- Color Sort's fixed-length list crash is corrected by generating growable bottles.

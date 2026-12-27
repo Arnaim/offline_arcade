@@ -34,9 +34,12 @@ enum AnswerResult { ignored, correct, wrong }
 /// Pure Quick Math logic: ten mental-arithmetic questions with increasing
 /// difficulty, streak scoring and accuracy tracking.
 class QuickMathGame {
-  QuickMathGame({Random? random}) : _random = random ?? Random();
+  QuickMathGame({Random? random, this.difficulty = 0, this.survival = false}) : _random = random ?? Random();
 
   static const totalQuestions = 10;
+  final int difficulty;
+  final bool survival;
+  int get timeLimit => max(4, timeLimitFor(questionIndex) - difficulty * 2);
   final Random _random;
 
   int questionIndex = 0;
@@ -68,6 +71,7 @@ class QuickMathGame {
   }
 
   QuickMathQuestion generate(int index) {
+    index += difficulty * 3;
     final op = opFor(index, _random);
     late int a;
     late int b;
@@ -130,7 +134,7 @@ class QuickMathGame {
   }
 
   AnswerResult answer(int option) {
-    if (finished) return AnswerResult.ignored;
+    if (finished || current == null) return AnswerResult.ignored;
     answered++;
     if (option == current!.answer) {
       correct++;
@@ -141,13 +145,17 @@ class QuickMathGame {
       return AnswerResult.correct;
     }
     streak = 0;
-    _advance();
+    if (survival) {
+      finished = true;
+    } else {
+      _advance();
+    }
     return AnswerResult.wrong;
   }
 
   void _advance() {
     questionIndex++;
-    if (questionIndex >= totalQuestions) {
+    if (!survival && questionIndex >= totalQuestions) {
       finished = true;
     } else {
       generate(questionIndex);

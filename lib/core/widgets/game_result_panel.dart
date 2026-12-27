@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'pixel_effects.dart';
 
 /// Data shown on the shared result panel.
 class GameResultData {
@@ -36,11 +37,15 @@ class GameResultPanel extends StatelessWidget {
     required this.data,
     required this.onPlayAgain,
     required this.onHome,
+    this.playAgainLabel = 'Play Again',
+    this.showHome = true,
   });
 
   final GameResultData data;
   final VoidCallback onPlayAgain;
   final VoidCallback onHome;
+  final String playAgainLabel;
+  final bool showHome;
 
   @override
   Widget build(BuildContext context) {
@@ -65,9 +70,9 @@ class GameResultPanel extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 if (data.isNewBest)
-                  _NewBestBadge()
+                  const _NewBestBadge()
                 else
-                  const SizedBox(height: 38),
+                  Icon(Icons.sports_esports, size: 38, color: scheme.primary),
                 const SizedBox(height: 12),
                 if (data.score != null) ...[
                   Text(
@@ -98,12 +103,13 @@ class GameResultPanel extends StatelessWidget {
                             style: TextStyle(color: scheme.onSurfaceVariant),
                           ),
                           const SizedBox(width: 8),
-                          Text(
+                          Flexible(child: Text(
                             row.$2,
                             style: const TextStyle(
                               fontWeight: FontWeight.w800,
                             ),
-                          ),
+                            textAlign: TextAlign.center,
+                          )),
                         ],
                       ),
                     ),
@@ -131,9 +137,10 @@ class GameResultPanel extends StatelessWidget {
                   child: FilledButton.icon(
                     onPressed: onPlayAgain,
                     icon: const Icon(Icons.replay),
-                    label: const Text('Play Again'),
+                    label: Text(playAgainLabel),
                   ),
                 ),
+                if (showHome) ...[
                 const SizedBox(height: 10),
                 SizedBox(
                   width: double.infinity,
@@ -143,6 +150,7 @@ class GameResultPanel extends StatelessWidget {
                     label: const Text('Home'),
                   ),
                 ),
+                ],
               ],
             ),
           ),
@@ -153,12 +161,15 @@ class GameResultPanel extends StatelessWidget {
 }
 
 class _NewBestBadge extends StatelessWidget {
+  const _NewBestBadge();
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0.4, end: 1),
-      duration: const Duration(milliseconds: 600),
+    return Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
+      Positioned.fill(child: PixelBurst(color: scheme.primary,spread: 95,count: 30)),
+      TweenAnimationBuilder<double>(
+      tween: Tween(begin: MediaQuery.disableAnimationsOf(context) ? 1.0 : 0.4, end: 1),
+      duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 600),
       curve: Curves.elasticOut,
       builder: (context, scale, child) => Transform.scale(
         scale: scale,
@@ -185,6 +196,7 @@ class _NewBestBadge extends StatelessWidget {
           ),
         ),
       ),
-    );
+      ),
+    ]);
   }
 }

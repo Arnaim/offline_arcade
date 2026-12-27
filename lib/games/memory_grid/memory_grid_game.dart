@@ -7,9 +7,10 @@ enum MemoryGridTapResult { ignored, correct, levelComplete, wrong }
 /// Pure Memory Grid logic: pick a pattern, reveal it briefly, then check the
 /// player's reproduction taps. No timers — the screen owns timing.
 class MemoryGridGame {
-  MemoryGridGame({Random? random}) : _random = random ?? Random();
+  MemoryGridGame({Random? random, this.difficulty = 0}) : _random = random ?? Random();
 
   final Random _random;
+  final int difficulty;
 
   int level = 1;
   MemoryGridPhase phase = MemoryGridPhase.showing;
@@ -17,6 +18,10 @@ class MemoryGridGame {
   final Set<int> revealed = {};
   bool failed = false;
   int score = 0;
+  bool get ordered => difficulty == 2 || level >= 6;
+  bool get levelComplete => pattern.isNotEmpty && revealed.length == pattern.length;
+  int get gridSize => min(6, (level >= 10 ? 6 : gridSizeFor(level)) + difficulty);
+  Duration get revealDuration => ordered ? Duration(milliseconds: difficulty == 2 ? 2500 : 4000) : Duration(milliseconds: max(700, displayDurationFor(level).inMilliseconds - difficulty * 400));
 
   /// Grid side length for a level: 3×3 → 4×4 → 5×5.
   static int gridSizeFor(int level) => min(3 + (level - 1) ~/ 2, 5);
@@ -38,7 +43,7 @@ class MemoryGridGame {
   static int scoreForLevel(int level) => 100 * level + 50;
 
   void startLevel() {
-    pattern = _pickDistinct(highlightCountFor(level), cellCountFor(level));
+    pattern = _pickDistinct(min(highlightCountFor(level) + difficulty, gridSize * gridSize - 1), gridSize * gridSize);
     revealed.clear();
     failed = false;
     phase = MemoryGridPhase.showing;
@@ -56,10 +61,10 @@ class MemoryGridGame {
   }
 
   MemoryGridTapResult tap(int index) {
-    if (phase != MemoryGridPhase.input) return MemoryGridTapResult.ignored;
+    if (phase != MemoryGridPhase.input || levelComplete || index < 0 || index >= gridSize * gridSize) return MemoryGridTapResult.ignored;
     if (revealed.contains(index)) return MemoryGridTapResult.ignored;
 
-    if (pattern.contains(index)) {
+    if (pattern.contains(index) && (!ordered || index == pattern[revealed.length])) {
       revealed.add(index);
       if (revealed.length == pattern.length) {
         score += scoreForLevel(level);

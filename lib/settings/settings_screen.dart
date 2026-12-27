@@ -20,8 +20,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       builder: (context) => AlertDialog(
         title: const Text('Reset statistics?'),
         content: const Text(
-          'All scores, bests and play time will be cleared. '
-          'Settings are kept.',
+          'Scores, play time, XP, coins, achievements, history and unlocked cabinet skins will be cleared. '
+          'Settings and unfinished game saves are kept.',
         ),
         actions: [
           TextButton(
@@ -35,7 +35,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ],
       ),
     );
-    if (confirmed == true) {
+    if (confirmed == true && mounted) {
       setState(() => _resetting = true);
       await LocalStorage.instance.resetStatistics();
       if (mounted) {
@@ -77,21 +77,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       const SizedBox(height: 12),
                       SegmentedButton<ThemeMode>(
+                        showSelectedIcon: false,
                         segments: const [
                           ButtonSegment(
                             value: ThemeMode.system,
                             label: Text('System'),
-                            icon: Icon(Icons.brightness_auto),
                           ),
                           ButtonSegment(
                             value: ThemeMode.light,
                             label: Text('Light'),
-                            icon: Icon(Icons.light_mode),
                           ),
                           ButtonSegment(
                             value: ThemeMode.dark,
                             label: Text('Dark'),
-                            icon: Icon(Icons.dark_mode),
                           ),
                         ],
                         selected: {controller.themeMode},
@@ -102,14 +100,41 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
                         title: const Text(
-                          'Sound & haptics',
+                          'Sound effects',
                           style: TextStyle(fontWeight: FontWeight.w800),
                         ),
                         subtitle: const Text(
-                          'Tiny local feedback sounds and vibrations',
+                          'Local game feedback sounds',
                         ),
                         value: controller.soundEnabled,
                         onChanged: controller.setSoundEnabled,
+                      ),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text('Background music'),
+                        subtitle: const Text('Original arcade soundtrack • Android'),
+                        value: controller.musicEnabled,
+                        onChanged: controller.setMusicEnabled,
+                      ),
+                      const Text('Music volume'),
+                      Slider(value: controller.musicVolume, onChanged: controller.musicEnabled ? controller.setMusicVolume : null,
+                        semanticFormatterCallback: (value) => '${(value*100).round()} percent'),
+                      const Text('Effects volume'),
+                      Slider(value: controller.effectsVolume, onChanged: controller.soundEnabled ? controller.setEffectsVolume : null,
+                        semanticFormatterCallback: (value) => '${(value*100).round()} percent'),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text('Reduce motion'),
+                        subtitle: const Text('Disable decorative animations and particles'),
+                        value: controller.reducedMotion,
+                        onChanged: controller.setReducedMotion,
+                      ),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text('Vibration'),
+                        subtitle: const Text('Haptic feedback while playing'),
+                        value: controller.hapticsEnabled,
+                        onChanged: controller.setHapticsEnabled,
                       ),
                     ],
                   ),
@@ -159,7 +184,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'A minimalist collection of puzzle and logic games. '
+                        '19 retro arcade and puzzle games. '
                         'Works fully offline — in airplane mode, without Wi-Fi '
                         'or mobile data.',
                         style: TextStyle(
@@ -169,7 +194,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Version 1.0.0',
+                        'Version ${const String.fromEnvironment('ARCADE_VERSION', defaultValue: '2.0.0')}',
                         style: TextStyle(
                           fontSize: 12,
                           color: scheme.onSurfaceVariant,

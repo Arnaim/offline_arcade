@@ -28,14 +28,19 @@ class _MemoryGridScreenState extends GameScreenState<MemoryGridScreen> {
   int _bestScore = 0;
   bool _newBest = false;
   int _wrongIndex = -1;
+  bool _saved = false;
+  bool _saving = false;
+  int _difficulty = 0;
+  String get _scoreId => _difficulty == 0 ? MemoryGridScreen.gameId : 'memory_grid_difficulty_$_difficulty';
+  String get _levelKey => _difficulty == 0 ? 'memory_best_level' : 'memory_best_level_$_difficulty';
 
   @override
   void initState() {
     super.initState();
-    _game = MemoryGridGame();
+    _game = MemoryGridGame(difficulty: _difficulty);
     _game.startLevel();
-    _bestLevel = LocalStorage.instance.getStatistic('memory_best_level');
-    _bestScore = LocalStorage.instance.getBestScore(MemoryGridScreen.gameId) ?? 0;
+    _bestLevel = LocalStorage.instance.getStatistic(_levelKey);
+    _bestScore = LocalStorage.instance.getBestScore(_scoreId) ?? 0;
     _scheduleShow();
   }
 
@@ -50,16 +55,24 @@ class _MemoryGridScreenState extends GameScreenState<MemoryGridScreen> {
   void handleAppPaused() {
     _showTimer?.cancel();
     _celebrateTimer?.cancel();
+  }
+
+  @override
+  void handleAppResumed() {
     if (_game.phase == MemoryGridPhase.showing) {
-      // Re-show the pattern on return; the reveal duration keeps its meaning.
       _scheduleShow();
+    } else if (_game.phase == MemoryGridPhase.input && _game.levelComplete) {
+      setState(_game.advance);
+      _scheduleShow();
+    } else if (_game.phase == MemoryGridPhase.done) {
+      _finish();
     }
   }
 
   void _scheduleShow() {
     _showTimer?.cancel();
     _showTimer = Timer(
-      MemoryGridGame.displayDurationFor(_game.level),
+      _game.revealDuration,
       () {
         if (!mounted) return;
         setState(_game.beginInput);
@@ -77,6 +90,7 @@ class _MemoryGridScreenState extends GameScreenState<MemoryGridScreen> {
         setState(() {});
       case MemoryGridTapResult.levelComplete:
         SoundService.correct();
+        setState(() {});
         _celebrateTimer?.cancel();
         _celebrateTimer = Timer(const Duration(milliseconds: 700), () {
           if (!mounted) return;
@@ -86,6 +100,7 @@ class _MemoryGridScreenState extends GameScreenState<MemoryGridScreen> {
       case MemoryGridTapResult.wrong:
         SoundService.wrong();
         setState(() => _wrongIndex = index);
+        _finish();
         _celebrateTimer?.cancel();
         _celebrateTimer = Timer(const Duration(milliseconds: 400), () {
           if (!mounted) return;
@@ -96,31 +111,41 @@ class _MemoryGridScreenState extends GameScreenState<MemoryGridScreen> {
   }
 
   Future<void> _finish() async {
+    if (_saved) return;
+    _saved = true;
+    _saving = true;
     final isNewLevelBest = (_bestLevel ?? 0) < _game.level;
     final isNewScoreBest = await LocalStorage.instance.updateBestScore(
-      MemoryGridScreen.gameId,
+      _scoreId,
       _game.score,
       lowerIsBetter: false,
     );
     if (isNewLevelBest) {
       await LocalStorage.instance.saveStatistic(
-        'memory_best_level',
+        _levelKey,
         _game.level,
       );
     }
-    await LocalStorage.instance.recordSession(MemoryGridScreen.gameId);
-    _bestLevel = LocalStorage.instance.getStatistic('memory_best_level');
+    await LocalStorage.instance.recordSession(MemoryGridScreen.gameId, score: _game.score, newBest: isNewScoreBest, mode: ['classic','hard','expert'][_difficulty]);
+    _bestLevel = LocalStorage.instance.getStatistic(_levelKey);
     _bestScore =
-        LocalStorage.instance.getBestScore(MemoryGridScreen.gameId) ?? 0;
+        LocalStorage.instance.getBestScore(_scoreId) ?? 0;
     _newBest = isNewScoreBest;
+    _saving = false;
     if (mounted) setState(() {});
   }
 
   void _playAgain() {
+    if (_saving) return;
+    _showTimer?.cancel();
+    _celebrateTimer?.cancel();
     setState(() {
-      _game = MemoryGridGame();
+      _game = MemoryGridGame(difficulty: _difficulty);
       _game.startLevel();
+      _bestLevel = LocalStorage.instance.getStatistic(_levelKey);
+      _bestScore = LocalStorage.instance.getBestScore(_scoreId) ?? 0;
       _newBest = false;
+      _saved = false;
       _wrongIndex = -1;
     });
     _scheduleShow();
@@ -129,6 +154,8 @@ class _MemoryGridScreenState extends GameScreenState<MemoryGridScreen> {
   @override
   Widget build(BuildContext context) {
     return GameScaffold(
+      paused: manualPaused,
+      onPauseToggle: (_game.phase != MemoryGridPhase.done) ? toggleManualPause : null,
       title: 'Memory Grid',
       gameId: MemoryGridScreen.gameId,
       bestLabel: _bestLevel != null ? 'Best Lv $_bestLevel' : null,
@@ -162,24 +189,28 @@ class _MemoryGridScreenState extends GameScreenState<MemoryGridScreen> {
                     ],
                   ),
                 ),
+                Wrap(spacing: 6, children: [for (var i = 0; i < 3; i++) ChoiceChip(
+                  label: Text(['Classic', 'Hard', 'Expert'][i]), selected: _difficulty == i,
+                  onSelected: (selected) { if (selected && i != _difficulty && !_saving) { _difficulty = i; _playAgain(); } },
+                )]),
                 const SizedBox(height: 10),
                 Text(
                   _game.phase == MemoryGridPhase.showing
-                      ? 'Memorize the highlighted cells'
-                      : 'Reproduce the pattern',
+                      ? (_game.ordered ? 'Memorize the numbered order' : 'Memorize the highlighted cells')
+                      : (_game.ordered ? 'Tap in memorized order' : 'Reproduce the pattern'),
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(height: 16),
-                Padding(
+                Expanded(child: Center(child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24),
                   child: AspectRatio(
                     aspectRatio: 1,
                     child: LayoutBuilder(
                       builder: (context, constraints) {
-                        final size = MemoryGridGame.gridSizeFor(_game.level);
+                        final size = _game.gridSize;
                         return GridView.builder(
                           physics: const NeverScrollableScrollPhysics(),
                           itemCount: size * size,
@@ -195,8 +226,7 @@ class _MemoryGridScreenState extends GameScreenState<MemoryGridScreen> {
                       },
                     ),
                   ),
-                ),
-                const Spacer(),
+                ))),
               ],
             ),
     );
@@ -236,7 +266,9 @@ class _MemoryGridScreenState extends GameScreenState<MemoryGridScreen> {
             child: InkWell(
               borderRadius: BorderRadius.circular(cellSize * 0.22),
               onTap: () => _onCellTap(index),
-              child: isRevealed
+              child: _game.ordered && _game.phase == MemoryGridPhase.showing && inPattern
+                  ? Center(child: Text('${_game.pattern.indexOf(index) + 1}', style: TextStyle(color: scheme.onPrimary, fontWeight: FontWeight.w900)))
+                  : isRevealed
                   ? Icon(
                       Icons.check,
                       size: cellSize * 0.4,

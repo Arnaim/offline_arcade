@@ -46,7 +46,8 @@ class HudChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: scheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: scheme.outlineVariant),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -59,7 +60,9 @@ class HudChip extends StatelessWidget {
               color: scheme.onSurfaceVariant,
             ),
           ),
-          Text(
+          if (label == 'Score' && int.tryParse(value) != null)
+            AnimatedScore(value: int.parse(value), style: TextStyle(fontSize:14,fontWeight:FontWeight.w800,color:color ?? scheme.onSurface))
+          else Text(
             value,
             style: TextStyle(
               fontSize: 14,
@@ -89,7 +92,7 @@ class AnimatedScore extends StatelessWidget {
     return TweenAnimationBuilder<double>(
       key: ValueKey(value),
       tween: Tween(begin: 1.25, end: 1),
-      duration: const Duration(milliseconds: 220),
+      duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 220),
       curve: Curves.easeOutBack,
       builder: (context, scale, child) =>
           Transform.scale(scale: scale, child: child),
@@ -119,7 +122,7 @@ class CountdownBar extends StatelessWidget {
             ? Colors.amber.shade700
             : Colors.red.shade600;
     return ClipRRect(
-      borderRadius: BorderRadius.circular(999),
+      borderRadius: BorderRadius.circular(3),
       child: LinearProgressIndicator(
         value: fraction,
         minHeight: 8,

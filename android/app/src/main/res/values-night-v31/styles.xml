@@ -1,0 +1,1 @@
+<resources><style name="LaunchTheme" parent="@android:style/Theme.Black.NoTitleBar"><item name="android:windowSplashScreenBackground">@color/arcade_background</item><item name="android:windowSplashScreenAnimatedIcon">@drawable/arcade_foreground</item><item name="android:windowBackground">@color/arcade_background</item></style></resources>

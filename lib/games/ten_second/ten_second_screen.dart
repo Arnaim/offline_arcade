@@ -50,6 +50,7 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
   int _bestScore = 0;
   bool _newBest = false;
   bool _saved = false;
+  bool _saving = false;
   int _roundsDone = 0;
   String? _feedbackText;
   bool _feedbackOk = false;
@@ -74,16 +75,25 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
     _tick?.cancel();
     _phaseTimer?.cancel();
     _dotCtrl?.stop();
-    if (_phase == _RoundPhase.intro) {
-      // Re-show the instruction on return.
-      _phaseTimer = Timer(const Duration(milliseconds: 1200), () {
-        if (mounted && _phase == _RoundPhase.intro) _beginRound();
-      });
-    }
   }
 
   @override
   void handleAppResumed() {
+    if (_phase == _RoundPhase.intro) {
+      _phaseTimer = Timer(const Duration(milliseconds: 1200), () {
+        if (mounted && _phase == _RoundPhase.intro) _beginRound();
+      });
+    } else if (_phase == _RoundPhase.feedback) {
+      if (_game.finished) {
+        _finish();
+      } else {
+        _nextRound();
+      }
+    } else if (_phase == _RoundPhase.playing && _spec?.type == ChallengeType.memoryGrid && !_memoryInput) {
+      _phaseTimer = Timer(const Duration(milliseconds: 1300), () {
+        if (mounted && _phase == _RoundPhase.playing) setState(() => _memoryInput = true);
+      });
+    }
     if (_phase == _RoundPhase.playing) _startTick();
     if (_phase == _RoundPhase.playing &&
         _spec?.type == ChallengeType.movingTarget) {
@@ -105,7 +115,7 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
       _tapped.clear();
       _revealed.clear();
       _memoryInput = false;
-      _nextNumber = 1;
+      _nextNumber = _spec!.type == ChallengeType.reverseOrder ? _spec!.targetCount! : 1;
       _pairIndex = 0;
       _dotTaps = 0;
       _flashWrongIndex = null;
@@ -133,17 +143,17 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
     if (_spec?.type == ChallengeType.movingTarget) {
       _dotPos = _randomDot();
       _dotTarget = _randomDot();
-      _dotCtrl = AnimationController(
+      _dotCtrl ??= AnimationController(
         vsync: this,
         duration: const Duration(milliseconds: 1600),
-      )..repeat(reverse: true);
-      _dotCtrl!.addListener(() {
+      )..addListener(() {
         if (mounted && _phase == _RoundPhase.playing) {
           setState(() {
             _dotPos = Offset.lerp(_dotPos, _dotTarget, 0.05) ?? _dotPos;
           });
         }
       });
+      _dotCtrl!.repeat(reverse: true);
     }
     _startTick();
   }
@@ -160,6 +170,7 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
   }
 
   void _completeRound() {
+    if (_phase != _RoundPhase.playing) return;
     _tick?.cancel();
     _phaseTimer?.cancel();
     _dotCtrl?.stop();
@@ -203,26 +214,30 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
     setState(() => _phase = _RoundPhase.finished);
     if (!_saved) {
       _saved = true;
+      _saving = true;
       final isNewBest = await LocalStorage.instance.updateBestScore(
         TenSecondScreen.gameId,
         _game.score,
         lowerIsBetter: false,
       );
-      await LocalStorage.instance.recordSession(TenSecondScreen.gameId);
+      await LocalStorage.instance.recordSession(TenSecondScreen.gameId, score: _game.score, newBest: isNewBest, mode: 'classic');
       _bestScore =
           LocalStorage.instance.getBestScore(TenSecondScreen.gameId) ?? 0;
       _newBest = isNewBest;
+      _saving = false;
       if (mounted) setState(() {});
     }
   }
 
   void _playAgain() {
+    if (_saving) return;
     setState(() {
       _game
         ..round = 1
         ..score = 0
         ..lives = TenSecondGame.maxLives
         ..finished = false;
+      _game.resetCombo();
       _saved = false;
       _newBest = false;
       _roundsDone = 0;
@@ -250,9 +265,10 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
   void _onNumberOrder(int value) {
     if (value == _nextNumber) {
       SoundService.correct();
-      _nextNumber++;
+      final reverse = _spec!.type == ChallengeType.reverseOrder;
+      _nextNumber += reverse ? -1 : 1;
       setState(() {});
-      if (_nextNumber > _spec!.targetCount!) _completeRound();
+      if (reverse ? _nextNumber < 1 : _nextNumber > _spec!.targetCount!) _completeRound();
     } else {
       _failRound();
     }
@@ -305,8 +321,8 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
 
   void _onLargerTap(int picked) {
     final pair = _spec!.pairs![_pairIndex];
-    final larger = pair.$1 > pair.$2 ? pair.$1 : pair.$2;
-    if (picked == larger) {
+    final target = _spec!.type == ChallengeType.smallerNumber ? math.min(pair.$1, pair.$2) : math.max(pair.$1, pair.$2);
+    if (picked == target) {
       SoundService.correct();
       _pairIndex++;
       setState(() {});
@@ -334,6 +350,8 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
   Widget build(BuildContext context) {
     final spec = _spec!;
     return GameScaffold(
+      paused: manualPaused,
+      onPauseToggle: (_phase != _RoundPhase.finished) ? toggleManualPause : null,
       title: '10 Second Challenge',
       gameId: TenSecondScreen.gameId,
       bestLabel: _bestScore > 0 ? 'Best $_bestScore' : null,
@@ -346,6 +364,7 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
                 stats: [
                   ('Rounds', '$_roundsDone'),
                   ('Lives left', '${_game.lives}'),
+                  ('Best combo', '${_game.bestCombo}'),
                 ],
               ),
               onPlayAgain: _playAgain,
@@ -359,6 +378,7 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
                     children: [
                       HudChip(label: 'Round', value: '${_game.round}'),
                       HudChip(label: 'Score', value: '${_game.score}'),
+                      HudChip(label: 'Combo', value: '${_game.combo}'),
                       HudChip(
                         label: 'Lives',
                         value: List.generate(
@@ -414,6 +434,7 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
         switch (spec.type) {
           case ChallengeType.tapCircles:
             return _buildTapCircles(context, spec);
+          case ChallengeType.reverseOrder:
           case ChallengeType.numberOrder:
             return _buildNumberOrder(context, spec);
           case ChallengeType.memoryGrid:
@@ -422,8 +443,10 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
             return _buildOddOneOut(context, spec);
           case ChallengeType.tapShape:
             return _buildTapShape(context, spec);
+          case ChallengeType.countTriangles:
           case ChallengeType.countObjects:
             return _buildCountObjects(context, spec);
+          case ChallengeType.smallerNumber:
           case ChallengeType.largerNumber:
             return _buildLargerNumber(context, spec);
           case ChallengeType.movingTarget:
@@ -469,7 +492,7 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
         ),
         itemBuilder: (context, index) {
           final value = spec.order![index];
-          final isNext = value == _nextNumber;
+          final isNext = value == _nextNumber && spec.type != ChallengeType.reverseOrder;
           return _ChallengeTile(
             value: '$value',
             highlighted: isNext,
@@ -643,7 +666,7 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
       spec.answer! - 1,
       spec.answer!,
       spec.answer! + 1,
-    ].where((a) => a > 0).toSet().toList()..shuffle(_random);
+    ].where((a) => a > 0).toSet().toList()..shuffle(math.Random(_game.round * 37 + spec.answer!));
     return Column(
       children: [
         Expanded(
@@ -706,7 +729,7 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
       child: Column(
         children: [
           Text(
-            '${_pairIndex + 1}/${spec.pairs!.length}',
+            '${spec.type == ChallengeType.smallerNumber ? "SMALLER" : "LARGER"} • ${_pairIndex + 1}/${spec.pairs!.length}',
             style: TextStyle(
               fontWeight: FontWeight.w700,
               color: scheme.onSurfaceVariant,
