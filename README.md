@@ -2,7 +2,7 @@
 
 > Think. Tap. Repeat.
 
-**2.0 development branch:** Retro Arcade foundation. This milestone retains the original ten games and existing local data. Milestone 3 registers nine additional games (19 total) using original locally rendered pixel-style art. Milestone 4 adds player progression, achievements, cosmetics, offline modes and dated statistics.
+****2.0 release candidate:** 19 offline arcade and puzzle games, with retro artwork, rewards, offline modes and original Android audio.
 
 A minimalist, **offline-first** collection of tiny puzzle and logic games for
 Flutter. Open the app → pick a game → play immediately → get a score → try
@@ -14,7 +14,9 @@ power outages, in waiting rooms, anywhere.
 
 ## Demo
 
-![App demo](demo.jpeg)
+![Original v1 app demo](demo.jpeg)
+
+The image above is from the original version, not the v2 release candidate.
 
 ## Games
 
@@ -42,16 +44,15 @@ the home screen, statistics and settings pick it up automatically.
 - **Completely offline** — zero network permissions, zero network code.
 - **Material 3** light / dark / system themes, defaulting to system.
 - **Four tabs**: Home (featured + quick play), Games (category filters),
-  Stats (all stored on device), Settings.
+  Rewards, Stats (all stored on device). Settings is accessible from Home.
 - **Local persistence** through a thin `LocalStorage` wrapper over
   SharedPreferences: best scores, best levels, streaks, sessions, total play
   time, sound and theme preferences.
 - **Shared result panel** with score breakdown and a NEW BEST! animation.
-- **Sound & haptics** are optional (Settings) and use only built-in system
-  feedback — no audio assets, no dependencies.
+- **Sound, music & haptics** are independent settings. Original Android audio is bundled; other platforms use system feedback.
 - **Lifecycle-safe**: every game cancels timers when the app backgrounds and
   resets cleanly on return; rapid taps and restarts are guarded.
-- **Tested**: 86 unit + widget tests covering game logic, scoring, win/lose
+- **Automated tests**: unit + widget tests covering game logic, scoring, win/lose
   conditions, difficulty progression, persistence and screen rendering.
 
 ## Architecture
@@ -69,7 +70,8 @@ lib/
     game_registry.dart      ← the single list of all games
     <game>/                 <game>_game.dart (pure logic) +
                             <game>_screen.dart (widgets)
-  home/  games/  statistics/  settings/    The four tabs
+  home/  games/  rewards/  statistics/    The four tabs
+  settings/                 Settings route
 ```
 
 Game logic lives in pure Dart classes (no timers, injected `Random`) so it can
@@ -89,3 +91,7 @@ fvm flutter analyze
 Only two packages are used beyond the Flutter SDK:
 [`shared_preferences`](https://pub.dev/packages/shared_preferences) for local
 storage and `flutter_lints` for analysis.
+
+## Android release candidate and upgrades
+
+The CI workflow builds an optimized, separately installable preview APK (`com.offlinearcade.offline_games.preview`) to protect the original installation. See [release checklist](docs/v2-release-checklist.md) for signed upgrade requirements.

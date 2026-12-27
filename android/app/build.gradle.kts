@@ -4,6 +4,13 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val previewBuild = System.getenv("ARCADE_PREVIEW") == "true"
+val releaseStore = System.getenv("ARCADE_KEYSTORE_PATH")
+val releasePassword = System.getenv("ARCADE_KEYSTORE_PASSWORD")
+val releaseAlias = System.getenv("ARCADE_KEY_ALIAS")
+val releaseKeyPassword = System.getenv("ARCADE_KEY_PASSWORD")
+val hasReleaseKey = listOf(releaseStore, releasePassword, releaseAlias, releaseKeyPassword).all { !it.isNullOrBlank() }
+
 android {
     namespace = "com.offlinearcade.offline_games"
     compileSdk = flutter.compileSdkVersion
@@ -17,6 +24,8 @@ android {
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.offlinearcade.offline_games"
+        if (previewBuild) applicationIdSuffix = ".preview"
+        manifestPlaceholders["arcadeAppLabel"] = if (previewBuild) "Offline Arcade Preview" else "Offline Arcade"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -29,11 +38,26 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (hasReleaseKey) {
+            create("distribution") {
+                storeFile = file(releaseStore!!)
+                storePassword = releasePassword
+                keyAlias = releaseAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Preview builds are safe to install alongside the original app.
+            // A production APK is never silently signed using a new debug key.
+            signingConfig = when {
+                previewBuild -> signingConfigs.getByName("debug")
+                hasReleaseKey -> signingConfigs.getByName("distribution")
+                else -> null
+            }
         }
     }
 }

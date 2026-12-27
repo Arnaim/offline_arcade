@@ -184,7 +184,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'A minimalist collection of puzzle and logic games. '
+                        '19 retro arcade and puzzle games. '
                         'Works fully offline — in airplane mode, without Wi-Fi '
                         'or mobile data.',
                         style: TextStyle(
@@ -194,7 +194,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Version 2.0.0-dev.2',
+                        'Version 2.0.0-rc.1',
                         style: TextStyle(
                           fontSize: 12,
                           color: scheme.onSurfaceVariant,

@@ -292,20 +292,29 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
                       ]))),
                   if (!_started || _paused) ColoredBox(
                     color: const Color(0xDD10101C),
-                    child: Center(child: SingleChildScrollView(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(_paused ? Icons.pause_circle : Icons.sports_esports, color: engine.accent, size: 40),
-                        Text(_paused ? 'PAUSED' : engine.title.toUpperCase(),
-                            textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900)),
-                        const SizedBox(height: 8),
-                        if (widget.goal != null) Text('Reach ${widget.goal} points in ${widget.limitSeconds ?? 90}s', style: const TextStyle(color: Colors.amberAccent, fontWeight: FontWeight.w800)),
-                        Text(engine.instruction, textAlign: TextAlign.center,
-                            style: const TextStyle(color: Color(0xFFD6D4E7))),
-                        const SizedBox(height: 12),
-                        FilledButton(onPressed: _start, child: Text(_paused ? 'Resume' : 'Start')),
+                    child: Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: Column(children: [
+                        Expanded(child: Center(child: SingleChildScrollView(
+                          padding: const EdgeInsets.symmetric(horizontal:8,vertical:4),
+                          child: Column(mainAxisSize: MainAxisSize.min, children: [
+                            if (box.maxHeight >= 300)
+                              Icon(_paused ? Icons.pause_circle : Icons.sports_esports, color: engine.accent, size: 36),
+                            Text(_paused ? 'PAUSED' : engine.title.toUpperCase(),
+                              textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900)),
+                            const SizedBox(height: 6),
+                            if (widget.goal != null) Text('Reach ${widget.goal} points in ${widget.limitSeconds ?? 90}s',
+                              textAlign: TextAlign.center, style: const TextStyle(color: Colors.amberAccent, fontWeight: FontWeight.w800)),
+                            Text(engine.instruction, textAlign: TextAlign.center,
+                              style: const TextStyle(color: Color(0xFFD6D4E7),fontSize:13)),
+                          ]),
+                        ))),
+                        const SizedBox(height: 4),
+                        SizedBox(width: double.infinity,child: FilledButton(
+                          onPressed: _start, child: Text(_paused ? 'Resume' : 'Start'),
+                        )),
                       ]),
-                    )),
+                    ),
                   ),
                 ],
               ));

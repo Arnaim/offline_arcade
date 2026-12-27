@@ -24,10 +24,14 @@ void main() {
     tester.view.devicePixelRatio=1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(MaterialApp(home:ArcadeScreen(create:BrickBreakerEngine.new)));
+    expect(find.text('Start').hitTestable(),findsOneWidget);
     await tester.tap(find.text('Start'));
     await tester.pump(const Duration(milliseconds:60));
     expect(find.text('Launch').hitTestable(),findsOneWidget);
     expect(find.textContaining('DRAG TO STEER').hitTestable(),findsOneWidget);
+    await tester.tap(find.text('Pause'));
+    await tester.pump();
+    expect(find.text('Resume').hitTestable(),findsOneWidget);
     expect(tester.takeException(),isNull);
     await tester.pumpWidget(const SizedBox());
     await tester.pump();

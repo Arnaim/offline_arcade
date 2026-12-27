@@ -6,6 +6,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: arcade-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -22,8 +25,27 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test
-      - run: flutter build apk --debug
+      - name: Build installable release-mode preview
+        env:
+          ARCADE_PREVIEW: 'true'
+        run: flutter build apk --release
+      - name: Verify preview identity, signature and offline permissions
+        run: |
+          set -euo pipefail
+          tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          apk=build/app/outputs/flutter-apk/app-release.apk
+          "$tools/apksigner" verify --print-certs "$apk"
+          "$tools/aapt" dump badging "$apk" | tee apk-info.txt
+          grep -F "package: name='com.offlinearcade.offline_games.preview'" apk-info.txt
+          if grep -F "android.permission.INTERNET" apk-info.txt; then
+            echo "Unexpected network permission"; exit 1
+          fi
+          mkdir -p dist
+          cp "$apk" dist/offline-arcade-2.0-preview.apk
+          (cd dist && sha256sum offline-arcade-2.0-preview.apk > SHA256SUMS.txt)
+          cp apk-info.txt dist/
       - uses: actions/upload-artifact@v4
         with:
-          name: offline-arcade-dev-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          name: offline-arcade-2.0-preview
+          path: dist/
+          if-no-files-found: error
