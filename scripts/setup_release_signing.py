@@ -13,6 +13,7 @@ import secrets
 import shutil
 import subprocess
 import sys
+import tempfile
 
 REPO = "Arnaim/offline_arcade"
 ALIAS = "offline-arcade"
@@ -50,8 +51,9 @@ def main():
         ["gh", "release", "list", "--repo", REPO, "--limit", "100",
          "--json", "tagName"], capture_output=True, text=True
     )
-    if any(item["tagName"] == "v2.0.0" for item in json.loads(release.stdout)):
-        sys.exit("v2.0.0 already exists. This bootstrap never replaces a published key.")
+    published = any(item["tagName"] == "v2.0.0" for item in json.loads(release.stdout))
+    if published and not (KEY.exists() and PASSWORD.exists() and MARKER.exists()):
+        sys.exit("Recover the encrypted signing backup before configuring secrets.")
     ROOT.mkdir(mode=0o700, exist_ok=True)
     if KEY.exists() != PASSWORD.exists():
         sys.exit("Incomplete local signing directory. Recover the matching backup; "
@@ -85,6 +87,13 @@ def main():
             sys.exit("A pinned signer already exists but this local directory has no "
                      "initialization marker. Recover the original signing directory.")
         private_write(MARKER, json.dumps({"sha256": fingerprint, "alias": ALIAS}) + "\n")
+    if published:
+        with tempfile.TemporaryDirectory() as temp:
+            run(["gh", "release", "download", "v2.0.0", "--repo", REPO,
+                 "--pattern", "SIGNER-SHA256.txt", "--dir", temp])
+            pinned = (Path(temp) / "SIGNER-SHA256.txt").read_text().strip()
+        if pinned.lower() != fingerprint:
+            sys.exit("Recovered key does not match the published v2 certificate.")
     values = {
         "ARCADE_KEYSTORE_BASE64": base64.b64encode(KEY.read_bytes()).decode("ascii"),
         "ARCADE_KEYSTORE_PASSWORD": password,
@@ -97,9 +106,12 @@ def main():
             input=value, text=True)
     print("Signing secrets configured. Back up this private directory:", ROOT)
     print("Public certificate SHA-256:", fingerprint)
-    run(["gh", "workflow", "run", "signed-release.yml", "--repo", REPO,
-         "--ref", "main", "-f", "publish=true"])
-    print("Release workflow dispatched. Check the Actions tab for the actual result.")
+    if not published:
+        run(["gh", "workflow", "run", "signed-release.yml", "--repo", REPO,
+             "--ref", "main", "-f", "publish=true"])
+        print("Release workflow dispatched. Check the Actions tab for the actual result.")
+    else:
+        print("Existing release preserved. Permanent signing is configured for future builds.")
 
 
 if __name__ == "__main__":

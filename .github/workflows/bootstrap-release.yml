@@ -1,0 +1,88 @@
+name: One-time official 2.0.0 release
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/bootstrap-release.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: arcade-2-0-0-initial-release
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check this is the first v2 release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXISTING_SIGNER: ${{ secrets.ARCADE_SIGNER_SHA256 }}
+          EXISTING_KEY: ${{ secrets.ARCADE_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          test -z "$EXISTING_SIGNER" && test -z "$EXISTING_KEY" || { echo "Permanent signing key already configured; use signed-release instead."; exit 1; }
+          tags="$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --jq '.[].tag_name')"
+          if grep -Fxq 'v2.0.0' <<< "$tags"; then echo "A v2.0.0 release or draft already exists; refusing to generate a replacement signing key."; exit 1; fi
+          grep -Fx 'version: 2.0.0+4' pubspec.yaml
+          openssl x509 -in scripts/release-recovery-certificate.pem -noout -subject
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.2'
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - name: Generate permanent key and build verified official APK
+        run: |
+          set -euo pipefail
+          umask 077
+          dir="$(mktemp -d "$RUNNER_TEMP/arcade-key.XXXXXX")"
+          trap 'rm -rf "$dir"' EXIT
+          export ARCADE_KEYSTORE_PATH="$dir/release.p12"
+          export ARCADE_KEYSTORE_PASSWORD="$(openssl rand -hex 32)"
+          echo "::add-mask::$ARCADE_KEYSTORE_PASSWORD"
+          export ARCADE_KEY_PASSWORD="$ARCADE_KEYSTORE_PASSWORD"
+          export ARCADE_KEY_ALIAS=offline-arcade
+          keytool -genkeypair -keystore "$ARCADE_KEYSTORE_PATH" -storetype PKCS12 -alias "$ARCADE_KEY_ALIAS" -keyalg RSA -keysize 3072 -validity 10000 -dname 'CN=Offline Arcade Release' -storepass:env ARCADE_KEYSTORE_PASSWORD -keypass:env ARCADE_KEY_PASSWORD
+          keytool -exportcert -keystore "$ARCADE_KEYSTORE_PATH" -alias "$ARCADE_KEY_ALIAS" -storepass:env ARCADE_KEYSTORE_PASSWORD -file "$dir/certificate.der"
+          fingerprint="$(sha256sum "$dir/certificate.der" | cut -d' ' -f1)"
+          printf '%s\n' "$ARCADE_KEYSTORE_PASSWORD" > "$dir/password.txt"
+          printf '{"sha256":"%s","alias":"offline-arcade"}\n' "$fingerprint" > "$dir/initialized.json"
+          mkdir -p dist
+          tar -czf - -C "$dir" release.p12 password.txt initialized.json | openssl cms -encrypt -aes-256-gcm -binary -outform DER -out dist/signing-backup.cms -recip scripts/release-recovery-certificate.pem -keyopt rsa_padding_mode:oaep -keyopt rsa_oaep_md:sha256
+          test -s dist/signing-backup.cms
+          flutter build apk --release --build-name=2.0.0 --build-number=4 --dart-define=ARCADE_VERSION=2.0.0
+          tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          apk=build/app/outputs/flutter-apk/app-release.apk
+          "$tools/apksigner" verify --print-certs "$apk" > "$dir/apk-signer.txt"
+          actual="$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$dir/apk-signer.txt" | tr '[:upper:]' '[:lower:]')"
+          test "$actual" = "$fingerprint"
+          test "$(grep -c '^Signer #[0-9]* certificate SHA-256 digest:' "$dir/apk-signer.txt")" -eq 1
+          "$tools/aapt" dump badging "$apk" | tee dist/apk-info.txt
+          grep -F "package: name='com.offlinearcade.offline_games' versionCode='4' versionName='2.0.0'" dist/apk-info.txt
+          if grep -E 'android.permission.INTERNET|application-debuggable' dist/apk-info.txt; then exit 1; fi
+          grep -F "application-label:'Offline Arcade'" dist/apk-info.txt
+          cp "$apk" dist/offline_arcade.apk
+          printf '%s\n' "$fingerprint" > dist/SIGNER-SHA256.txt
+          (cd dist && sha256sum offline_arcade.apk signing-backup.cms > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: offline-arcade-official-2.0.0
+          path: dist/
+          if-no-files-found: error
+      - name: Publish official APK and encrypted recovery backup
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tags="$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --jq '.[].tag_name')"
+          if grep -Fxq 'v2.0.0' <<< "$tags"; then echo "Release already exists; refusing to replace."; exit 1; fi
+          gh release create v2.0.0 dist/offline_arcade.apk dist/SHA256SUMS.txt dist/SIGNER-SHA256.txt dist/signing-backup.cms --draft --target "$GITHUB_SHA" --title "Offline Arcade 2.0" --notes-file CHANGELOG.md
+          gh release edit v2.0.0 --draft=false --prerelease=false --latest
+          gh release view v2.0.0 --json tagName,isDraft,isPrerelease,assets,url
