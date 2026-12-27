@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../storage/local_storage.dart';
+import '../../games/game_registry.dart';
+import 'arcade_art.dart';
+import 'game_registry_color.dart';
 
 /// Shared frame for every game screen: back button, title, an optional
 /// best-score chip and the game body.
@@ -58,6 +61,7 @@ class _GameScaffoldState extends State<GameScaffold> with WidgetsBindingObserver
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final game = gameById(widget.gameId);
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -72,6 +76,10 @@ class _GameScaffoldState extends State<GameScaffold> with WidgetsBindingObserver
                     icon: const Icon(Icons.arrow_back),
                   ),
                   const SizedBox(width: 4),
+                  if (game != null) ...[
+                    GameSprite(game: game, color: gameAccentFor(game, isDark: Theme.of(context).brightness == Brightness.dark), size: 26),
+                    const SizedBox(width: 8),
+                  ],
                   Expanded(
                     child: Text(
                       widget.title,

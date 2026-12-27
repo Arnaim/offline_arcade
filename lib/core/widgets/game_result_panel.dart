@@ -67,7 +67,7 @@ class GameResultPanel extends StatelessWidget {
                 if (data.isNewBest)
                   _NewBestBadge()
                 else
-                  const SizedBox(height: 38),
+                  Icon(Icons.sports_esports, size: 38, color: scheme.primary),
                 const SizedBox(height: 12),
                 if (data.score != null) ...[
                   Text(

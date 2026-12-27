@@ -29,7 +29,7 @@ final List<GameDefinition> gameRegistry = [
   GameDefinition(
     id: MemoryGridScreen.gameId,
     title: 'Memory Grid',
-    description: 'Memorize the pattern, reproduce it.',
+    description: 'Remember patterns and numbered sequences.',
     icon: Icons.grid_on,
     category: GameCategory.memory,
     difficulty: GameDifficulty.easy,
@@ -39,7 +39,7 @@ final List<GameDefinition> gameRegistry = [
   GameDefinition(
     id: NumberRushScreen.gameId,
     title: 'Number Rush',
-    description: 'Tap 1, 2, 3… before time runs out.',
+    description: 'Count up, reverse and race shifting tiles.',
     icon: Icons.tag,
     category: GameCategory.numbers,
     difficulty: GameDifficulty.medium,
@@ -99,7 +99,7 @@ final List<GameDefinition> gameRegistry = [
   GameDefinition(
     id: NumberMergeScreen.gameId,
     title: 'Number Merge',
-    description: 'Swipe and merge matching tiles.',
+    description: 'Merge tiles, undo and resume anytime.',
     icon: Icons.view_module,
     category: GameCategory.numbers,
     difficulty: GameDifficulty.medium,

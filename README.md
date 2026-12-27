@@ -2,7 +2,7 @@
 
 > Think. Tap. Repeat.
 
-**2.0 development branch:** Retro Arcade foundation. This milestone retains the original ten games and existing local data. New games, rewards and game modes are not yet implemented.
+**2.0 development branch:** Retro Arcade foundation. This milestone retains the original ten games and existing local data. Milestone 2 upgrades the ten existing games; the nine additional games and shared rewards/modes are still pending.
 
 A minimalist, **offline-first** collection of tiny puzzle and logic games for
 Flutter. Open the app → pick a game → play immediately → get a score → try
