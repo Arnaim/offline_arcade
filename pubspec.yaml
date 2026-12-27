@@ -1,7 +1,7 @@
 name: offline_games
 description: "A minimalist, offline-first collection of tiny puzzle and logic games. Think. Tap. Repeat."
 publish_to: 'none'
-version: 2.0.0-dev.1+2
+version: 2.0.0-dev.2+3
 
 environment:
   sdk: ^3.13.2

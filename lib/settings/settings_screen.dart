@@ -113,6 +113,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
+                        title: const Text('Background music'),
+                        subtitle: const Text('Original arcade soundtrack • Android'),
+                        value: controller.musicEnabled,
+                        onChanged: controller.setMusicEnabled,
+                      ),
+                      const Text('Music volume'),
+                      Slider(value: controller.musicVolume, onChanged: controller.musicEnabled ? controller.setMusicVolume : null,
+                        semanticFormatterCallback: (value) => '${(value*100).round()} percent'),
+                      const Text('Effects volume'),
+                      Slider(value: controller.effectsVolume, onChanged: controller.soundEnabled ? controller.setEffectsVolume : null,
+                        semanticFormatterCallback: (value) => '${(value*100).round()} percent'),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text('Reduce motion'),
+                        subtitle: const Text('Disable decorative animations and particles'),
+                        value: controller.reducedMotion,
+                        onChanged: controller.setReducedMotion,
+                      ),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
                         title: const Text('Vibration'),
                         subtitle: const Text('Haptic feedback while playing'),
                         value: controller.hapticsEnabled,
@@ -176,7 +196,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Version 2.0.0-dev.1',
+                        'Version 2.0.0-dev.2',
                         style: TextStyle(
                           fontSize: 12,
                           color: scheme.onSurfaceVariant,

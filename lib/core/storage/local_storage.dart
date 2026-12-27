@@ -23,7 +23,7 @@ class LocalStorage extends ChangeNotifier {
     return _instance!;
   }
 
-  static const int currentSchemaVersion = 3;
+  static const int currentSchemaVersion = 4;
   Future<void> _writes = Future.value();
 
   Future<T> _serial<T>(Future<T> Function() action) {
@@ -267,6 +267,14 @@ class LocalStorage extends ChangeNotifier {
   Future<void> setHapticsEnabled(bool value) =>
       _prefs.setBool('settings_haptics', value);
 
+  bool get musicEnabled => _prefs.getBool('settings_music') ?? false;
+  Future<void> setMusicEnabled(bool value) => _prefs.setBool('settings_music', value);
+  double get musicVolume => (_prefs.getDouble('settings_music_volume') ?? 0.45).clamp(0.0, 1.0).toDouble();
+  Future<void> setMusicVolume(double value) => _prefs.setDouble('settings_music_volume', value.clamp(0.0, 1.0).toDouble());
+  double get effectsVolume => (_prefs.getDouble('settings_effects_volume') ?? 0.7).clamp(0.0, 1.0).toDouble();
+  Future<void> setEffectsVolume(double value) => _prefs.setDouble('settings_effects_volume', value.clamp(0.0, 1.0).toDouble());
+  bool get reducedMotion => _prefs.getBool('settings_reduced_motion') ?? false;
+  Future<void> setReducedMotion(bool value) => _prefs.setBool('settings_reduced_motion', value);
   bool get soundEnabled => _prefs.getBool(_soundKey) ?? true;
 
   Future<void> setSoundEnabled(bool value) => _prefs.setBool(_soundKey, value);
