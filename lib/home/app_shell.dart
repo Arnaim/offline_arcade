@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../games/games_screen.dart';
-import '../settings/settings_screen.dart';
+import '../rewards/rewards_screen.dart';
 import '../statistics/statistics_screen.dart';
 import 'home_screen.dart';
 
-/// Bottom-navigation shell: Home · Games · Stats · Settings.
+/// Bottom-navigation shell: Home · Games · Rewards · Stats.
 ///
 /// Uses an [IndexedStack] so tabs keep their state while switching.
 class AppShell extends StatefulWidget {
@@ -26,8 +26,8 @@ class _AppShellState extends State<AppShell> {
         children: const [
           HomeScreen(),
           GamesScreen(),
+          RewardsScreen(),
           StatisticsScreen(),
-          SettingsScreen(),
         ],
       ),
       bottomNavigationBar: NavigationBar(
@@ -45,14 +45,14 @@ class _AppShellState extends State<AppShell> {
             label: 'Games',
           ),
           NavigationDestination(
+            icon: Icon(Icons.emoji_events_outlined),
+            selectedIcon: Icon(Icons.emoji_events),
+            label: 'Rewards',
+          ),
+          NavigationDestination(
             icon: Icon(Icons.bar_chart_outlined),
             selectedIcon: Icon(Icons.bar_chart),
             label: 'Stats',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.settings_outlined),
-            selectedIcon: Icon(Icons.settings),
-            label: 'Settings',
           ),
         ],
       ),

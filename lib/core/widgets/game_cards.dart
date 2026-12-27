@@ -12,7 +12,9 @@ class GameCard extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(listenable: LocalStorage.instance, builder: (context, _) => _content(context));
+
+  Widget _content(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final accent = gameAccentFor(game, isDark: Theme.of(context).brightness == Brightness.dark);
     final best = LocalStorage.instance.getBestScore(game.id);
@@ -68,7 +70,9 @@ class FeaturedGameCard extends StatelessWidget {
   final GameDefinition game;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(listenable: LocalStorage.instance, builder: (context, _) => _content(context));
+
+  Widget _content(BuildContext context) {
     final best = LocalStorage.instance.getBestScore(game.id);
     return Material(
       color: AppColors.cabinet,

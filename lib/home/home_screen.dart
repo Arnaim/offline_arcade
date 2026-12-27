@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../core/models/game_definition.dart';
+import '../core/models/player_progress.dart';
+import '../core/storage/local_storage.dart';
+import '../games/arcade_v2/challenge_plan.dart';
+import '../games/arcade_v2/modes_screen.dart';
+import '../rewards/rewards_screen.dart';
+import '../settings/settings_screen.dart';
 import '../core/widgets/arcade_art.dart';
 import '../core/widgets/game_cards.dart';
 import '../games/game_registry.dart';
@@ -17,7 +23,14 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(listenable: LocalStorage.instance, builder: (context, _) => _content(context));
+  }
+
+  Widget _content(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final today = DateTime.now();
+    final daily = dailyTrial(today);
+    final done = LocalStorage.instance.dailyDone(arcadeDay(today));
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return SafeArea(
       child: CustomScrollView(slivers: [
@@ -37,11 +50,21 @@ class HomeScreen extends StatelessWidget {
                     fontSize: 24, fontWeight: FontWeight.w900, color: scheme.primary)),
                 Text('Think. Tap. Repeat.', style: TextStyle(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w600)),
               ])),
+              IconButton(tooltip: 'Settings', icon: const Icon(Icons.settings_outlined), onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const Scaffold(body: SettingsScreen())))),
             ]),
             const SizedBox(height: 12),
             Text('RETRO EDITION  /  ${gameRegistry.length} GAMES  /  OFFLINE',
                 style: TextStyle(color: scheme.secondary, fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 0.6)),
-            const SizedBox(height: 16),
+            const SizedBox(height: 8),
+            const PlayerProfileCard(),
+            Card(child: ListTile(
+              leading: Icon(Icons.calendar_today, color: scheme.primary),
+              title: Text(done ? 'Daily challenge complete' : 'Daily challenge • ${daily.title}'),
+              subtitle: Text(done ? 'Explore more arcade modes' : '${daily.goal} points • +100 bonus XP'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ModesScreen())),
+            )),
+            const SizedBox(height: 8),
             FeaturedGameCard(game: featuredGame()),
             const SizedBox(height: 20),
             Text('Quick Play', style: Theme.of(context).textTheme.titleLarge),

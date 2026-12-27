@@ -20,8 +20,8 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Think. Tap. Repeat.'), findsOneWidget);
-    expect(find.text('Quick Play'), findsOneWidget);
-    expect(find.textContaining('FEATURED'), findsOneWidget);
+    expect(find.textContaining('Daily challenge'), findsOneWidget);
+    expect(find.textContaining('PLAYER 01'), findsOneWidget);
   });
 
   testWidgets('all four tabs render without exceptions', (tester) async {
@@ -41,14 +41,21 @@ void main() {
     expect(find.text('Statistics').hitTestable(), findsOneWidget);
     expect(find.text('Total sessions'), findsOneWidget);
 
-    // Settings tab.
-    await tester.tap(find.byIcon(Icons.settings_outlined));
+    // Rewards tab.
+    await tester.tap(find.byIcon(Icons.emoji_events_outlined));
+    await tester.pumpAndSettle();
+    expect(find.text('Rewards').hitTestable(), findsWidgets);
+
+    // Settings is now opened from Home.
+    await tester.tap(find.byIcon(Icons.home_outlined));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
     expect(find.text('Sound effects').hitTestable(), findsOneWidget);
     expect(find.text('Reset statistics'), findsOneWidget);
 
     // Back to Home.
-    await tester.tap(find.byIcon(Icons.home_outlined));
+    await tester.pageBack();
     await tester.pumpAndSettle();
     expect(
       find.text('Think. Tap. Repeat.').hitTestable(),
