@@ -67,7 +67,7 @@ class _GamesScreenState extends State<GamesScreen> {
                 maxCrossAxisExtent: 245,
                 mainAxisSpacing: 12,
                 crossAxisSpacing: 12,
-                mainAxisExtent: 194 + (MediaQuery.textScalerOf(context).scale(14) - 14).clamp(0.0, 70.0) * 4,
+                mainAxisExtent: 194 + (MediaQuery.textScalerOf(context).scale(14) - 14).clamp(0.0, 70.0).toDouble() * 4,
               ),
               itemBuilder: (context, index) => GameCard(game: games[index]),
             ),

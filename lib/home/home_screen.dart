@@ -53,7 +53,7 @@ class HomeScreen extends StatelessWidget {
             itemCount: gameRegistry.length,
             gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
               maxCrossAxisExtent: 245,
-              mainAxisExtent: 194 + (MediaQuery.textScalerOf(context).scale(14) - 14).clamp(0.0, 70.0) * 4,
+              mainAxisExtent: 194 + (MediaQuery.textScalerOf(context).scale(14) - 14).clamp(0.0, 70.0).toDouble() * 4,
               mainAxisSpacing: 12,
               crossAxisSpacing: 12,
             ),
