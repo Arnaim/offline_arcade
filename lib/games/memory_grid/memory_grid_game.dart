@@ -17,6 +17,9 @@ class MemoryGridGame {
   final Set<int> revealed = {};
   bool failed = false;
   int score = 0;
+  bool get ordered => level >= 6;
+  bool get levelComplete => pattern.isNotEmpty && revealed.length == pattern.length;
+  int get gridSize => level >= 10 ? 6 : gridSizeFor(level);
 
   /// Grid side length for a level: 3×3 → 4×4 → 5×5.
   static int gridSizeFor(int level) => min(3 + (level - 1) ~/ 2, 5);
@@ -38,7 +41,7 @@ class MemoryGridGame {
   static int scoreForLevel(int level) => 100 * level + 50;
 
   void startLevel() {
-    pattern = _pickDistinct(highlightCountFor(level), cellCountFor(level));
+    pattern = _pickDistinct(highlightCountFor(level), gridSize * gridSize);
     revealed.clear();
     failed = false;
     phase = MemoryGridPhase.showing;
@@ -56,10 +59,10 @@ class MemoryGridGame {
   }
 
   MemoryGridTapResult tap(int index) {
-    if (phase != MemoryGridPhase.input) return MemoryGridTapResult.ignored;
+    if (phase != MemoryGridPhase.input || levelComplete || index < 0 || index >= gridSize * gridSize) return MemoryGridTapResult.ignored;
     if (revealed.contains(index)) return MemoryGridTapResult.ignored;
 
-    if (pattern.contains(index)) {
+    if (pattern.contains(index) && (!ordered || index == pattern[revealed.length])) {
       revealed.add(index);
       if (revealed.length == pattern.length) {
         score += scoreForLevel(level);

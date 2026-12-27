@@ -18,6 +18,7 @@ class ReactionGame {
   ReactionPhase phase = ReactionPhase.ready;
 
   int _goAtMs = 0;
+  int falseStarts = 0;
 
   int get attempts => _timesMs.length;
   bool get isComplete => attempts >= rounds;
@@ -39,6 +40,7 @@ class ReactionGame {
   /// Polled by the screen while waiting; flips to `go` once the wait elapses.
   void tick(int nowMs) {
     if (phase == ReactionPhase.waiting && nowMs >= _goAtMs) {
+      _goAtMs = nowMs;
       phase = ReactionPhase.go;
     }
   }
@@ -51,13 +53,9 @@ class ReactionGame {
       case ReactionPhase.done:
         return ReactionTapResult.ignored;
       case ReactionPhase.waiting:
-        if (nowMs < _goAtMs) {
-          phase = ReactionPhase.tooEarly;
-          return ReactionTapResult.tooEarly;
-        }
-        // Tapped right as it turned green (before the poll tick ran).
-        _record(nowMs - _goAtMs);
-        return ReactionTapResult.recorded;
+        falseStarts++;
+        phase = ReactionPhase.tooEarly;
+        return ReactionTapResult.tooEarly;
       case ReactionPhase.go:
         _record(nowMs - _goAtMs);
         return ReactionTapResult.recorded;
@@ -65,13 +63,14 @@ class ReactionGame {
   }
 
   void _record(int ms) {
-    _timesMs.add(ms);
+    _timesMs.add(max(0, ms));
     phase = isComplete ? ReactionPhase.done : ReactionPhase.roundDone;
   }
 
   /// Resets to the ready phase (used when the app is backgrounded mid-session).
   void reset() {
     _timesMs.clear();
+    falseStarts = 0;
     phase = ReactionPhase.ready;
   }
 }

@@ -12,6 +12,10 @@ class NumberRushGame {
   int round = 1;
   int nextNumber = 1;
   int mistakes = 0;
+  int totalMistakes = 0;
+  bool get reverse => round >= 3 && round.isOdd;
+  bool get moving => round >= 5;
+  bool isCleared(int value) => reverse ? value > nextNumber : value < nextNumber;
   int score = 0;
   bool finished = false;
   List<int> board = [];
@@ -27,26 +31,28 @@ class NumberRushGame {
 
   /// Bonus for finishing with time to spare.
   static int bonusForRemaining(int remainingMs) =>
-      (remainingMs / 1000).floor() * 5;
+      max(0, remainingMs ~/ 1000) * 5;
 
   void start() {
     board = List<int>.generate(countFor(round), (i) => i + 1)
       ..shuffle(_random);
-    nextNumber = 1;
+    nextNumber = reverse ? board.length : 1;
     mistakes = 0;
   }
 
   NumberRushTapResult tap(int value) {
-    if (finished) return NumberRushTapResult.ignored;
+    if (finished || roundComplete || (board.contains(value) && isCleared(value))) return NumberRushTapResult.ignored;
     if (value == nextNumber) {
-      nextNumber++;
+      nextNumber += reverse ? -1 : 1;
+      if (moving && !roundComplete) board.shuffle(_random);
       return NumberRushTapResult.correct;
     }
     mistakes++;
+    totalMistakes++;
     return NumberRushTapResult.wrong;
   }
 
-  bool get roundComplete => nextNumber > board.length;
+  bool get roundComplete => reverse ? nextNumber < 1 : nextNumber > board.length;
 
   /// Awards points for finishing the round and sets up the next one.
   int completeRound(int remainingMs) {

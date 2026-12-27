@@ -27,6 +27,8 @@ class _ColorMatchScreenState extends GameScreenState<ColorMatchScreen> {
   bool _newBest = false;
   bool _saved = false;
   int _flashPoints = 0;
+  bool _symbolAssist = false;
+  static const _symbols = ['▲', '●', '■', '◆'];
   bool _flashWrong = false;
 
   @override
@@ -48,6 +50,11 @@ class _ColorMatchScreenState extends GameScreenState<ColorMatchScreen> {
     _tick?.cancel();
   }
 
+  @override
+  void handleAppResumed() {
+    if (!_game.finished) _startTick();
+  }
+
   void _startTick() {
     _tick?.cancel();
     _tick = Timer.periodic(const Duration(milliseconds: 100), (_) {
@@ -62,6 +69,7 @@ class _ColorMatchScreenState extends GameScreenState<ColorMatchScreen> {
   }
 
   void _onAnswer(ColorName picked) {
+    if (_game.finished) return;
     final points = _game.answer(picked);
     if (points > 0) {
       SoundService.correct();
@@ -75,6 +83,10 @@ class _ColorMatchScreenState extends GameScreenState<ColorMatchScreen> {
         _flashPoints = 0;
         _flashWrong = true;
       });
+    }
+    if (_game.finished) {
+      _tick?.cancel();
+      _finish();
     }
   }
 
@@ -158,6 +170,7 @@ class _ColorMatchScreenState extends GameScreenState<ColorMatchScreen> {
                     ],
                   ),
                 ),
+                SwitchListTile(dense: true, title: const Text('Symbol assist'), value: _symbolAssist, onChanged: (v) => setState(() => _symbolAssist = v)),
                 const Spacer(),
                 Text(
                   _game.current!.rule == ColorMatchRule.ink
@@ -187,6 +200,7 @@ class _ColorMatchScreenState extends GameScreenState<ColorMatchScreen> {
                     ),
                   ),
                 ),
+                if (_symbolAssist) Text(_symbols[_game.current!.ink.index], style: const TextStyle(fontSize: 26)),
                 const SizedBox(height: 12),
                 AnimatedOpacity(
                   opacity: _flashPoints > 0 ? 1 : 0,
@@ -224,6 +238,7 @@ class _ColorMatchScreenState extends GameScreenState<ColorMatchScreen> {
                                         horizontal: 5),
                                     child: _AnswerChip(
                                       color: c,
+                                      symbol: _symbolAssist ? _symbols[c.index] : null,
                                       onTap: () => _onAnswer(c),
                                     ),
                                   ),
@@ -240,6 +255,7 @@ class _ColorMatchScreenState extends GameScreenState<ColorMatchScreen> {
                                         horizontal: 5),
                                     child: _AnswerChip(
                                       color: c,
+                                      symbol: _symbolAssist ? _symbols[c.index] : null,
                                       onTap: () => _onAnswer(c),
                                     ),
                                   ),
@@ -256,7 +272,9 @@ class _ColorMatchScreenState extends GameScreenState<ColorMatchScreen> {
 }
 
 class _AnswerChip extends StatelessWidget {
-  const _AnswerChip({required this.color, required this.onTap});
+  const _AnswerChip({required this.color, required this.onTap, this.symbol});
+
+  final String? symbol;
 
   final ColorName color;
   final VoidCallback onTap;
@@ -284,7 +302,7 @@ class _AnswerChip extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                color.label,
+                symbol == null ? color.label : '$symbol ${color.label}',
                 style: const TextStyle(
                   fontWeight: FontWeight.w700,
                   fontSize: 14,

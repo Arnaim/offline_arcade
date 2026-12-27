@@ -28,6 +28,7 @@ class _OddOneOutScreenState extends GameScreenState<OddOneOutScreen> {
   bool _newBest = false;
   int? _wrongIndex;
   bool _revealCorrect = false;
+  bool _saved = false;
   Timer? _feedbackTimer;
 
   @override
@@ -48,9 +49,13 @@ class _OddOneOutScreenState extends GameScreenState<OddOneOutScreen> {
   @override
   void handleAppPaused() {
     _feedbackTimer?.cancel();
+    _wrongIndex = null;
+    _revealCorrect = false;
+    if (_game.finished) _finish();
   }
 
   void _onTap(int index) {
+    if (_revealCorrect || _wrongIndex != null) return;
     final result = _game.tap(index);
     switch (result) {
       case OddTapResult.ignored:
@@ -71,10 +76,13 @@ class _OddOneOutScreenState extends GameScreenState<OddOneOutScreen> {
           setState(() => _wrongIndex = null);
           if (_game.finished) _finish();
         });
+        if (_game.finished) _finish();
     }
   }
 
   Future<void> _finish() async {
+    if (_saved) return;
+    _saved = true;
     final isNewLevelBest = (_bestLevel ?? 0) < _game.level;
     final isNewScoreBest = await LocalStorage.instance.updateBestScore(
       OddOneOutScreen.gameId,
@@ -96,6 +104,7 @@ class _OddOneOutScreenState extends GameScreenState<OddOneOutScreen> {
       _game = OddOneOutGame();
       _game.generate();
       _newBest = false;
+      _saved = false;
       _wrongIndex = null;
       _revealCorrect = false;
     });
@@ -179,20 +188,19 @@ class _OddOneOutScreenState extends GameScreenState<OddOneOutScreen> {
 
   Widget _buildItem(BuildContext context, int index, int gridSize) {
     final spec = _game.items[index];
-    final isOdd = index == _game.oddIndex;
     final isWrong = index == _wrongIndex;
     final scheme = Theme.of(context).colorScheme;
 
     final borderColor = isWrong
         ? Theme.of(context).colorScheme.error
-        : (_revealCorrect && isOdd)
+        : _revealCorrect
             ? scheme.primary
             : Colors.transparent;
 
     Widget content = Center(
       child: SizedBox(
-        width: 34,
-        height: 34,
+        width: gridSize <= 3 ? 46 : 34,
+        height: gridSize <= 3 ? 46 : 34,
         child: Stack(
           alignment: Alignment.center,
           children: [

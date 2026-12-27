@@ -58,7 +58,7 @@ class OddOneOutGame {
   }
 
   OddItemSpec _baseSpec() => OddItemSpec(
-        shape: GlyphShape.values[_random.nextInt(GlyphShape.values.length)],
+        shape: type == OddType.rotation ? GlyphShape.triangle : GlyphShape.values[_random.nextInt(GlyphShape.values.length)],
         scale: 1.0,
         rotationDeg: 0,
         opacity: 1.0,
@@ -110,7 +110,7 @@ class OddOneOutGame {
       );
 
   OddTapResult tap(int index) {
-    if (finished) return OddTapResult.ignored;
+    if (finished || index < 0 || index >= items.length) return OddTapResult.ignored;
     if (index == oddIndex) {
       score += 100 * level;
       level++;

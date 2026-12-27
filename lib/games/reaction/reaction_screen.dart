@@ -29,7 +29,8 @@ class _ReactionScreenState extends GameScreenState<ReactionScreen> {
   bool _newBest = false;
   bool _saved = false;
 
-  int get _nowMs => DateTime.now().millisecondsSinceEpoch;
+  final Stopwatch _clock = Stopwatch()..start();
+  int get _nowMs => _clock.elapsedMilliseconds;
 
   @override
   void initState() {
@@ -54,10 +55,11 @@ class _ReactionScreenState extends GameScreenState<ReactionScreen> {
   }
 
   void _start() {
+    if (_game.phase == ReactionPhase.waiting || _game.phase == ReactionPhase.go || _game.isComplete) return;
     SoundService.tap();
     setState(() => _game.beginWait(_game.nextWaitMs(), _nowMs));
     _tick?.cancel();
-    _tick = Timer.periodic(const Duration(milliseconds: 33), (_) {
+    _tick = Timer.periodic(const Duration(milliseconds: 8), (_) {
       _game.tick(_nowMs);
       if (_game.phase == ReactionPhase.go) {
         _tick?.cancel();
@@ -126,6 +128,7 @@ class _ReactionScreenState extends GameScreenState<ReactionScreen> {
             child: HudBar(
               children: [
                 HudChip(label: 'Attempts', value: '${_game.attempts}/5'),
+                HudChip(label: 'False starts', value: '${_game.falseStarts}'),
                 if (_game.averageMs > 0)
                   HudChip(
                     label: 'Avg',
@@ -206,11 +209,14 @@ class _ReactionScreenState extends GameScreenState<ReactionScreen> {
         return GameResultPanel(
           data: GameResultData(
             title: 'Result',
+            score: _game.bestMs,
+            scoreLabel: 'Best time (ms)',
             isNewBest: _newBest,
             stats: [
               ('Best', '${_game.bestMs} ms'),
               ('Average', '${_game.averageMs.round()} ms'),
               ('Attempts', _roundsDone),
+              ('False starts', '${_game.falseStarts}'),
             ],
           ),
           onPlayAgain: () {

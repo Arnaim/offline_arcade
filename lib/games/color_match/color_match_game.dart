@@ -69,10 +69,9 @@ class ColorMatchGame {
   ColorMatchQuestion nextQuestion() {
     final word = ColorName.values[_random.nextInt(ColorName.values.length)];
     final congruent = _random.nextDouble() < _congruentChance;
-    final ink = congruent
-        ? word
-        : ColorName.values[_random.nextInt(ColorName.values.length)];
-    final rule = _random.nextDouble() < _inkRuleChance
+    final alternatives = ColorName.values.where((c) => c != word).toList();
+    final ink = congruent ? word : alternatives[_random.nextInt(alternatives.length)];
+    final rule = _random.nextDouble() < (answered >= 12 ? 0.5 : _inkRuleChance)
         ? ColorMatchRule.ink
         : ColorMatchRule.word;
     current = ColorMatchQuestion(word: word, ink: ink, rule: rule);
@@ -81,6 +80,7 @@ class ColorMatchGame {
 
   /// Answers with a color. Returns points gained (0 when wrong).
   int answer(ColorName picked) {
+    if (finished || current == null) return 0;
     answered++;
     if (picked == current!.answer) {
       correct++;
@@ -93,7 +93,11 @@ class ColorMatchGame {
     }
     combo = 0;
     remainingMs = max(0, remainingMs - 2000);
-    nextQuestion();
+    if (remainingMs == 0) {
+      finished = true;
+    } else {
+      nextQuestion();
+    }
     return 0;
   }
 

@@ -28,6 +28,7 @@ class _MemoryGridScreenState extends GameScreenState<MemoryGridScreen> {
   int _bestScore = 0;
   bool _newBest = false;
   int _wrongIndex = -1;
+  bool _saved = false;
 
   @override
   void initState() {
@@ -50,16 +51,24 @@ class _MemoryGridScreenState extends GameScreenState<MemoryGridScreen> {
   void handleAppPaused() {
     _showTimer?.cancel();
     _celebrateTimer?.cancel();
+  }
+
+  @override
+  void handleAppResumed() {
     if (_game.phase == MemoryGridPhase.showing) {
-      // Re-show the pattern on return; the reveal duration keeps its meaning.
       _scheduleShow();
+    } else if (_game.phase == MemoryGridPhase.input && _game.levelComplete) {
+      setState(_game.advance);
+      _scheduleShow();
+    } else if (_game.phase == MemoryGridPhase.done) {
+      _finish();
     }
   }
 
   void _scheduleShow() {
     _showTimer?.cancel();
     _showTimer = Timer(
-      MemoryGridGame.displayDurationFor(_game.level),
+      _game.ordered ? const Duration(seconds: 4) : MemoryGridGame.displayDurationFor(_game.level),
       () {
         if (!mounted) return;
         setState(_game.beginInput);
@@ -77,6 +86,7 @@ class _MemoryGridScreenState extends GameScreenState<MemoryGridScreen> {
         setState(() {});
       case MemoryGridTapResult.levelComplete:
         SoundService.correct();
+        setState(() {});
         _celebrateTimer?.cancel();
         _celebrateTimer = Timer(const Duration(milliseconds: 700), () {
           if (!mounted) return;
@@ -96,6 +106,8 @@ class _MemoryGridScreenState extends GameScreenState<MemoryGridScreen> {
   }
 
   Future<void> _finish() async {
+    if (_saved) return;
+    _saved = true;
     final isNewLevelBest = (_bestLevel ?? 0) < _game.level;
     final isNewScoreBest = await LocalStorage.instance.updateBestScore(
       MemoryGridScreen.gameId,
@@ -121,6 +133,7 @@ class _MemoryGridScreenState extends GameScreenState<MemoryGridScreen> {
       _game = MemoryGridGame();
       _game.startLevel();
       _newBest = false;
+      _saved = false;
       _wrongIndex = -1;
     });
     _scheduleShow();
@@ -165,8 +178,8 @@ class _MemoryGridScreenState extends GameScreenState<MemoryGridScreen> {
                 const SizedBox(height: 10),
                 Text(
                   _game.phase == MemoryGridPhase.showing
-                      ? 'Memorize the highlighted cells'
-                      : 'Reproduce the pattern',
+                      ? (_game.ordered ? 'Memorize the numbered order' : 'Memorize the highlighted cells')
+                      : (_game.ordered ? 'Tap in memorized order' : 'Reproduce the pattern'),
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                     fontWeight: FontWeight.w600,
@@ -179,7 +192,7 @@ class _MemoryGridScreenState extends GameScreenState<MemoryGridScreen> {
                     aspectRatio: 1,
                     child: LayoutBuilder(
                       builder: (context, constraints) {
-                        final size = MemoryGridGame.gridSizeFor(_game.level);
+                        final size = _game.gridSize;
                         return GridView.builder(
                           physics: const NeverScrollableScrollPhysics(),
                           itemCount: size * size,
@@ -236,7 +249,9 @@ class _MemoryGridScreenState extends GameScreenState<MemoryGridScreen> {
             child: InkWell(
               borderRadius: BorderRadius.circular(cellSize * 0.22),
               onTap: () => _onCellTap(index),
-              child: isRevealed
+              child: _game.ordered && _game.phase == MemoryGridPhase.showing && inPattern
+                  ? Center(child: Text('${_game.pattern.indexOf(index) + 1}', style: TextStyle(color: scheme.onPrimary, fontWeight: FontWeight.w900)))
+                  : isRevealed
                   ? Icon(
                       Icons.check,
                       size: cellSize * 0.4,
