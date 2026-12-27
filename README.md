@@ -2,7 +2,7 @@
 
 > Think. Tap. Repeat.
 
-****2.0 release candidate:** 19 offline arcade and puzzle games, with retro artwork, rewards, offline modes and original Android audio.
+**Version 2.0.0:** 19 offline arcade and puzzle games, with retro artwork, rewards, offline modes and original Android audio.
 
 A minimalist, **offline-first** collection of tiny puzzle and logic games for
 Flutter. Open the app → pick a game → play immediately → get a score → try
@@ -16,7 +16,7 @@ power outages, in waiting rooms, anywhere.
 
 ![Original v1 app demo](demo.jpeg)
 
-The image above is from the original version, not the v2 release candidate.
+The image above is from the original version, not v2.0.0.
 
 ## Games
 
@@ -92,6 +92,6 @@ Only two packages are used beyond the Flutter SDK:
 [`shared_preferences`](https://pub.dev/packages/shared_preferences) for local
 storage and `flutter_lints` for analysis.
 
-## Android release candidate and upgrades
+## Android release and upgrades
 
-The CI workflow builds an optimized, separately installable preview APK (`com.offlinearcade.offline_games.preview`) to protect the original installation. See [release checklist](docs/v2-release-checklist.md) for signed upgrade requirements.
+The production APK retains the original application ID (`com.offlinearcade.offline_games`) and uses version 2.0.0. The signed-release workflow publishes to GitHub Releases only after passing tests, validating the signature against v1.0.1 and checking the APK's identity and permissions. A separately installable preview remains an optional development-branch artifact, not the production release. See [release checklist](docs/v2-release-checklist.md).

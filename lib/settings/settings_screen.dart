@@ -194,7 +194,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Version ${const String.fromEnvironment('ARCADE_VERSION', defaultValue: '2.0.0-rc.1')}',
+                        'Version ${const String.fromEnvironment('ARCADE_VERSION', defaultValue: '2.0.0')}',
                         style: TextStyle(
                           fontSize: 12,
                           color: scheme.onSurfaceVariant,

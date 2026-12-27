@@ -8,4 +8,4 @@
 - Original Android chiptune soundtrack, nine sound clips, independent audio and vibration settings.
 - Pause/resume, reduced-motion preferences and accessible labels in selected games.
 
-Existing production app identity and local data keys are retained. The separate release-mode preview uses a different application ID and independent storage. Custom audio is Android-only. Real-device verification is still required; not every game has full screen-reader and landscape support.
+Existing production app identity and local data keys are retained. The production APK is verified against the signing certificate of the original v1.0.1 APK. Custom audio is Android-only. Automated checks are required before publication; physical-device testing has not yet been performed, and not every game has full screen-reader and landscape support.

@@ -1,9 +1,12 @@
 name: Signed Android release
 on:
+  push:
+    branches: [main]
+    paths: ['pubspec.yaml']
   workflow_dispatch:
     inputs:
       publish:
-        description: 'Publish the verified release to GitHub (after device testing)'
+        description: 'Publish the verified 2.0.0 APK to GitHub'
         type: boolean
         default: false
 permissions:
@@ -14,6 +17,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Check original signing credentials are configured
+        env:
+          KEYSTORE_B64: ${{ secrets.ARCADE_KEYSTORE_BASE64 }}
+          ARCADE_KEYSTORE_PASSWORD: ${{ secrets.ARCADE_KEYSTORE_PASSWORD }}
+          ARCADE_KEY_ALIAS: ${{ secrets.ARCADE_KEY_ALIAS }}
+          ARCADE_KEY_PASSWORD: ${{ secrets.ARCADE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_B64" && test -n "$ARCADE_KEYSTORE_PASSWORD" && test -n "$ARCADE_KEY_ALIAS" && test -n "$ARCADE_KEY_PASSWORD" || { echo 'Missing original signing credentials; see docs/v2-release-checklist.md'; exit 1; }
+          grep -Fx 'version: 2.0.0+4' pubspec.yaml
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -65,7 +78,7 @@ jobs:
           path: dist/
           if-no-files-found: error
   publish:
-    if: inputs.publish
+    if: github.event_name == 'push' || inputs.publish
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -81,4 +94,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          if gh release view v2.0.0 >/dev/null 2>&1; then echo 'Release already exists; not overwriting it.'; exit 0; fi
           gh release create v2.0.0 dist/offline_arcade.apk dist/SHA256SUMS.txt --target "$GITHUB_SHA" --title "Offline Arcade 2.0" --notes-file CHANGELOG.md
