@@ -156,7 +156,7 @@ class _NumberMergeScreenState extends GameScreenState<NumberMergeScreen> {
               color: scheme.onSurfaceVariant,
             ),
           ),
-          Wrap(spacing: 8, children: [for (final size in [3,4,5]) ChoiceChip(label: Text('${size}×$size'), selected: _board.dimension == size, onSelected: (selected) { if (selected) _changeSize(size); })]),
+          Wrap(spacing: 8, children: [for (final size in [3,4,5]) ChoiceChip(label: Text('$size×$size'), selected: _board.dimension == size, onSelected: (selected) { if (selected) _changeSize(size); })]),
           const SizedBox(height: 6),
           if (_wonFlash)
             Container(

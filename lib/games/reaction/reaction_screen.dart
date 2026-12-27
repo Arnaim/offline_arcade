@@ -180,10 +180,12 @@ class _ReactionScreenState extends GameScreenState<ReactionScreen> {
               Wrap(spacing: 8, children: [
                 for (final target in [false, true])
                   ChoiceChip(label: Text(target ? 'Random target' : 'Classic'), selected: _targetMode == target, onSelected: (selected) {
-                    if (selected) setState(() {
-                      _targetMode = target;
-                      _bestMs = LocalStorage.instance.getBestScore(_scoreId);
-                    });
+                    if (selected) {
+                      setState(() {
+                        _targetMode = target;
+                        _bestMs = LocalStorage.instance.getBestScore(_scoreId);
+                      });
+                    }
                   }),
               ]),
               const SizedBox(height: 12),
