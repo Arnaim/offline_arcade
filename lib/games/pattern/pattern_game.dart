@@ -97,6 +97,7 @@ class PatternGame {
 
   int level = 1;
   int streak = 0;
+  int bestStreak = 0;
   int correct = 0;
   int score = 0;
   int lives = 3;
@@ -173,18 +174,23 @@ class PatternGame {
     final diff = hard ? 2 + _random.nextInt(6) : 1 + _random.nextInt(4);
     final start = 1 + _random.nextInt(hard ? 6 : 5);
     final squares = hard && _random.nextBool();
+    final growing = !squares && level >= 7 && _random.nextBool();
     late List<int> seq;
     late int answer;
     if (squares) {
       final base = 1 + _random.nextInt(3);
       seq = List.generate(4, (i) => (base + i) * (base + i));
       answer = (base + 4) * (base + 4);
+    } else if (growing) {
+      seq = List.generate(5, (i) => start + diff * i * (i + 1) ~/ 2);
+      answer = start + diff * 15;
     } else {
       seq = List.generate(5, (i) => start + i * diff);
       answer = seq.last + diff;
     }
+    final base = _baseItem();
     final items = seq
-        .map((n) => _baseItem().copyWith(number: n))
+        .map((n) => base.copyWith(number: n))
         .toList(growable: false);
     final options = _numberOptions(answer);
     return _question(
@@ -213,7 +219,7 @@ class PatternGame {
   }
 
   PatternQuestion _rotation() {
-    final base = _baseItem();
+    final base = _baseItemWith(GlyphShape.triangle);
     final step = level >= 8 ? 45.0 : 90.0;
     final items = [0.0, step, step * 2, step * 3]
         .map((r) => base.copyWith(rotationDeg: r))
@@ -317,10 +323,11 @@ class PatternGame {
       PatternItem(shape: shape, colorIndex: _random.nextInt(4), size: 1, rotationDeg: 0);
 
   PatternAnswerResult answer(int optionIndex) {
-    if (finished) return PatternAnswerResult.ignored;
+    if (finished || current == null || optionIndex < 0 || optionIndex >= current!.options.length) return PatternAnswerResult.ignored;
     final correctPick = optionIndex == current!.answerIndex;
     if (correctPick) {
       streak++;
+      bestStreak = max(bestStreak, streak);
       correct++;
       score += pointsFor(level, streak);
       level = (correct ~/ 2) + 1;

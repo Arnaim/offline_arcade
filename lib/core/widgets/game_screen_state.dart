@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 /// across all games.
 abstract class GameScreenState<T extends StatefulWidget> extends State<T>
     with WidgetsBindingObserver {
+  bool _backgrounded = false;
+
   @override
   void initState() {
     super.initState();
@@ -23,9 +25,12 @@ abstract class GameScreenState<T extends StatefulWidget> extends State<T>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.inactive ||
-        state == AppLifecycleState.hidden) {
+        state == AppLifecycleState.hidden || state == AppLifecycleState.detached) {
+      if (_backgrounded) return;
+      _backgrounded = true;
       handleAppPaused();
-    } else if (state == AppLifecycleState.resumed) {
+    } else if (state == AppLifecycleState.resumed && _backgrounded) {
+      _backgrounded = false;
       handleAppResumed();
     }
   }

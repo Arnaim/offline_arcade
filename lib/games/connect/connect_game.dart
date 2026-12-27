@@ -65,7 +65,7 @@ class ConnectGame {
   }
 
   ConnectTapResult tap(int nodeNumber) {
-    if (finished) return ConnectTapResult.ignored;
+    if (finished || (nodeNumber >= 1 && nodeNumber < nextTarget)) return ConnectTapResult.ignored;
     if (nodeNumber == nextTarget) {
       nextTarget++;
       if (nextTarget > nodes.length) {

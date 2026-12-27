@@ -21,7 +21,9 @@ class QuickMathScreen extends StatefulWidget {
 }
 
 class _QuickMathScreenState extends GameScreenState<QuickMathScreen> {
-  final QuickMathGame _game = QuickMathGame();
+  QuickMathGame _game = QuickMathGame();
+  int _mode = 0;
+  String get _scoreId => _mode == 0 ? QuickMathScreen.gameId : 'quick_math_mode_$_mode';
   Timer? _tick;
   int _remainingMs = 0;
   int _totalMs = 0;
@@ -51,10 +53,19 @@ class _QuickMathScreenState extends GameScreenState<QuickMathScreen> {
     _timeoutPending = false;
   }
 
+  @override
+  void handleAppResumed() {
+    if (!_game.finished) _startTick();
+  }
+
   void _beginQuestion() {
-    _totalMs = QuickMathGame.timeLimitFor(_game.questionIndex) * 1000;
+    _totalMs = _game.timeLimit * 1000;
     _remainingMs = _totalMs;
     _timeoutPending = false;
+    _startTick();
+  }
+
+  void _startTick() {
     _tick?.cancel();
     _tick = Timer.periodic(const Duration(milliseconds: 100), (_) {
       setState(() {
@@ -105,7 +116,7 @@ class _QuickMathScreenState extends GameScreenState<QuickMathScreen> {
     if (!_saved) {
       _saved = true;
       final isNewBest = await LocalStorage.instance.updateBestScore(
-        QuickMathScreen.gameId,
+        _scoreId,
         _game.score,
         lowerIsBetter: false,
       );
@@ -116,13 +127,23 @@ class _QuickMathScreenState extends GameScreenState<QuickMathScreen> {
       );
       await LocalStorage.instance.recordSession(QuickMathScreen.gameId);
       _bestScore =
-          LocalStorage.instance.getBestScore(QuickMathScreen.gameId) ?? 0;
+          LocalStorage.instance.getBestScore(_scoreId) ?? 0;
       _newBest = isNewBest;
       if (mounted) setState(() {});
     }
   }
 
   static int maxOf(int a, int b) => a > b ? a : b;
+
+  void _changeMode(int mode) {
+    _tick?.cancel();
+    setState(() {
+      _mode = mode;
+      _game = QuickMathGame(difficulty: mode == 1 ? 1 : 0, survival: mode == 2);
+      _bestScore = LocalStorage.instance.getBestScore(_scoreId) ?? 0;
+    });
+    _playAgain();
+  }
 
   void _playAgain() {
     setState(() {
@@ -175,7 +196,7 @@ class _QuickMathScreenState extends GameScreenState<QuickMathScreen> {
                           HudChip(
                             label: 'Q',
                             value:
-                                '${_game.questionIndex + 1}/${QuickMathGame.totalQuestions}',
+                                _game.survival ? '${_game.questionIndex + 1}' : '${_game.questionIndex + 1}/${QuickMathGame.totalQuestions}',
                           ),
                           HudChip(
                             label: 'Streak',
@@ -193,6 +214,7 @@ class _QuickMathScreenState extends GameScreenState<QuickMathScreen> {
                     ],
                   ),
                 ),
+                Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Wrap(spacing: 6, children: [for (var i = 0; i < 3; i++) ChoiceChip(label: Text(['Classic', 'Hard', 'Survival'][i]), selected: _mode == i, onSelected: (selected) { if (selected && i != _mode) _changeMode(i); })])),
                 const Spacer(),
                 AnimatedSwitcher(
                   duration: const Duration(milliseconds: 180),

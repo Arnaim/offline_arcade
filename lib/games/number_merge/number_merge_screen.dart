@@ -33,6 +33,19 @@ class _NumberMergeScreenState extends GameScreenState<NumberMergeScreen> {
   void initState() {
     super.initState();
     _bestScore = LocalStorage.instance.getBestScore(NumberMergeScreen.gameId) ?? 0;
+    final saved = LocalStorage.instance.loadGameState(NumberMergeScreen.gameId);
+    if (saved != null && _board.restore(saved)) {
+      _wonFlash = _board.hasWon;
+      if (_board.isGameOver) { _board.reset(); _wonFlash = false; }
+    }
+  }
+
+  void _saveBoard() {
+    if (_gameOver) {
+      LocalStorage.instance.clearGameState(NumberMergeScreen.gameId);
+    } else {
+      LocalStorage.instance.saveGameState(NumberMergeScreen.gameId, _board.encode());
+    }
   }
 
   void _onSwipe(MergeDirection direction) {
@@ -48,6 +61,7 @@ class _NumberMergeScreenState extends GameScreenState<NumberMergeScreen> {
         _finish();
       }
     });
+    _saveBoard();
   }
 
   Future<void> _finish() async {
@@ -75,13 +89,15 @@ class _NumberMergeScreenState extends GameScreenState<NumberMergeScreen> {
       _wonFlash = false;
       _lastGain = 0;
     });
+    _saveBoard();
   }
 
   void _undo() {
     if (_gameOver) return;
     if (_board.undo()) {
       SoundService.tap();
-      setState(() => _lastGain = 0);
+      setState(() { _lastGain = 0; _wonFlash = _board.hasWon; });
+      _saveBoard();
     }
   }
 
@@ -92,7 +108,10 @@ class _NumberMergeScreenState extends GameScreenState<NumberMergeScreen> {
       title: 'Number Merge',
       gameId: NumberMergeScreen.gameId,
       bestLabel: _bestScore > 0 ? 'Best $_bestScore' : null,
-      child: Column(
+      child: _gameOver ? GameResultPanel(
+        data: GameResultData(score: _board.score, isNewBest: _newBest, bestLabel: 'Best $_bestScore', stats: [('Merged to', '${_board.cells.map((c) => c?.value ?? 0).reduce(math.max)}')]),
+        onPlayAgain: _playAgain, onHome: () => Navigator.of(context).maybePop(),
+      ) : Column(
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -185,8 +204,8 @@ class _NumberMergeScreenState extends GameScreenState<NumberMergeScreen> {
           else
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              child: Wrap(
+                alignment: WrapAlignment.center,
                 children: [
                   IconButton.filledTonal(
                     tooltip: 'Undo',
@@ -198,14 +217,7 @@ class _NumberMergeScreenState extends GameScreenState<NumberMergeScreen> {
                     tooltip: 'Restart',
                     onPressed: () {
                       SoundService.tap();
-                      setState(() {
-                        _board.reset();
-                        _saved = false;
-                        _newBest = false;
-                        _gameOver = false;
-                        _wonFlash = false;
-                        _lastGain = 0;
-                      });
+                      _playAgain();
                     },
                     icon: const Icon(Icons.refresh),
                   ),
@@ -303,7 +315,7 @@ class _Tile extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final log2 = value == 0 ? 0 : (value.bitLength - 1);
-    final t = (log2 / 11).clamp(0.0, 1.0);
+    final t = (log2 / 11).clamp(0.0, 1.0).toDouble();
     final color = Color.lerp(scheme.primaryContainer, scheme.primary, t)!;
     final textColor = t > 0.55 ? scheme.onPrimary : scheme.onPrimaryContainer;
 

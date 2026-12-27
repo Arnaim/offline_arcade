@@ -39,6 +39,9 @@ class NumberMergeBoard {
   bool hasWon = false;
   int _nextId = 1;
   List<MergeCell?>? _lastSnapshot;
+  int _lastScore = 0;
+  bool _lastWon = false;
+  int _lastNextId = 1;
 
   /// When false, no tile is spawned after a successful move (test seam).
   bool autoSpawn = true;
@@ -66,6 +69,9 @@ class NumberMergeBoard {
 
   void takeSnapshot() {
     _lastSnapshot = List<MergeCell?>.from(cells);
+    _lastScore = score;
+    _lastWon = hasWon;
+    _lastNextId = _nextId;
   }
 
   /// Restores the snapshot taken before the last move (single-step undo).
@@ -73,11 +79,18 @@ class NumberMergeBoard {
     final snap = _lastSnapshot;
     if (snap == null) return false;
     cells = snap;
+    score = _lastScore;
+    hasWon = _lastWon;
+    _nextId = _lastNextId;
     _lastSnapshot = null;
     return true;
   }
 
   MoveResult move(MergeDirection direction) {
+    final previousSnapshot = _lastSnapshot;
+    final previousScore = _lastScore;
+    final previousWon = _lastWon;
+    final previousId = _lastNextId;
     takeSnapshot();
     final before = List<MergeCell?>.from(cells);
     var gained = 0;
@@ -97,9 +110,29 @@ class NumberMergeBoard {
         hasWon = true;
       }
     } else {
-      _lastSnapshot = null;
+      _lastSnapshot = previousSnapshot;
+      _lastScore = previousScore;
+      _lastWon = previousWon;
+      _lastNextId = previousId;
     }
     return MoveResult(moved: moved, gained: gained);
+  }
+
+  String encode() => [score, hasWon ? 1 : 0, ...cells.map((c) => c?.value ?? 0)].join(',');
+
+  bool restore(String data) {
+    final values = data.split(',').map(int.tryParse).toList();
+    if (values.length != size * size + 2 || values.any((v) => v == null)) return false;
+    final numbers = values.cast<int>();
+    if (numbers[0] < 0 || ![0, 1].contains(numbers[1]) ||
+        numbers.skip(2).any((v) => v < 0 || (v != 0 && (v < 2 || (v & (v - 1)) != 0))) ||
+        numbers.skip(2).every((v) => v == 0)) return false;
+    _nextId = 1;
+    cells = numbers.skip(2).map((v) => v == 0 ? null : _newCell(v)).toList();
+    score = numbers[0];
+    hasWon = numbers[1] == 1;
+    _lastSnapshot = null;
+    return true;
   }
 
   /// Extracts one line (row or column) in movement order.

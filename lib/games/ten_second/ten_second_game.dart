@@ -84,6 +84,9 @@ class TenSecondGame {
 
   int round = 1;
   int score = 0;
+  int combo = 0;
+  int bestCombo = 0;
+  void resetCombo() { combo = 0; bestCombo = 0; }
   int lives = maxLives;
   bool finished = false;
   ChallengeSpec? current;
@@ -96,8 +99,8 @@ class TenSecondGame {
   static int basePoints() => 100;
 
   ChallengeSpec generateChallenge() {
-    final type =
-        ChallengeType.values[_random.nextInt(ChallengeType.values.length)];
+    final choices = ChallengeType.values.where((t) => t != current?.type).toList();
+    final type = choices[_random.nextInt(choices.length)];
     current = _build(type);
     return current!;
   }
@@ -223,11 +226,16 @@ class TenSecondGame {
 
   /// Awards points for completing a round and advances.
   void completeRound(int remainingMs) {
+    if (finished) return;
+    combo++;
+    bestCombo = max(combo, bestCombo);
     score += basePoints() + bonusForRemaining(remainingMs);
     round++;
   }
 
   void failRound() {
+    if (finished) return;
+    combo = 0;
     lives--;
     if (lives <= 0) {
       finished = true;

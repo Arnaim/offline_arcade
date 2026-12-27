@@ -50,6 +50,11 @@ class _ConnectScreenState extends GameScreenState<ConnectScreen> {
     _tick?.cancel();
   }
 
+  @override
+  void handleAppResumed() {
+    if (!_game.finished) _startClock();
+  }
+
   void _startClock() {
     _tick?.cancel();
     _tick = Timer.periodic(const Duration(seconds: 1), (_) {
@@ -81,6 +86,7 @@ class _ConnectScreenState extends GameScreenState<ConnectScreen> {
           if (mounted) setState(() => _wrongNumber = null);
         });
       case ConnectTapResult.lost:
+        _tick?.cancel();
         SoundService.wrong();
         setState(() {});
         _finish();
@@ -156,7 +162,7 @@ class _ConnectScreenState extends GameScreenState<ConnectScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Tap the nodes in order',
+                  'Tap or drag through nodes in order',
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -168,7 +174,15 @@ class _ConnectScreenState extends GameScreenState<ConnectScreen> {
                     padding: const EdgeInsets.all(16),
                     child: LayoutBuilder(
                       builder: (context, constraints) {
-                        return AnimatedOpacity(
+                        return GestureDetector(
+                          behavior: HitTestBehavior.translucent,
+                          onPanUpdate: (details) {
+                            if (_game.finished || _roundFlash) return;
+                            final node = _game.nodes[_game.nextTarget - 1];
+                            final center = Offset(node.x * constraints.maxWidth, node.y * constraints.maxHeight);
+                            if ((details.localPosition - center).distance <= 24) _onNodeTap(node.number);
+                          },
+                          child: AnimatedOpacity(
                           opacity: _roundFlash ? 0.35 : 1,
                           duration: const Duration(milliseconds: 300),
                           child: CustomPaint(
@@ -195,7 +209,7 @@ class _ConnectScreenState extends GameScreenState<ConnectScreen> {
                               ],
                             ),
                           ),
-                        );
+                        ));
                       },
                     ),
                   ),

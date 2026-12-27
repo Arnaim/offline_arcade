@@ -74,16 +74,25 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
     _tick?.cancel();
     _phaseTimer?.cancel();
     _dotCtrl?.stop();
-    if (_phase == _RoundPhase.intro) {
-      // Re-show the instruction on return.
-      _phaseTimer = Timer(const Duration(milliseconds: 1200), () {
-        if (mounted && _phase == _RoundPhase.intro) _beginRound();
-      });
-    }
   }
 
   @override
   void handleAppResumed() {
+    if (_phase == _RoundPhase.intro) {
+      _phaseTimer = Timer(const Duration(milliseconds: 1200), () {
+        if (mounted && _phase == _RoundPhase.intro) _beginRound();
+      });
+    } else if (_phase == _RoundPhase.feedback) {
+      if (_game.finished) {
+        _finish();
+      } else {
+        _nextRound();
+      }
+    } else if (_phase == _RoundPhase.playing && _spec?.type == ChallengeType.memoryGrid && !_memoryInput) {
+      _phaseTimer = Timer(const Duration(milliseconds: 1300), () {
+        if (mounted && _phase == _RoundPhase.playing) setState(() => _memoryInput = true);
+      });
+    }
     if (_phase == _RoundPhase.playing) _startTick();
     if (_phase == _RoundPhase.playing &&
         _spec?.type == ChallengeType.movingTarget) {
@@ -133,17 +142,17 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
     if (_spec?.type == ChallengeType.movingTarget) {
       _dotPos = _randomDot();
       _dotTarget = _randomDot();
-      _dotCtrl = AnimationController(
+      _dotCtrl ??= AnimationController(
         vsync: this,
         duration: const Duration(milliseconds: 1600),
-      )..repeat(reverse: true);
-      _dotCtrl!.addListener(() {
+      )..addListener(() {
         if (mounted && _phase == _RoundPhase.playing) {
           setState(() {
             _dotPos = Offset.lerp(_dotPos, _dotTarget, 0.05) ?? _dotPos;
           });
         }
       });
+      _dotCtrl!.repeat(reverse: true);
     }
     _startTick();
   }
@@ -160,6 +169,7 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
   }
 
   void _completeRound() {
+    if (_phase != _RoundPhase.playing) return;
     _tick?.cancel();
     _phaseTimer?.cancel();
     _dotCtrl?.stop();
@@ -223,6 +233,7 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
         ..score = 0
         ..lives = TenSecondGame.maxLives
         ..finished = false;
+      _game.resetCombo();
       _saved = false;
       _newBest = false;
       _roundsDone = 0;
@@ -346,6 +357,7 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
                 stats: [
                   ('Rounds', '$_roundsDone'),
                   ('Lives left', '${_game.lives}'),
+                  ('Best combo', '${_game.bestCombo}'),
                 ],
               ),
               onPlayAgain: _playAgain,
@@ -359,6 +371,7 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
                     children: [
                       HudChip(label: 'Round', value: '${_game.round}'),
                       HudChip(label: 'Score', value: '${_game.score}'),
+                      HudChip(label: 'Combo', value: '${_game.combo}'),
                       HudChip(
                         label: 'Lives',
                         value: List.generate(

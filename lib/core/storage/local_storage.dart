@@ -152,6 +152,11 @@ class LocalStorage {
   }
 
   // ---------------------------------------------------------------------------
+  // Resumable game state, separate from historical scores.
+  String? loadGameState(String gameId) => _prefs.getString('save_$gameId');
+  Future<void> saveGameState(String gameId, String state) => _prefs.setString('save_$gameId', state);
+  Future<void> clearGameState(String gameId) => _prefs.remove('save_$gameId');
+
   // Settings
   // ---------------------------------------------------------------------------
 
