@@ -80,6 +80,8 @@ private class ArcadeAudio(private val context: Context) {
     private var effectsVolume = 0.7f
     private var active = false
     private var focus = false
+    private var focusRequested = false
+    private val streams = ArrayDeque<Int>()
     private var focusRequest: AudioFocusRequest? = null
     private var closed = false
 
@@ -87,11 +89,10 @@ private class ArcadeAudio(private val context: Context) {
         if (!closed) {
             focus = change == AudioManager.AUDIOFOCUS_GAIN
             if (focus) {
-                if (active && effectsEnabled) pool.autoResume()
                 updateMusic()
             } else {
                 music?.pause()
-                pool.autoPause()
+                stopEffects()
             }
         }
     }
@@ -119,24 +120,22 @@ private class ArcadeAudio(private val context: Context) {
         effectsEnabled = fx
         musicVolume = bgVolume.coerceIn(0f, 1f)
         effectsVolume = fxVolume.coerceIn(0f, 1f)
-        if (!effectsEnabled) pool.autoPause()
-        else if (active && focus) pool.autoResume()
+        if (!effectsEnabled) stopEffects()
         updateFocus()
         updateMusic()
     }
 
     fun foreground(value: Boolean) {
         active = value
-        if (!value) pool.autoPause()
+        if (!value) stopEffects()
         updateFocus()
-        if (value && focus && effectsEnabled) pool.autoResume()
         updateMusic()
     }
 
     @Suppress("DEPRECATION")
     private fun updateFocus() {
-        if (active && (musicEnabled || effectsEnabled)) {
-            if (focus) return
+        if (active && musicEnabled && musicVolume > 0f) {
+            if (focusRequested) return
             val granted = if (Build.VERSION.SDK_INT >= 26) {
                 val request = focusRequest ?: AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
                     .setAudioAttributes(attributes)
@@ -147,19 +146,21 @@ private class ArcadeAudio(private val context: Context) {
                 manager.requestAudioFocus(focusListener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN)
             }
             focus = granted == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
-        } else {
+            focusRequested = focus
+        } else if (focusRequested) {
             if (Build.VERSION.SDK_INT >= 26) {
                 focusRequest?.let { manager.abandonAudioFocusRequest(it) }
             } else {
                 manager.abandonAudioFocus(focusListener)
             }
             focus = false
+            focusRequested = false
         }
     }
 
     private fun updateMusic() {
         if (closed) return
-        if (active && musicEnabled && focus) {
+        if (active && musicEnabled && musicVolume > 0f && focus) {
             if (music == null) {
                 music = MediaPlayer.create(context, R.raw.arcade_loop, attributes, AudioManager.AUDIO_SESSION_ID_GENERATE)
                 music?.isLooping = true
@@ -171,11 +172,20 @@ private class ArcadeAudio(private val context: Context) {
         }
     }
 
+    private fun stopEffects() {
+        streams.forEach { pool.stop(it) }
+        streams.clear()
+    }
+
     fun play(name: String): Boolean {
-        if (!effectsEnabled || !active || !focus || closed) return false
+        if (!effectsEnabled || !active || closed || (musicEnabled && musicVolume > 0f && !focus)) return false
         val sample = sounds[name] ?: return false
         if (!loaded.contains(sample)) return false
-        return pool.play(sample, effectsVolume, effectsVolume, 1, 0, 1f) != 0
+        val stream = pool.play(sample, effectsVolume, effectsVolume, 1, 0, 1f)
+        if (stream == 0) return false
+        if (streams.size >= 16) streams.removeFirst()
+        streams.addLast(stream)
+        return true
     }
 
     fun close() {

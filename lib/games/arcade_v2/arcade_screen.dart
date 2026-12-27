@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/semantics.dart' show SemanticsProperties;
 
 import '../../core/services/sound_service.dart';
 import '../../core/storage/local_storage.dart';

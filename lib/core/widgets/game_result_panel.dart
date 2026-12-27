@@ -168,7 +168,7 @@ class _NewBestBadge extends StatelessWidget {
     return Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
       Positioned.fill(child: PixelBurst(color: scheme.primary,spread: 95,count: 30)),
       TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0.4, end: 1),
+      tween: Tween(begin: MediaQuery.disableAnimationsOf(context) ? 1.0 : 0.4, end: 1),
       duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 600),
       curve: Curves.elasticOut,
       builder: (context, scale, child) => Transform.scale(
