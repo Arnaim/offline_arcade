@@ -163,7 +163,7 @@ class _OddOneOutScreenState extends GameScreenState<OddOneOutScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Padding(
+                Expanded(child: Center(child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24),
                   child: AspectRatio(
                     aspectRatio: 1,
@@ -185,8 +185,7 @@ class _OddOneOutScreenState extends GameScreenState<OddOneOutScreen> {
                       },
                     ),
                   ),
-                ),
-                const Spacer(),
+                ))),
               ],
             ),
     );

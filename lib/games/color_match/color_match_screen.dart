@@ -190,8 +190,8 @@ class _ColorMatchScreenState extends GameScreenState<ColorMatchScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 200),
+                Padding(padding: const EdgeInsets.symmetric(horizontal: 12),child: FittedBox(fit: BoxFit.scaleDown,child: AnimatedSwitcher(
+                  duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200),
                   transitionBuilder: (child, anim) => FadeTransition(
                     opacity: anim,
                     child: ScaleTransition(scale: anim, child: child),
@@ -205,7 +205,7 @@ class _ColorMatchScreenState extends GameScreenState<ColorMatchScreen> {
                       color: _game.current!.ink.color,
                     ),
                   ),
-                ),
+                ))),
                 if (_symbolAssist) Text(_symbols[_game.current!.ink.index], style: const TextStyle(fontSize: 26)),
                 const SizedBox(height: 12),
                 AnimatedOpacity(
@@ -232,7 +232,7 @@ class _ColorMatchScreenState extends GameScreenState<ColorMatchScreen> {
                 ),
                 const Spacer(),
                 Padding(
-                  padding: const EdgeInsets.all(20),
+                  padding: const EdgeInsets.all(12),
                   child: Column(
                     children: [
                       Row(

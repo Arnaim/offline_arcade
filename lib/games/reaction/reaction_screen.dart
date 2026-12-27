@@ -162,7 +162,8 @@ class _ReactionScreenState extends GameScreenState<ReactionScreen> {
       case ReactionPhase.ready:
         return _Stage(
           color: Theme.of(context).colorScheme.surfaceContainer,
-          child: Column(
+          child: SingleChildScrollView(padding: const EdgeInsets.all(10), child: Column(
+            mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
@@ -197,7 +198,7 @@ class _ReactionScreenState extends GameScreenState<ReactionScreen> {
                 child: const Text('Start'),
               ),
             ],
-          ),
+          )),
         );
       case ReactionPhase.waiting:
         return _Stage(

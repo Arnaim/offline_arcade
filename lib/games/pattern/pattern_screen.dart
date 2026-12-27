@@ -171,8 +171,8 @@ class _PatternScreenState extends GameScreenState<PatternScreen> {
                 const Spacer(),
                 _SequenceRow(question: question),
                 const Spacer(),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                ConstrainedBox(constraints: const BoxConstraints(maxWidth: 440),child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
                   child: Column(
                     children: [
                       if (_flashCorrect)
@@ -208,7 +208,7 @@ class _PatternScreenState extends GameScreenState<PatternScreen> {
                       ),
                     ],
                   ),
-                ),
+                )),
               ],
             ),
     );

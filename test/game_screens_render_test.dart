@@ -11,10 +11,11 @@ void main() {
   });
 
   for (final game in gameRegistry) {
-    testWidgets('${game.title} renders without layout errors', (tester) async {
+    for (final size in [const Size(360,780),const Size(320,640)]) {
+    testWidgets('${game.title} renders at ${size.width.toInt()}x${size.height.toInt()}', (tester) async {
       await LocalStorage.init();
-      tester.view.physicalSize = const Size(1080, 2340);
-      tester.view.devicePixelRatio = 3.0;
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
 
       // The game builder functions ignore their context, so `Builder` can
@@ -36,5 +37,6 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       expect(tester.takeException(), isNull);
     });
+    }
   }
 }

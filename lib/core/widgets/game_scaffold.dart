@@ -101,18 +101,18 @@ class _GameScaffoldState extends State<GameScaffold> with WidgetsBindingObserver
                   ),
                   const SizedBox(width: 4),
                   if (game != null) ...[
-                    GameSprite(game: game, color: accent, size: 26),
+                    if (MediaQuery.sizeOf(context).width >= 360) GameSprite(game: game, color: accent, size: 26),
                     const SizedBox(width: 8),
                   ],
                   Expanded(
-                    child: Text(
+                    child: Tooltip(message: widget.title, child: Text(
                       widget.title,
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                             fontWeight: FontWeight.w700,
                           ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                    ),
+                    )),
                   ),
                   if (widget.onPauseToggle != null && !widget.paused) IconButton(
                     tooltip: 'Pause game', onPressed: widget.onPauseToggle, icon: const Icon(Icons.pause_circle_outline),
@@ -120,7 +120,7 @@ class _GameScaffoldState extends State<GameScaffold> with WidgetsBindingObserver
                   if (widget.bestLabel != null) ...[
                     const SizedBox(width: 8),
                     Container(
-                      constraints: const BoxConstraints(maxWidth: 112),
+                      constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width < 360 ? 82 : 112),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 12,
                         vertical: 6,

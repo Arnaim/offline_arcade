@@ -37,8 +37,8 @@ jobs:
           "$tools/apksigner" verify --print-certs "$apk"
           "$tools/aapt" dump badging "$apk" | tee apk-info.txt
           grep -F "package: name='com.offlinearcade.offline_games.preview'" apk-info.txt
-          if grep -F "android.permission.INTERNET" apk-info.txt; then
-            echo "Unexpected network permission"; exit 1
+          if grep -E "android.permission.INTERNET|application-debuggable" apk-info.txt; then
+            echo "Unexpected network permission or debuggable release"; exit 1
           fi
           mkdir -p dist
           cp "$apk" dist/offline-arcade-2.0-preview.apk

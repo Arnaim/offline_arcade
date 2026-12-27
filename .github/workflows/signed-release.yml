@@ -38,7 +38,7 @@ jobs:
           umask 077
           trap 'rm -f "$ARCADE_KEYSTORE_PATH"' EXIT
           printf '%s' "$KEYSTORE_B64" | base64 --decode > "$ARCADE_KEYSTORE_PATH"
-          flutter build apk --release --build-name=2.0.0 --build-number=4
+          flutter build apk --release --build-name=2.0.0 --build-number=4 --dart-define=ARCADE_VERSION=2.0.0
       - name: Verify upgrade compatibility against original release
         run: |
           set -euo pipefail
@@ -54,7 +54,7 @@ jobs:
           diff -u old-fingerprint.txt new-fingerprint.txt
           "$tools/aapt" dump badging "$apk" | tee apk-info.txt
           grep -F "package: name='com.offlinearcade.offline_games' versionCode='4' versionName='2.0.0'" apk-info.txt
-          if grep -F 'android.permission.INTERNET' apk-info.txt; then exit 1; fi
+          if grep -E 'android.permission.INTERNET|application-debuggable' apk-info.txt; then exit 1; fi
           mkdir -p dist
           cp "$apk" dist/offline_arcade.apk
           (cd dist && sha256sum offline_arcade.apk > SHA256SUMS.txt)
