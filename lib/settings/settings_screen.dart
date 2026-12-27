@@ -77,21 +77,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       const SizedBox(height: 12),
                       SegmentedButton<ThemeMode>(
+                        showSelectedIcon: false,
                         segments: const [
                           ButtonSegment(
                             value: ThemeMode.system,
                             label: Text('System'),
-                            icon: Icon(Icons.brightness_auto),
                           ),
                           ButtonSegment(
                             value: ThemeMode.light,
                             label: Text('Light'),
-                            icon: Icon(Icons.light_mode),
                           ),
                           ButtonSegment(
                             value: ThemeMode.dark,
                             label: Text('Dark'),
-                            icon: Icon(Icons.dark_mode),
                           ),
                         ],
                         selected: {controller.themeMode},

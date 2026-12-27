@@ -107,7 +107,10 @@ class BubbleShooterEngine extends ArcadeEngine {
   }
   @override void paint(Canvas c) {
     for(var i=0;i<grid.length;i++) {
-      if(grid[i]>=0) PixelArt.orb(c,center(i),radius,arcadePalette[grid[i]]);
+      if(grid[i]>=0) {
+        PixelArt.orb(c,center(i),radius,arcadePalette[grid[i]]);
+        PixelArt.label(c,arcadeColorMarks[grid[i]],center(i),size:3.7,color:const Color(0xFF151A32));
+      }
     }
     if(shot==null) {
       final d=aim-const Offset(50,95);final safe=Offset(d.dx,math.min(-12.0,d.dy));final unit=safe/safe.distance;
@@ -119,7 +122,9 @@ class BubbleShooterEngine extends ArcadeEngine {
       }
     }
     PixelArt.orb(c,shot??const Offset(50,95),radius,arcadePalette[loaded]);
+    PixelArt.label(c,arcadeColorMarks[loaded],shot??const Offset(50,95),size:3.7,color:const Color(0xFF151A32));
     PixelArt.orb(c,const Offset(66,95),3,arcadePalette[next]);
+    PixelArt.label(c,arcadeColorMarks[next],const Offset(66,95),size:2.6,color:const Color(0xFF151A32));
     PixelArt.label(c,'NEXT',const Offset(77,95),size:3);
   }
 }

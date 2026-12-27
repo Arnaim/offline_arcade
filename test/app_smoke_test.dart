@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:offline_games/app/app.dart';
+import 'package:offline_games/settings/settings_screen.dart';
 import 'package:offline_games/core/storage/local_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -52,7 +53,10 @@ void main() {
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
     expect(find.text('Sound effects').hitTestable(), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Reset statistics'), 150);
+    final settingsScroll = find.descendant(of:find.byType(SettingsScreen),matching:find.byType(Scrollable));
+    await tester.scrollUntilVisible(find.text('Reset statistics'), 180, scrollable:settingsScroll);
+    await tester.ensureVisible(find.text('Reset statistics'));
+    await tester.pumpAndSettle();
     expect(find.text('Reset statistics').hitTestable(), findsOneWidget);
 
     // Back to Home.

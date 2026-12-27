@@ -230,7 +230,8 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
         onHome: () => Navigator.of(context).maybePop(),
       ) : Padding(
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-        child: Column(children: [
+        child: LayoutBuilder(builder: (context, available) {
+          final header = <Widget>[
           HudBar(children: [HudChip(label: 'Score', value: '${engine.score}'),
             HudChip(label: 'Stage', value: '${engine.stage}'),
             if (_remaining != null) HudChip(label: 'Time', value: '${_remaining!.ceil()}s'),
@@ -239,13 +240,15 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
           Text(engine.status, textAlign: TextAlign.center,
               style: TextStyle(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
-          Expanded(child: Center(child: AspectRatio(aspectRatio: 1, child: LayoutBuilder(
+          ];
+          final board = Center(child: AspectRatio(aspectRatio: 1, child: LayoutBuilder(
             builder: (context, box) {
               Offset logical(Offset p) => Offset(p.dx / box.maxWidth * 100, p.dy / box.maxHeight * 100);
               return ClipRRect(borderRadius: BorderRadius.circular(8), child: Stack(
                 fit: StackFit.expand, children: [
                   GestureDetector(
                     behavior: HitTestBehavior.opaque,
+                    excludeFromSemantics: true,
                     dragStartBehavior: DragStartBehavior.down,
                     onTapUp: (d) => _act(() => engine.tap(logical(d.localPosition)), point: logical(d.localPosition)),
                     onLongPressStart: engine.id == 'minesweeper' ? (d) => _act(() => engine.longPress(logical(d.localPosition))) : null,
@@ -270,7 +273,10 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
                       if (!_swipeSent && from != null && to != null) _act(() => engine.drag(from, to));
                       _dragStart = null; _dragEnd = null;
                     },
-                    child: Semantics(label: '${engine.title} playfield. ${engine.instruction}', child: CustomPaint(painter: _BoardPainter(engine))),
+                    child: ExcludeSemantics(excluding: !_started || _paused, child: Semantics(container: true, explicitChildNodes: true, label: '${engine.title} playfield. ${engine.instruction}', child: CustomPaint(painter: _BoardPainter(engine,
+                      onTap: (p) => _act(() => engine.tap(p), point:p),
+                      onLongPress: (p) => _act(() => engine.longPress(p)),
+                    )))),
                   ),
                   if (_scoreGain > 0 && !_paused && _started && !MediaQuery.disableAnimationsOf(context))
                     Positioned(left: box.maxWidth*_effectAnchor.dx-36,top: box.maxHeight*_effectAnchor.dy-36,width:72,height:72,
@@ -300,7 +306,8 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
                 ],
               ));
             },
-          )))),
+          )));
+          final controls = <Widget>[
           if (engine.controls.isNotEmpty && _started && !_paused)
             Wrap(spacing: 6, runSpacing: 4, alignment: WrapAlignment.center, children: [
               for (final control in engine.controls)
@@ -334,15 +341,36 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
             if (_started && !_paused) TextButton.icon(onPressed: _pause, icon: const Icon(Icons.pause), label: const Text('Pause')),
             TextButton.icon(onPressed: () => unawaited(_restart()), icon: const Icon(Icons.refresh), label: const Text('Restart')),
           ]),
-        ]),
+          ];
+          if (available.maxWidth > available.maxHeight && available.maxWidth >= 520) {
+            return Row(children: [
+              Expanded(flex: 3, child: board),
+              const SizedBox(width: 12),
+              Expanded(flex: 2, child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [...header,...controls]))),
+            ]);
+          }
+          return Column(children: [...header,Expanded(child: board),...controls]);
+        }),
       ),
     );
   }
 }
 
 class _BoardPainter extends CustomPainter {
-  const _BoardPainter(this.engine);
+  const _BoardPainter(this.engine,{required this.onTap,required this.onLongPress});
   final ArcadeEngine engine;
+  final ValueChanged<Offset> onTap,onLongPress;
+
+  @override
+  SemanticsBuilderCallback get semanticsBuilder => (size) => [
+    for (final target in engine.semanticTargets)
+      CustomPainterSemantics(rect:Rect.fromLTRB(target.rect.left*size.width/100,target.rect.top*size.height/100,target.rect.right*size.width/100,target.rect.bottom*size.height/100),
+        properties:SemanticsProperties(label:target.label,textDirection:TextDirection.ltr,button:true,selected:target.selected,
+          onTap:()=>onTap(target.rect.center),onLongPress:target.longPress?()=>onLongPress(target.rect.center):null)),
+  ];
+
+  @override
+  bool shouldRebuildSemantics(covariant _BoardPainter oldDelegate) => engine.semanticTargets.isNotEmpty;
 
   @override
   void paint(Canvas canvas, Size size) {

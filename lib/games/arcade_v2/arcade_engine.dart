@@ -3,6 +3,13 @@ import 'package:flutter/material.dart';
 
 /// All game coordinates use a square 100 x 100 logical playfield.
 /// Engines are independent of widgets and receive time from the screen.
+class BoardTarget {
+  const BoardTarget(this.rect,this.label,{this.longPress=false,this.selected=false});
+  final Rect rect;
+  final String label;
+  final bool longPress,selected;
+}
+
 abstract class ArcadeEngine {
   String get id;
   String get title;
@@ -16,6 +23,7 @@ abstract class ArcadeEngine {
   bool get realtime => false;
   String get status => 'Stage $stage';
   List<String> get controls => const [];
+  List<BoardTarget> get semanticTargets => const [];
   void reset();
   void tick(double seconds) {}
   void tap(Offset p) {}
@@ -31,6 +39,8 @@ abstract class ArcadeEngine {
   bool restore(String data) => false;
 }
 
+const arcadeColorNames = ['Red','Green','Blue','Gold','Purple','Pink'];
+const arcadeColorMarks = ['R','G','B','Y','V','P'];
 const arcadePalette = <Color>[
   Color(0xFFFF626C), Color(0xFF49DCA2), Color(0xFF61A8FF),
   Color(0xFFFFCB59), Color(0xFFBA8BFF), Color(0xFFF084C8),

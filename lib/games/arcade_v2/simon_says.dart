@@ -66,6 +66,7 @@ class SimonSaysEngine extends ArcadeEngine {
     }
   }
   @override void command(String label) {final i=int.tryParse(label);if(i!=null)select(i-1);}
+  @override List<BoardTarget> get semanticTargets => [for(var i=0;i<4;i++) BoardTarget(padRect(i),'Pad ${i+1}, ${arcadeColorNames[i]}${highlighted==i?", lit":""}',selected:highlighted==i)];
   @override void paint(Canvas c) {
     for(var i=0;i<4;i++) {
       final r=padRect(i), color=arcadePalette[i];

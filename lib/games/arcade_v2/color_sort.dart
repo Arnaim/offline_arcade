@@ -84,6 +84,10 @@ class ColorSortEngine extends ArcadeEngine {
       return;
     }
   }
+  @override List<BoardTarget> get semanticTargets => [
+    for(var i=0;i<tubes.length;i++) BoardTarget(_bottle(i),
+      'Bottle ${i+1}: ${tubes[i].isEmpty?"empty":tubes[i].reversed.map((v)=>arcadeColorNames[v]).join(", ")}',selected:selected==i),
+  ];
   @override void paint(Canvas c) {
     for (var i = 0; i < tubes.length; i++) {
       final r = _bottle(i);
@@ -91,7 +95,9 @@ class ColorSortEngine extends ArcadeEngine {
       PixelArt.rect(c, r, outline);
       PixelArt.rect(c, r.deflate(1.4), const Color(0xFF0B1D29));
       for (var j = 0; j < tubes[i].length; j++) {
-        PixelArt.tile(c, Rect.fromLTWH(r.left + 2, r.bottom - 2 - (j + 1) * 8, r.width - 4, 8), arcadePalette[tubes[i][j]]);
+        final liquid = Rect.fromLTWH(r.left + 2, r.bottom - 2 - (j + 1) * 8, r.width - 4, 8);
+        PixelArt.tile(c, liquid, arcadePalette[tubes[i][j]]);
+        PixelArt.label(c,arcadeColorMarks[tubes[i][j]],liquid.center,size:4,color:const Color(0xFF151A32));
       }
       PixelArt.rect(c, Rect.fromLTWH(r.left + 3, r.top + 2, 1, r.height - 4), Colors.white.withValues(alpha: 0.22));
       PixelArt.label(c, '${i + 1}', Offset(r.center.dx, r.bottom + 3), size: 3);

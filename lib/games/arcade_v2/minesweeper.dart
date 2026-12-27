@@ -78,6 +78,10 @@ class MinesweeperEngine extends ArcadeEngine {
       reset();
     }
   }
+  @override List<BoardTarget> get semanticTargets => [
+    for(var i=0;i<side*side;i++) BoardTarget(PixelArt.cell(i~/side,i%side,side,side),
+      'Row ${i~/side+1}, column ${i%side+1}: ${flags.contains(i)?"flagged":revealed.contains(i)?"${adjacent(i)} nearby mines":"hidden"}',longPress:true,selected:flags.contains(i)),
+  ];
   @override void paint(Canvas c) {
     for (var i = 0; i < side * side; i++) {
       final r = PixelArt.cell(i ~/ side, i % side, side, side);

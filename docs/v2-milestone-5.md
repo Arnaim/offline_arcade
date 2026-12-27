@@ -1,0 +1,7 @@
+# Milestone 5 — audio, polish and accessibility
+
+- Original 32-step chiptune loop and nine feedback/pad WAV clips are bundled in the Android app. No downloads, third-party samples or plugin dependency. Background music defaults to off. Native Android playback obeys foreground lifecycle and audio focus; other targets retain system sound feedback.
+- Settings include independent music/effects volume, music toggle, vibration and reduced motion. Reduced motion suppresses decorative particle effects and selected UI animations, not essential gameplay movement or timed signals.
+- In-app achievement and level-up banners use the same catalog as the Rewards screen. Pixel bursts, floating gains and score pop effects enhance feedback. Tile highlights, space art and color letter markers are original.
+- All 19 game screens expose manual pause. The original games reuse their app-lifecycle handlers; Reaction restarts its trial rather than preserving a compromised timing. The playtime stopwatch excludes explicit pauses. Board-specific accessible cells cover Minesweeper, Color Sort and Simon Says; other games have instructions/controls but are not fully screen-reader playable.
+- The nine newer games adapt to wide landscape layouts by moving controls into a scrollable sidebar. Portrait remains default. Physical-device touch/audio/latency testing and full landscape coverage of the original games remain necessary.
