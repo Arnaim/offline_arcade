@@ -114,10 +114,45 @@ class _GameScaffoldState extends State<GameScaffold> with WidgetsBindingObserver
                 ],
               ),
             ),
-            Expanded(child: widget.child),
+            Expanded(child: Stack(
+              fit: StackFit.expand,
+              children: [
+                IgnorePointer(child: CustomPaint(painter: _CabinetBackdrop(
+                  game == null ? scheme.primary : gameAccentFor(game, isDark: Theme.of(context).brightness == Brightness.dark),
+                  Theme.of(context).brightness == Brightness.dark,
+                  widget.gameId,
+                ))),
+                widget.child,
+              ],
+            )),
           ],
         ),
       ),
     );
   }
+}
+class _CabinetBackdrop extends CustomPainter {
+  const _CabinetBackdrop(this.accent, this.dark, this.gameId);
+  final Color accent;
+  final bool dark;
+  final String gameId;
+
+  @override
+  void paint(Canvas c, Size size) {
+    final faint = Paint()..color = accent.withValues(alpha: dark ? 0.065 : 0.045);
+    final line = Paint()..color = accent.withValues(alpha: dark ? 0.24 : 0.15)..strokeWidth = 2;
+    final seed = gameId.codeUnits.fold<int>(0, (a,b) => a+b);
+    for (var y = 12.0; y < size.height; y += 24) {
+      for (var x = 12.0; x < size.width; x += 24) {
+        if ((x ~/ 24 + y ~/ 24 + seed) % 3 == 0) {
+          c.drawRect(Rect.fromLTWH(x,y,2,2), faint);
+        }
+      }
+    }
+    c.drawLine(const Offset(2,0), Offset(2,size.height), line);
+    c.drawLine(Offset(size.width-2,0),Offset(size.width-2,size.height),line);
+  }
+  @override
+  bool shouldRepaint(covariant _CabinetBackdrop oldDelegate) =>
+      oldDelegate.accent != accent || oldDelegate.dark != dark || oldDelegate.gameId != gameId;
 }

@@ -2,7 +2,7 @@
 
 > Think. Tap. Repeat.
 
-**2.0 development branch:** Retro Arcade foundation. This milestone retains the original ten games and existing local data. Milestone 2 upgrades the ten existing games; the nine additional games and shared rewards/modes are still pending.
+**2.0 development branch:** Retro Arcade foundation. This milestone retains the original ten games and existing local data. Milestone 3 registers nine additional games (19 total) using original locally rendered pixel-style art. Progression, shared rewards and advanced statistics are pending.
 
 A minimalist, **offline-first** collection of tiny puzzle and logic games for
 Flutter. Open the app → pick a game → play immediately → get a score → try
@@ -30,6 +30,8 @@ power outages, in waiting rooms, anywhere.
 | 8 | **Pattern** | Logic | What comes next? Alternations, cycles, series, rotations… |
 | 9 | **Number Merge** | Numbers | Swipe to merge equal tiles (with undo & restart) |
 | 10 | **10 Second Challenge** | Reflex | A new random micro-game every 10 seconds — tap, memorize, count, hunt |
+
+Additional v2 games: Snake, Block Puzzle, Brick Breaker, Minesweeper, Color Sort, Bubble Shooter, Simon Says, Maze Escape and Tower Stack. Their engines live in `lib/games/arcade_v2/`; they share explicit Start, Pause/Resume and Restart controls.
 
 All games are registered in a single central list
 (`lib/games/game_registry.dart`) — adding a game means adding one entry, and

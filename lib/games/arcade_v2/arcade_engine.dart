@@ -18,9 +18,9 @@ abstract class ArcadeEngine {
   List<String> get controls => const [];
   void reset();
   void tick(double seconds) {}
-  void tap(Offset point) {}
+  void tap(Offset p) {}
   void drag(Offset from, Offset to) => tap(to);
-  void pointer(Offset point) {}
+  void pointer(Offset p) {}
   void command(String label) {}
   void paint(Canvas canvas);
   String? save() => null;

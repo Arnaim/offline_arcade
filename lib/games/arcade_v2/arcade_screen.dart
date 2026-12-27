@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart';
 
 import '../../core/services/sound_service.dart';
 import '../../core/storage/local_storage.dart';
@@ -64,7 +65,7 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
     final store = LocalStorage.instance;
     if (engine.finished) {
       unawaited(store.clearGameState(engine.id));
-    } else {
+    } else if (_started) {
       final snapshot = engine.save();
       if (snapshot != null) unawaited(store.saveGameState(engine.id, snapshot));
     }
@@ -142,7 +143,7 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
       _started = false;
       _paused = false;
     });
-    _persist();
+    unawaited(LocalStorage.instance.clearGameState(engine.id));
   }
 
   @override
@@ -184,6 +185,7 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
                 fit: StackFit.expand, children: [
                   GestureDetector(
                     behavior: HitTestBehavior.opaque,
+                    dragStartBehavior: DragStartBehavior.down,
                     onTapUp: (d) => _act(() => engine.tap(logical(d.localPosition))),
                     onPanStart: (d) { _dragStart = logical(d.localPosition); _dragEnd = _dragStart; },
                     onPanUpdate: (d) {
