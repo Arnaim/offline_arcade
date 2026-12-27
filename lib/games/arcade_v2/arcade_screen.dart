@@ -31,6 +31,8 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
   int? _best;
   Offset? _dragStart;
   Offset? _dragEnd;
+  bool _swipeSent = false;
+  bool get _directional => engine.id == 'snake' || engine.id == 'maze_escape';
 
   @override
   void initState() {
@@ -112,6 +114,8 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
     if (!_started || engine.finished || _paused) return;
     _timer?.cancel();
     _clock.stop();
+    engine.cancelDrag();
+    _dragStart = null; _dragEnd = null; _swipeSent = false;
     setState(() => _paused = true);
     _persist();
   }
@@ -187,18 +191,29 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
                     behavior: HitTestBehavior.opaque,
                     dragStartBehavior: DragStartBehavior.down,
                     onTapUp: (d) => _act(() => engine.tap(logical(d.localPosition))),
-                    onPanStart: (d) { _dragStart = logical(d.localPosition); _dragEnd = _dragStart; },
+                    onLongPressStart: engine.id == 'minesweeper' ? (d) => _act(() => engine.longPress(logical(d.localPosition))) : null,
+                    onPanStart: (d) {
+                      _dragStart = logical(d.localPosition); _dragEnd = _dragStart; _swipeSent = false;
+                      _act(() => engine.beginDrag(_dragStart!), feedback: false);
+                    },
                     onPanUpdate: (d) {
                       _dragEnd = logical(d.localPosition);
-                      _act(() => engine.pointer(_dragEnd!), feedback: false);
+                      final from = _dragStart;
+                      final to = _dragEnd!;
+                      if (_directional && !_swipeSent && from != null && (to - from).distance >= 5) {
+                        _swipeSent = true;
+                        _act(() => engine.drag(from, to));
+                      } else if (!_directional) {
+                        _act(() => engine.pointer(to), feedback: false);
+                      }
                     },
-                    onPanCancel: () { _dragStart = null; _dragEnd = null; },
+                    onPanCancel: () { _dragStart = null; _dragEnd = null; _act(engine.cancelDrag, feedback: false); },
                     onPanEnd: (_) {
                       final from = _dragStart; final to = _dragEnd;
-                      if (from != null && to != null) _act(() => engine.drag(from, to));
+                      if (!_swipeSent && from != null && to != null) _act(() => engine.drag(from, to));
                       _dragStart = null; _dragEnd = null;
                     },
-                    child: CustomPaint(painter: _BoardPainter(engine)),
+                    child: Semantics(label: '${engine.title} playfield. ${engine.instruction}', child: CustomPaint(painter: _BoardPainter(engine))),
                   ),
                   if (!_started || _paused) ColoredBox(
                     color: const Color(0xDD10101C),
@@ -221,10 +236,32 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
             },
           )))),
           if (engine.controls.isNotEmpty && _started && !_paused)
-            Wrap(spacing: 6, runSpacing: 2, alignment: WrapAlignment.center, children: [
+            Wrap(spacing: 6, runSpacing: 4, alignment: WrapAlignment.center, children: [
               for (final control in engine.controls)
-                OutlinedButton(onPressed: () => _act(() => engine.command(control)), child: Text(control)),
+                if (const ['↑','←','↓','→'].contains(control))
+                  IconButton.filledTonal(
+                    tooltip: const {'↑':'Move up','←':'Move left','↓':'Move down','→':'Move right'}[control],
+                    style: IconButton.styleFrom(minimumSize: const Size(56,56)),
+                    onPressed: () => _act(() => engine.command(control)),
+                    icon: Icon(const {'↑':Icons.keyboard_arrow_up,'←':Icons.keyboard_arrow_left,'↓':Icons.keyboard_arrow_down,'→':Icons.keyboard_arrow_right}[control], size: 30),
+                  )
+                else
+                  OutlinedButton(
+                    style: OutlinedButton.styleFrom(minimumSize: const Size(64,48)),
+                    onPressed: () => _act(() => engine.command(control)), child: Text(control)),
             ]),
+          if (engine.id == 'brick_breaker' && _started && !_paused)
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onHorizontalDragStart: (d) => _act(() => engine.pointer(Offset(d.localPosition.dx / (context.size?.width ?? 300) * 100, 90)), feedback: false),
+              onHorizontalDragUpdate: (d) {
+                final width = context.size?.width ?? 300;
+                _act(() => engine.pointer(Offset(d.localPosition.dx / width * 100, 90)), feedback: false);
+              },
+              child: Container(height: 48, width: double.infinity, alignment: Alignment.center,
+                decoration: BoxDecoration(color: scheme.surfaceContainer, borderRadius: BorderRadius.circular(6)),
+                child: const Text('←   DRAG TO STEER   →', style: TextStyle(fontWeight: FontWeight.w800))),
+            ),
           const SizedBox(height: 4),
           Wrap(spacing: 8, alignment: WrapAlignment.center, children: [
             if (_started && !_paused) TextButton.icon(onPressed: _pause, icon: const Icon(Icons.pause), label: const Text('Pause')),

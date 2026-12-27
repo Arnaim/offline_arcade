@@ -21,6 +21,9 @@ abstract class ArcadeEngine {
   void tap(Offset p) {}
   void drag(Offset from, Offset to) => tap(to);
   void pointer(Offset p) {}
+  void beginDrag(Offset p) {}
+  void cancelDrag() {}
+  void longPress(Offset p) {}
   void command(String label) {}
   void paint(Canvas canvas);
   String? save() => null;

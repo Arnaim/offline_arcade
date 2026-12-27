@@ -13,7 +13,7 @@ class MinesweeperEngine extends ArcadeEngine {
   int? exploded;
   @override String get id => 'minesweeper';
   @override String get title => 'Minesweeper';
-  @override String get instruction => 'Reveal every safe square. Numbers tell you how many adjacent mines there are. Use Flag mode to mark mines.';
+  @override String get instruction => 'Reveal every safe square. Numbers tell you how many adjacent mines there are. Long-press a square or use Flag mode to mark mines.';
   @override String get environment => 'mine';
   @override Color get accent => const Color(0xFFF084C8);
   @override String get status => 'Mines $mineCount • Flags ${flags.length} • ${flagMode ? "Flag" : "Reveal"} mode';
@@ -64,6 +64,11 @@ class MinesweeperEngine extends ArcadeEngine {
     } else {
       reveal(i);
     }
+  }
+  @override void longPress(Offset p) {
+    if (finished || p.dx < 0 || p.dx >= 100 || p.dy < 0 || p.dy >= 100) return;
+    final i = (p.dy * side / 100).floor() * side + (p.dx * side / 100).floor();
+    if (!revealed.contains(i) && !flags.remove(i) && flags.length < mineCount) flags.add(i);
   }
   @override void command(String label) {
     if (label.endsWith('mode')) {

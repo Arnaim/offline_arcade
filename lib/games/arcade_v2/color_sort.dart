@@ -25,7 +25,7 @@ class ColorSortEngine extends ArcadeEngine {
     // Reverse legal single-unit pours starting from a solved state.
     // Each inverse move is legal, so a solution always exists.
     for (var attempt = 0; attempt < 20; attempt++) {
-      tubes = [for (var i = 0; i < colors; i++) List.filled(capacity, i), [], []];
+      tubes = [for (var i = 0; i < colors; i++) List<int>.filled(capacity, i, growable: true), [], []];
       for (var step = 0; step < 80 + stage * 20; step++) {
         final options = <(int,int)>[];
         for (var i = 0; i < tubes.length; i++) {
@@ -43,7 +43,7 @@ class ColorSortEngine extends ArcadeEngine {
     }
     if (solved || !tubes.any((t) => t.toSet().length > 1)) {
       // A known-solvable mixed fallback with two spare bottles.
-      tubes = [for (var i = 0; i < colors; i++) List.filled(capacity, i), [], []];
+      tubes = [for (var i = 0; i < colors; i++) List<int>.filled(capacity, i, growable: true), [], []];
       tubes[colors].add(tubes[0].removeLast());
       tubes[0].add(tubes[1].removeLast());
     }

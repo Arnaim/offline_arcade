@@ -22,6 +22,8 @@ class BlockPuzzleEngine extends ArcadeEngine {
   List<int> tray = [];
   int selected = 0;
   int combo = 0;
+  int? _dragSlot;
+  Offset? _preview;
   @override String get id => 'block_puzzle';
   @override String get title => 'Block Puzzle';
   @override String get instruction => 'Select a piece below, then tap its top-left position on the board. Fill rows or columns to clear them.';
@@ -32,6 +34,7 @@ class BlockPuzzleEngine extends ArcadeEngine {
   void _deal() {
     tray = List.generate(3, (_) => random.nextInt(shapes.length));
     selected = 0;
+    cancelDrag();
   }
 
   @override void reset() {
@@ -102,12 +105,19 @@ class BlockPuzzleEngine extends ArcadeEngine {
       place(selected, (p.dy / 9.75).floor(), ((p.dx - 11) / 9.75).floor());
     }
   }
+  @override void beginDrag(Offset p) {
+    if (p.dy < 78 || p.dy >= 100 || p.dx < 0 || p.dx >= 100) return;
+    final slot = _slot(p);
+    if (tray[slot] >= 0) { selected = slot; _dragSlot = slot; _preview = p; }
+  }
+  @override void pointer(Offset p) { if (_dragSlot != null) _preview = p; }
+  @override void cancelDrag() { _dragSlot = null; _preview = null; }
   @override void drag(Offset from, Offset to) {
-    if (from.dy >= 78) {
-      final slot = _slot(from);
-      if (tray[slot] >= 0) selected = slot;
+    final slot = _dragSlot;
+    if (slot != null && to.dx >= 11 && to.dx < 89 && to.dy >= 0 && to.dy < 78) {
+      place(slot, (to.dy / 9.75).floor(), ((to.dx - 11) / 9.75).floor());
     }
-    tap(to);
+    cancelDrag();
   }
 
   @override String save() => jsonEncode({'board': board, 'tray': tray, 'score': score, 'combo': combo, 'selected': selected});
@@ -134,6 +144,18 @@ class BlockPuzzleEngine extends ArcadeEngine {
     for (var i = 0; i < 64; i++) {
       final rect = Rect.fromLTWH(11 + (i % 8) * 9.75, (i ~/ 8) * 9.75, 9.75, 9.75);
       PixelArt.tile(c, rect, board[i] == 0 ? const Color(0xFF28334D) : arcadePalette[board[i] - 1]);
+    }
+    final preview = _preview;
+    if (preview != null && _dragSlot != null && preview.dx >= 11 && preview.dx < 89 && preview.dy >= 0 && preview.dy < 78) {
+      final shape = tray[_dragSlot!];
+      final row = (preview.dy / 9.75).floor(), col = ((preview.dx - 11) / 9.75).floor();
+      if (shape >= 0) {
+        final valid = canPlace(shape, row, col);
+        for (final p in shapes[shape]) {
+          PixelArt.tile(c, Rect.fromLTWH(11 + (col + p.x) * 9.75, (row + p.y) * 9.75, 9.75, 9.75),
+            (valid ? arcadePalette[shape % arcadePalette.length] : Colors.redAccent).withValues(alpha: 0.65), selected: true);
+        }
+      }
     }
     for (var i = 0; i < tray.length; i++) {
       final shape = tray[i];

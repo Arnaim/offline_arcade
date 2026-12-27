@@ -36,6 +36,7 @@ class BrickBreakerEngine extends ArcadeEngine {
     paddle = x.clamp(width / 2, 100 - width / 2).toDouble();
     if (!launched) ball = Offset(paddle,85);
   }
+  @override void beginDrag(Offset p) => _movePaddle(p.dx);
   @override void pointer(Offset p) => _movePaddle(p.dx);
   @override void drag(Offset from, Offset to) => _movePaddle(to.dx);
   @override void tap(Offset p) { _movePaddle(p.dx); launched = true; }

@@ -50,6 +50,14 @@ void main() {
     g.command('Undo');
     expect(g.tubes,before);
   });
+  test('long press flags without revealing a mine', () {
+    final g=MinesweeperEngine()..reset();
+    g.longPress(const Offset(15,15));
+    expect(g.flags.length,1);
+    expect(g.generated,isFalse);
+    g.longPress(const Offset(15,15));
+    expect(g.flags,isEmpty);
+  });
   test('snake grows, does not reverse and detects wall collision', () {
     final g=SnakeEngine(random:math.Random(5))..reset();
     g.fruit=const math.Point(8,8);
