@@ -38,6 +38,8 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test
+      - name: Test signing verification against current SDK output
+        run: python3 -m unittest discover -s scripts -p 'test_verify_apk_signer.py'
       - name: Generate permanent key and build verified official APK
         run: |
           set -euo pipefail
@@ -67,17 +69,7 @@ jobs:
           "$tools/apksigner" sign --ks "$ARCADE_KEYSTORE_PATH" --ks-type PKCS12 --ks-key-alias "$ARCADE_KEY_ALIAS" --ks-pass env:ARCADE_KEYSTORE_PASSWORD --key-pass env:ARCADE_KEY_PASSWORD --v4-signing-enabled false --out dist/offline_arcade.apk "$apk"
           echo "Verifying final APK certificate"
           "$tools/apksigner" verify --verbose --print-certs dist/offline_arcade.apk | tee "$dir/apk-signer.txt"
-          python3 - "$dir/apk-signer.txt" "$fingerprint" <<'PY'
-          import re, sys
-          from pathlib import Path
-          report = Path(sys.argv[1]).read_text()
-          expected = sys.argv[2].strip().lower()
-          hashes = re.findall(r"(?im)^\s*Signer\s*#?\s*\d+\s+certificate\s+SHA-256\s+digest\s*:\s*([0-9a-f:]+)\s*$", report)
-          actual = [h.replace(":", "").lower() for h in hashes]
-          if actual != [expected]:
-              raise SystemExit(f"Expected one permanent signing certificate {expected}, got {actual}")
-          print("Permanent certificate verified:", expected)
-          PY
+          python3 scripts/verify_apk_signer.py "$dir/apk-signer.txt" "$fingerprint"
           "$tools/aapt" dump badging dist/offline_arcade.apk | tee dist/apk-info.txt
           python3 - <<'PY'
           import re
