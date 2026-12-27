@@ -114,7 +114,7 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
       _tapped.clear();
       _revealed.clear();
       _memoryInput = false;
-      _nextNumber = 1;
+      _nextNumber = _spec!.type == ChallengeType.reverseOrder ? _spec!.targetCount! : 1;
       _pairIndex = 0;
       _dotTaps = 0;
       _flashWrongIndex = null;
@@ -261,9 +261,10 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
   void _onNumberOrder(int value) {
     if (value == _nextNumber) {
       SoundService.correct();
-      _nextNumber++;
+      final reverse = _spec!.type == ChallengeType.reverseOrder;
+      _nextNumber += reverse ? -1 : 1;
       setState(() {});
-      if (_nextNumber > _spec!.targetCount!) _completeRound();
+      if (reverse ? _nextNumber < 1 : _nextNumber > _spec!.targetCount!) _completeRound();
     } else {
       _failRound();
     }
@@ -316,8 +317,8 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
 
   void _onLargerTap(int picked) {
     final pair = _spec!.pairs![_pairIndex];
-    final larger = pair.$1 > pair.$2 ? pair.$1 : pair.$2;
-    if (picked == larger) {
+    final target = _spec!.type == ChallengeType.smallerNumber ? math.min(pair.$1, pair.$2) : math.max(pair.$1, pair.$2);
+    if (picked == target) {
       SoundService.correct();
       _pairIndex++;
       setState(() {});
@@ -427,6 +428,7 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
         switch (spec.type) {
           case ChallengeType.tapCircles:
             return _buildTapCircles(context, spec);
+          case ChallengeType.reverseOrder:
           case ChallengeType.numberOrder:
             return _buildNumberOrder(context, spec);
           case ChallengeType.memoryGrid:
@@ -435,8 +437,10 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
             return _buildOddOneOut(context, spec);
           case ChallengeType.tapShape:
             return _buildTapShape(context, spec);
+          case ChallengeType.countTriangles:
           case ChallengeType.countObjects:
             return _buildCountObjects(context, spec);
+          case ChallengeType.smallerNumber:
           case ChallengeType.largerNumber:
             return _buildLargerNumber(context, spec);
           case ChallengeType.movingTarget:
@@ -482,7 +486,7 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
         ),
         itemBuilder: (context, index) {
           final value = spec.order![index];
-          final isNext = value == _nextNumber;
+          final isNext = value == _nextNumber && spec.type != ChallengeType.reverseOrder;
           return _ChallengeTile(
             value: '$value',
             highlighted: isNext,
@@ -656,7 +660,7 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
       spec.answer! - 1,
       spec.answer!,
       spec.answer! + 1,
-    ].where((a) => a > 0).toSet().toList()..shuffle(_random);
+    ].where((a) => a > 0).toSet().toList()..shuffle(math.Random(_game.round * 37 + spec.answer!));
     return Column(
       children: [
         Expanded(
@@ -719,7 +723,7 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
       child: Column(
         children: [
           Text(
-            '${_pairIndex + 1}/${spec.pairs!.length}',
+            '${spec.type == ChallengeType.smallerNumber ? "SMALLER" : "LARGER"} • ${_pairIndex + 1}/${spec.pairs!.length}',
             style: TextStyle(
               fontWeight: FontWeight.w700,
               color: scheme.onSurfaceVariant,

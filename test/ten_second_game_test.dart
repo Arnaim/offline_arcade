@@ -9,7 +9,7 @@ void main() {
     test('every challenge type generates a consistent spec', () {
       final game = TenSecondGame(random: Random(1));
       final seen = <ChallengeType>{};
-      for (var round = 1; round <= 8 && seen.length < ChallengeType.values.length; round++) {
+      for (var round = 1; round <= 24 && seen.length < ChallengeType.values.length; round++) {
         game.round = round;
         for (var i = 0; i < 10; i++) {
           final spec = game.generateChallenge();
@@ -21,6 +21,7 @@ void main() {
                 expect(p.dx, inInclusiveRange(0.08, 0.92));
                 expect(p.dy, inInclusiveRange(0.08, 0.92));
               }
+            case ChallengeType.reverseOrder:
             case ChallengeType.numberOrder:
               expect(spec.order!.length, spec.targetCount);
               expect(
@@ -43,13 +44,15 @@ void main() {
                 spec.shapes!.where((s) => s == GlyphShape.circle).length,
                 spec.targetCount,
               );
+            case ChallengeType.countTriangles:
             case ChallengeType.countObjects:
               expect(spec.shapes!.length, spec.totalItems);
               expect(
-                spec.shapes!.where((s) => s == GlyphShape.circle).length,
+                spec.shapes!.where((s) => s == (spec.type == ChallengeType.countTriangles ? GlyphShape.triangle : GlyphShape.circle)).length,
                 spec.answer,
               );
               expect(spec.answer, greaterThan(0));
+            case ChallengeType.smallerNumber:
             case ChallengeType.largerNumber:
               expect(spec.pairs!.length, spec.targetCount);
               for (final (a, b) in spec.pairs!) {
