@@ -44,7 +44,7 @@ void main() {
     // Settings tab.
     await tester.tap(find.byIcon(Icons.settings_outlined));
     await tester.pumpAndSettle();
-    expect(find.text('Sound & haptics').hitTestable(), findsOneWidget);
+    expect(find.text('Sound effects').hitTestable(), findsOneWidget);
     expect(find.text('Reset statistics'), findsOneWidget);
 
     // Back to Home.

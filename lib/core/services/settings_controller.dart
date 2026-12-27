@@ -12,6 +12,13 @@ class SettingsController extends ChangeNotifier {
 
   bool get soundEnabled => LocalStorage.instance.soundEnabled;
 
+  bool get hapticsEnabled => LocalStorage.instance.hapticsEnabled;
+
+  Future<void> setHapticsEnabled(bool value) async {
+    await LocalStorage.instance.setHapticsEnabled(value);
+    notifyListeners();
+  }
+
   Future<void> setThemeMode(ThemeMode mode) async {
     await LocalStorage.instance.setThemeMode(mode);
     notifyListeners();

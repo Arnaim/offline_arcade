@@ -2,7 +2,8 @@
     <application
         android:label="Offline Arcade"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@drawable/arcade_launcher"
+        android:roundIcon="@drawable/arcade_launcher">
         <activity
             android:name=".MainActivity"
             android:exported="true"

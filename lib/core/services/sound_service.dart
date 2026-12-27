@@ -4,8 +4,8 @@ import '../storage/local_storage.dart';
 
 /// Plays lightweight, fully local feedback (system click sound + haptics).
 ///
-/// No audio assets, no network, no extra dependencies. Everything is gated by
-/// the user's sound setting; the app is fully functional with sound off.
+/// No audio assets, no network, no extra dependencies. Sound and vibration are controlled independently by
+/// the user's settings; the app is fully functional with sound off.
 abstract final class SoundService {
   static bool get _enabled => LocalStorage.instance.soundEnabled;
 
@@ -14,7 +14,7 @@ abstract final class SoundService {
     if (_enabled) {
       SystemSound.play(SystemSoundType.click);
     }
-    HapticFeedback.lightImpact();
+    if (LocalStorage.instance.hapticsEnabled) HapticFeedback.lightImpact();
   }
 
   /// Feedback for a correct answer.
@@ -22,7 +22,7 @@ abstract final class SoundService {
     if (_enabled) {
       SystemSound.play(SystemSoundType.click);
     }
-    HapticFeedback.lightImpact();
+    if (LocalStorage.instance.hapticsEnabled) HapticFeedback.lightImpact();
   }
 
   /// Feedback for a wrong answer or a failed round.
@@ -30,7 +30,7 @@ abstract final class SoundService {
     if (_enabled) {
       SystemSound.play(SystemSoundType.alert);
     }
-    HapticFeedback.heavyImpact();
+    if (LocalStorage.instance.hapticsEnabled) HapticFeedback.heavyImpact();
   }
 
   /// Feedback when a session finishes.
@@ -38,6 +38,6 @@ abstract final class SoundService {
     if (_enabled) {
       SystemSound.play(SystemSoundType.alert);
     }
-    HapticFeedback.mediumImpact();
+    if (LocalStorage.instance.hapticsEnabled) HapticFeedback.mediumImpact();
   }
 }

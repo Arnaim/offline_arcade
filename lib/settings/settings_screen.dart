@@ -35,7 +35,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ],
       ),
     );
-    if (confirmed == true) {
+    if (confirmed == true && mounted) {
       setState(() => _resetting = true);
       await LocalStorage.instance.resetStatistics();
       if (mounted) {
@@ -102,14 +102,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
                         title: const Text(
-                          'Sound & haptics',
+                          'Sound effects',
                           style: TextStyle(fontWeight: FontWeight.w800),
                         ),
                         subtitle: const Text(
-                          'Tiny local feedback sounds and vibrations',
+                          'Local game feedback sounds',
                         ),
                         value: controller.soundEnabled,
                         onChanged: controller.setSoundEnabled,
+                      ),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text('Vibration'),
+                        subtitle: const Text('Haptic feedback while playing'),
+                        value: controller.hapticsEnabled,
+                        onChanged: controller.setHapticsEnabled,
                       ),
                     ],
                   ),
@@ -169,7 +176,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Version 1.0.0',
+                        'Version 2.0.0-dev.1',
                         style: TextStyle(
                           fontSize: 12,
                           color: scheme.onSurfaceVariant,

@@ -15,8 +15,29 @@ class LocalStorage {
   /// `SharedPreferences.setMockInitialValues`).
   static Future<LocalStorage> init() async {
     final prefs = await SharedPreferences.getInstance();
-    _instance = LocalStorage._(prefs);
+    final storage = LocalStorage._(prefs);
+    await storage._migrate();
+    _instance = storage;
     return _instance!;
+  }
+
+  static const int currentSchemaVersion = 2;
+  static const _schemaKey = 'storage_schema_version';
+
+  int get schemaVersion => _prefs.getInt(_schemaKey) ?? 1;
+
+  // Existing score/statistic keys are deliberately unchanged.
+  // Write the version marker last so a failed migration can be retried.
+  Future<void> _migrate() async {
+    if (schemaVersion >= currentSchemaVersion) return;
+    if (!_prefs.containsKey('settings_haptics')) {
+      if (!await _prefs.setBool('settings_haptics', true)) {
+        throw StateError('Could not migrate haptic preference');
+      }
+    }
+    if (!await _prefs.setInt(_schemaKey, currentSchemaVersion)) {
+      throw StateError('Could not save storage schema');
+    }
   }
 
   static LocalStorage get instance {
@@ -136,6 +157,11 @@ class LocalStorage {
 
   static const _soundKey = 'settings_sound';
   static const _themeKey = 'settings_theme';
+
+  bool get hapticsEnabled => _prefs.getBool('settings_haptics') ?? true;
+
+  Future<void> setHapticsEnabled(bool value) =>
+      _prefs.setBool('settings_haptics', value);
 
   bool get soundEnabled => _prefs.getBool(_soundKey) ?? true;
 

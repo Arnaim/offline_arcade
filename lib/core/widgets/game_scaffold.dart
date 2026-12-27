@@ -5,7 +5,7 @@ import '../storage/local_storage.dart';
 /// Shared frame for every game screen: back button, title, an optional
 /// best-score chip and the game body.
 ///
-/// Also tracks play time: the elapsed time while this screen is open is
+/// Also tracks play time: the foreground time while this screen is open is
 /// added to the statistics store when the screen is disposed.
 class GameScaffold extends StatefulWidget {
   const GameScaffold({
@@ -25,13 +25,33 @@ class GameScaffold extends StatefulWidget {
   State<GameScaffold> createState() => _GameScaffoldState();
 }
 
-class _GameScaffoldState extends State<GameScaffold> {
-  final DateTime _openedAt = DateTime.now();
+class _GameScaffoldState extends State<GameScaffold> with WidgetsBindingObserver {
+  final Stopwatch _foregroundTime = Stopwatch();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    final state = WidgetsBinding.instance.lifecycleState;
+    if (state == null || state == AppLifecycleState.resumed) {
+      _foregroundTime.start();
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _foregroundTime.start();
+    } else {
+      _foregroundTime.stop();
+    }
+  }
 
   @override
   void dispose() {
-    LocalStorage.instance
-        .addPlayTime(DateTime.now().difference(_openedAt));
+    WidgetsBinding.instance.removeObserver(this);
+    _foregroundTime.stop();
+    LocalStorage.instance.addPlayTime(_foregroundTime.elapsed);
     super.dispose();
   }
 
@@ -71,7 +91,7 @@ class _GameScaffoldState extends State<GameScaffold> {
                       ),
                       decoration: BoxDecoration(
                         color: scheme.primaryContainer,
-                        borderRadius: BorderRadius.circular(999),
+                        borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
                         widget.bestLabel!,
