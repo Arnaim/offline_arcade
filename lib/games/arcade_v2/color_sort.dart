@@ -74,7 +74,7 @@ class ColorSortEngine extends ArcadeEngine {
       tubes = history.removeLast(); moves = math.max(0, moves - 1); selected = null;
     }
   }
-  Rect _bottle(int i) => Rect.fromLTWH(5 + (i % 4) * 24, 8 + (i ~/ 4) * 45, 18, 36);
+  Rect _bottle(int i) => Rect.fromLTWH(5 + (i % 4) * 24.0, 8 + (i ~/ 4) * 45.0, 18, 36);
   @override void tap(Offset p) {
     for (var i = 0; i < tubes.length; i++) {
       if (!_bottle(i).inflate(2).contains(p)) continue;

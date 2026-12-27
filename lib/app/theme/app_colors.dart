@@ -44,6 +44,15 @@ abstract final class AppColors {
     Color(0xFFF43F5E), // Pattern        — rose
     Color(0xFF14B8A6), // Number Merge   — teal
     Color(0xFFA855F7), // 10s Challenge  — purple
+    Color(0xFF49DCA2),
+    Color(0xFFFFCB59),
+    Color(0xFF61A8FF),
+    Color(0xFFF084C8),
+    Color(0xFF4BC4A7),
+    Color(0xFFE274D5),
+    Color(0xFFBA8BFF),
+    Color(0xFFD89B51),
+    Color(0xFFFF9A58),
   ];
 
   /// Accent for a game at [index] in the registry (wraps safely).

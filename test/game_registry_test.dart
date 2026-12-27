@@ -4,8 +4,8 @@ import 'package:offline_games/games/game_registry.dart';
 
 void main() {
   group('gameRegistry', () {
-    test('contains all ten games with unique ids', () {
-      expect(gameRegistry.length, 10);
+    test('contains all nineteen games with unique ids', () {
+      expect(gameRegistry.length, 19);
       final ids = gameRegistry.map((g) => g.id).toSet();
       expect(ids.length, gameRegistry.length);
     });
