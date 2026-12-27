@@ -126,7 +126,9 @@ class NumberMergeBoard {
     final numbers = values.cast<int>();
     if (numbers[0] < 0 || ![0, 1].contains(numbers[1]) ||
         numbers.skip(2).any((v) => v < 0 || (v != 0 && (v < 2 || (v & (v - 1)) != 0))) ||
-        numbers.skip(2).every((v) => v == 0)) return false;
+        numbers.skip(2).every((v) => v == 0)) {
+      return false;
+    }
     _nextId = 1;
     cells = numbers.skip(2).map((v) => v == 0 ? null : _newCell(v)).toList();
     score = numbers[0];
