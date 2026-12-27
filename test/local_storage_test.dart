@@ -85,6 +85,29 @@ void main() {
     });
   });
 
+  test('audio and reduced-motion settings persist independently', () async {
+    var s=await LocalStorage.init();
+    expect(s.musicEnabled,isFalse);
+    expect(s.soundEnabled,isTrue);
+    await s.setMusicEnabled(true);
+    await s.setMusicVolume(0.25);
+    await s.setEffectsVolume(0.4);
+    await s.setReducedMotion(true);
+    await s.setHapticsEnabled(false);
+    await s.setSoundEnabled(false);
+    LocalStorage.resetInstance();
+    s=await LocalStorage.init();
+    expect(s.musicEnabled,isTrue);
+    expect(s.musicVolume,0.25);
+    expect(s.effectsVolume,0.4);
+    expect(s.reducedMotion,isTrue);
+    expect(s.hapticsEnabled,isFalse);
+    expect(s.soundEnabled,isFalse);
+    await s.resetStatistics();
+    expect(s.musicEnabled,isTrue);
+    expect(s.reducedMotion,isTrue);
+  });
+
   group('LocalStorage settings', () {
     test('sound and theme persist', () async {
       final storage = await LocalStorage.init();

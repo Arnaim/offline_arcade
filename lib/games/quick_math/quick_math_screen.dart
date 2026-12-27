@@ -243,15 +243,17 @@ class _QuickMathScreenState extends GameScreenState<QuickMathScreen> {
                   ),
                 ),
                 const Spacer(),
-                Padding(
-                  padding: const EdgeInsets.all(20),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 460),
+                  child: Padding(
+                  padding: const EdgeInsets.all(12),
                   child: GridView.count(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     crossAxisCount: 2,
                     mainAxisSpacing: 10,
                     crossAxisSpacing: 10,
-                    childAspectRatio: 2.6,
+                    mainAxisExtent: 64,
                     children: [
                       for (final option in question.options)
                         _OptionButton(
@@ -261,7 +263,7 @@ class _QuickMathScreenState extends GameScreenState<QuickMathScreen> {
                         ),
                     ],
                   ),
-                ),
+                )),
               ],
             ),
     );

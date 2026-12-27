@@ -24,7 +24,7 @@ class _AchievementOverlayState extends State<AchievementOverlay> with SingleTick
     _store=LocalStorage.instance;
     _earned=_current();
     _level=_store.playerLevel;
-    _animation=AnimationController(vsync:this,duration:const Duration(milliseconds:3200));
+    _animation=AnimationController(vsync:this,duration:const Duration(milliseconds:3200), animationBehavior:AnimationBehavior.preserve);
     _animation.addStatusListener((status) {
       if(status==AnimationStatus.completed && mounted) setState(()=>_message=null);
     });

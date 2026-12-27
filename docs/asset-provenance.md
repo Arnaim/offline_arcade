@@ -4,4 +4,4 @@ The v2 game boards, tile bevels, starfields, skyline, patterned backgrounds, and
 
 ## Audio
 
-The original eight-bar chiptune loop and nine short feedback/pad sounds are synthesized using square/triangle waves, envelopes and deterministic noise. No existing music or samples were used. All PCM WAV resources are bundled under `android/app/src/main/res/raw/`. Android playback uses the platform MediaPlayer and SoundPool, with independent volume and foreground/audio-focus handling. Other platforms use system feedback only.
+The original 32-step chiptune loop and nine short feedback/pad sounds are synthesized using square/triangle waves, envelopes and deterministic noise. No existing music or samples were used. All PCM WAV resources are bundled under `android/app/src/main/res/raw/`. Android playback uses the platform MediaPlayer and SoundPool, with independent volume and foreground/audio-focus handling. Other platforms use system feedback only.

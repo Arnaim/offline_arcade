@@ -114,8 +114,11 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
       if (engine.score > before && !MediaQuery.disableAnimationsOf(context)) {
         _scoreGain = engine.score - before;
         _effectSerial++;
-        if (point != null) _effectAnchor = Offset((point.dx / 100).clamp(0.12,0.88).toDouble(),(point.dy / 100).clamp(0.12,0.8).toDouble());
-        else _effectAnchor = const Offset(0.5,0.4);
+        if (point != null) {
+          _effectAnchor = Offset((point.dx / 100).clamp(0.12,0.88).toDouble(),(point.dy / 100).clamp(0.12,0.8).toDouble());
+        } else {
+          _effectAnchor = const Offset(0.5,0.4);
+        }
       }
     });
     final tone = engine.takeTone();
@@ -270,7 +273,7 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
                     onPanCancel: () { _dragStart = null; _dragEnd = null; _act(engine.cancelDrag, feedback: false); },
                     onPanEnd: (_) {
                       final from = _dragStart; final to = _dragEnd;
-                      if (!_swipeSent && from != null && to != null) _act(() => engine.drag(from, to));
+                      if (!_swipeSent && from != null && to != null) _act(() => engine.drag(from, to), point: to);
                       _dragStart = null; _dragEnd = null;
                     },
                     child: ExcludeSemantics(excluding: !_started || _paused, child: Semantics(container: true, explicitChildNodes: true, label: '${engine.title} playfield. ${engine.instruction}', child: CustomPaint(painter: _BoardPainter(engine,
