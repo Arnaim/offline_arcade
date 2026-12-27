@@ -3,8 +3,9 @@ import 'package:flutter/material.dart';
 import 'arcade_engine.dart';
 
 class MazeEscapeEngine extends ArcadeEngine {
-  MazeEscapeEngine({math.Random? random}) : random = random ?? math.Random();
+  MazeEscapeEngine({math.Random? random, this.zen = false}) : random = random ?? math.Random();
   final math.Random random;
+  final bool zen;
   int side=11;
   List<bool> walls=[];
   int player=0, exit=0, steps=0;
@@ -12,11 +13,11 @@ class MazeEscapeEngine extends ArcadeEngine {
   double remaining=0;
   @override String get id=>'maze_escape';
   @override String get title=>'Maze Escape';
-  @override String get instruction=>'Swipe or use the arrows to navigate the dungeon. Collect gems and reach the exit before time runs out.';
+  @override String get instruction=>zen ? 'Explore at your own pace. Swipe or use the arrows to find gems and the exit.' : 'Swipe or use the arrows to navigate the dungeon. Collect gems and reach the exit before time runs out.';
   @override String get environment=>'dungeon';
   @override Color get accent=>const Color(0xFFFFCB59);
-  @override bool get realtime=>true;
-  @override String get status=>'Time ${remaining.ceil()}s • Gems ${gems.length} • Steps $steps';
+  @override bool get realtime=>!zen;
+  @override String get status=>'${zen ? "ZEN" : "Time ${remaining.ceil()}s"} • Gems ${gems.length} • Steps $steps';
   @override List<String> get controls=>const ['↑','←','↓','→'];
 
   @override void reset() {
@@ -50,7 +51,7 @@ class MazeEscapeEngine extends ArcadeEngine {
     player=y*side+x;steps++;
     if(gems.remove(player))score+=15;
     if(player==exit) {
-      score+=100*stage+remaining.ceil();
+      score+=100*stage+(zen ? 0 : remaining.ceil());
       if(stage>=5){finished=true;won=true;}else{stage++;_generate();}
     }
     return true;
@@ -73,6 +74,7 @@ class MazeEscapeEngine extends ArcadeEngine {
     move(x-player%side,y-player~/side);
   }
   @override void tick(double seconds) {
+    if (zen) return;
     remaining=math.max(0.0,remaining-seconds);if(remaining==0)finished=true;
   }
   @override void paint(Canvas c) {

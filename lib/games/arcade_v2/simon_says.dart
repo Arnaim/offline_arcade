@@ -3,8 +3,9 @@ import 'package:flutter/material.dart';
 import 'arcade_engine.dart';
 
 class SimonSaysEngine extends ArcadeEngine {
-  SimonSaysEngine({math.Random? random}) : random = random ?? math.Random();
+  SimonSaysEngine({math.Random? random, this.endless = false}) : random = random ?? math.Random();
   final math.Random random;
+  final bool endless;
   final List<int> sequence=[];
   int input=0, displayIndex=0;
   double elapsed=0, flash=0;
@@ -50,7 +51,7 @@ class SimonSaysEngine extends ArcadeEngine {
     input++;
     if(input==sequence.length) {
       score+=stage*10;
-      if(stage>=24) {finished=true;won=true;return;}
+      if(!endless && stage>=24) {finished=true;won=true;return;}
       stage++;sequence.add(random.nextInt(4));_show();
     }
   }

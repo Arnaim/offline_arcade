@@ -10,16 +10,30 @@ import '../../core/widgets/game_screen_state.dart';
 import '../../core/widgets/hud.dart';
 import 'arcade_engine.dart';
 
+class ArcadeRunResult {
+  const ArcadeRunResult(this.score, this.success);
+  final int score;
+  final bool success;
+}
+
 class ArcadeScreen extends StatefulWidget {
-  const ArcadeScreen({super.key, required this.create});
+  const ArcadeScreen({super.key, required this.create, this.mode = 'classic',
+    this.goal, this.limitSeconds, this.returnResult = false, this.playerLabel});
   final ArcadeEngine Function() create;
+  final String mode;
+  final int? goal, limitSeconds;
+  final bool returnResult;
+  final String? playerLabel;
 
   @override
   State<ArcadeScreen> createState() => _ArcadeScreenState();
 }
 
 class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
-  late final ArcadeEngine engine;
+  late ArcadeEngine engine;
+  double? _remaining;
+  bool get _classic => widget.mode == 'classic';
+  String get _scoreId => _classic ? engine.id : '${engine.id}_${widget.mode}';
   Timer? _timer;
   final Stopwatch _clock = Stopwatch();
   int _lastUs = 0;
@@ -39,9 +53,10 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
     super.initState();
     engine = widget.create();
     engine.reset();
+    _remaining = widget.limitSeconds?.toDouble();
     final store = LocalStorage.instance;
-    _best = store.getBestScore(engine.id);
-    final snapshot = store.loadGameState(engine.id);
+    _best = widget.returnResult ? null : store.getBestScore(_scoreId);
+    final snapshot = _classic ? store.loadGameState(engine.id) : null;
     if (snapshot != null && engine.restore(snapshot) && !engine.finished) {
       _started = true;
       _paused = true;
@@ -50,20 +65,28 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
 
   void _startTimer() {
     _timer?.cancel();
-    if (!engine.realtime || !_started || _paused || engine.finished) return;
+    if ((!engine.realtime && _remaining == null) || !_started || _paused || engine.finished) return;
     _clock.reset();
     _clock.start();
     _lastUs = 0;
     _timer = Timer.periodic(const Duration(milliseconds: 33), (_) {
       if (!mounted || _paused || engine.finished) return;
       final now = _clock.elapsedMicroseconds;
-      final dt = ((now - _lastUs) / 1000000).clamp(0.0, 0.1).toDouble();
+      final elapsed = (now - _lastUs) / 1000000;
+      final dt = elapsed.clamp(0.0, 0.1).toDouble();
       _lastUs = now;
-      _act(() => engine.tick(dt), feedback: false);
+      _act(() {
+        if (engine.realtime) engine.tick(dt);
+        if (_remaining != null) {
+          _remaining = (_remaining! - elapsed).clamp(0.0, double.infinity).toDouble();
+          if (_remaining == 0 && !engine.finished) { engine.finished = true; engine.won = false; }
+        }
+      }, feedback: false);
     });
   }
 
   void _persist() {
+    if (!_classic) return;
     final store = LocalStorage.instance;
     if (engine.finished) {
       unawaited(store.clearGameState(engine.id));
@@ -76,7 +99,15 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
   void _act(VoidCallback action, {bool feedback = true}) {
     if (!_started || _paused || engine.finished) return;
     final before = engine.score;
-    setState(action);
+    setState(() {
+      action();
+      final goal = widget.goal;
+      if (goal != null && engine.score >= goal) {
+        engine.finished = true; engine.won = true;
+      } else if (goal != null && engine.finished) {
+        engine.won = false;
+      }
+    });
     if (engine.score > before) {
       SoundService.correct();
     } else if (feedback && !engine.finished) {
@@ -95,11 +126,13 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
     _saving = true;
     SoundService.finished();
     final store = LocalStorage.instance;
-    final best = await store.updateBestScore(engine.id, engine.score, lowerIsBetter: false);
-    await store.recordSession(engine.id);
+    final best = !widget.returnResult && await store.updateBestScore(_scoreId, engine.score, lowerIsBetter: false);
+    const finiteGames = ['minesweeper','color_sort','brick_breaker','bubble_shooter','maze_escape','simon_says'];
+    final bool? won = _classic && finiteGames.contains(engine.id) ? engine.won : null;
+    await store.recordSession(engine.id, score: engine.score, newBest: best, won: won, mode: widget.mode);
     if (!mounted) return;
     setState(() {
-      _best = store.getBestScore(engine.id);
+      _best = widget.returnResult ? null : store.getBestScore(_scoreId);
       _newBest = best;
       _saving = false;
     });
@@ -141,13 +174,14 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
     }
     _timer?.cancel();
     setState(() {
-      engine.reset();
+      engine = widget.create()..reset();
+      _remaining = widget.limitSeconds?.toDouble();
       _saved = false;
       _newBest = false;
       _started = false;
       _paused = false;
     });
-    unawaited(LocalStorage.instance.clearGameState(engine.id));
+    if (_classic) unawaited(LocalStorage.instance.clearGameState(engine.id));
   }
 
   @override
@@ -165,19 +199,27 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return GameScaffold(
-      title: engine.title, gameId: engine.id,
+      title: widget.playerLabel ?? engine.title, gameId: engine.id,
       bestLabel: _best == null ? null : 'Best $_best',
       child: engine.finished ? GameResultPanel(
-        data: GameResultData(title: engine.won ? 'VICTORY' : 'GAME OVER',
-            score: engine.score, bestLabel: 'Best ${_best ?? engine.score}',
-            isNewBest: _newBest, stats: [('Stage', '${engine.stage}')]),
-        onPlayAgain: () { if (!_saving) unawaited(_restart()); },
+        data: GameResultData(title: widget.goal != null ? (engine.won ? 'GOAL REACHED' : 'TRY AGAIN') : (widget.returnResult ? 'RUN COMPLETE' : (engine.won ? 'VICTORY' : 'GAME OVER')),
+            score: engine.score, bestLabel: widget.returnResult ? null : 'Best ${_best ?? engine.score}',
+            isNewBest: _newBest, stats: [('Stage', '${engine.stage}'), if (widget.goal != null) ('Goal', '${widget.goal}')]),
+        playAgainLabel: widget.returnResult ? 'Continue' : 'Play Again',
+        onPlayAgain: () {
+          if (_saving) return;
+          if (widget.returnResult) {
+            Navigator.of(context).pop(ArcadeRunResult(engine.score,engine.won));
+          } else { unawaited(_restart()); }
+        },
         onHome: () => Navigator.of(context).maybePop(),
       ) : Padding(
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
         child: Column(children: [
           HudBar(children: [HudChip(label: 'Score', value: '${engine.score}'),
-            HudChip(label: 'Stage', value: '${engine.stage}')]),
+            HudChip(label: 'Stage', value: '${engine.stage}'),
+            if (_remaining != null) HudChip(label: 'Time', value: '${_remaining!.ceil()}s'),
+            if (widget.goal != null) HudChip(label: 'Goal', value: '${widget.goal}')]),
           const SizedBox(height: 6),
           Text(engine.status, textAlign: TextAlign.center,
               style: TextStyle(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w700)),
@@ -224,6 +266,7 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
                         Text(_paused ? 'PAUSED' : engine.title.toUpperCase(),
                             textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900)),
                         const SizedBox(height: 8),
+                        if (widget.goal != null) Text('Reach ${widget.goal} points in ${widget.limitSeconds ?? 90}s', style: const TextStyle(color: Colors.amberAccent, fontWeight: FontWeight.w800)),
                         Text(engine.instruction, textAlign: TextAlign.center,
                             style: const TextStyle(color: Color(0xFFD6D4E7))),
                         const SizedBox(height: 12),

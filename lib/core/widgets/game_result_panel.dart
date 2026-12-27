@@ -36,11 +36,13 @@ class GameResultPanel extends StatelessWidget {
     required this.data,
     required this.onPlayAgain,
     required this.onHome,
+    this.playAgainLabel = 'Play Again',
   });
 
   final GameResultData data;
   final VoidCallback onPlayAgain;
   final VoidCallback onHome;
+  final String playAgainLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -131,7 +133,7 @@ class GameResultPanel extends StatelessWidget {
                   child: FilledButton.icon(
                     onPressed: onPlayAgain,
                     icon: const Icon(Icons.replay),
-                    label: const Text('Play Again'),
+                    label: Text(playAgainLabel),
                   ),
                 ),
                 const SizedBox(height: 10),
