@@ -21,7 +21,9 @@ class NumberMergeScreen extends StatefulWidget {
 }
 
 class _NumberMergeScreenState extends GameScreenState<NumberMergeScreen> {
-  final NumberMergeBoard _board = NumberMergeBoard();
+  NumberMergeBoard _board = NumberMergeBoard();
+  bool _saving = false;
+  String get _scoreId => _board.dimension == 4 ? NumberMergeScreen.gameId : 'number_merge_${_board.dimension}';
   int _bestScore = 0;
   bool _newBest = false;
   bool _saved = false;
@@ -32,8 +34,8 @@ class _NumberMergeScreenState extends GameScreenState<NumberMergeScreen> {
   @override
   void initState() {
     super.initState();
-    _bestScore = LocalStorage.instance.getBestScore(NumberMergeScreen.gameId) ?? 0;
-    final saved = LocalStorage.instance.loadGameState(NumberMergeScreen.gameId);
+    _bestScore = LocalStorage.instance.getBestScore(_scoreId) ?? 0;
+    final saved = LocalStorage.instance.loadGameState(_scoreId);
     if (saved != null && _board.restore(saved)) {
       _wonFlash = _board.hasWon;
       if (_board.isGameOver) { _board.reset(); _wonFlash = false; }
@@ -42,9 +44,9 @@ class _NumberMergeScreenState extends GameScreenState<NumberMergeScreen> {
 
   void _saveBoard() {
     if (_gameOver) {
-      LocalStorage.instance.clearGameState(NumberMergeScreen.gameId);
+      LocalStorage.instance.clearGameState(_scoreId);
     } else {
-      LocalStorage.instance.saveGameState(NumberMergeScreen.gameId, _board.encode());
+      LocalStorage.instance.saveGameState(_scoreId, _board.encode());
     }
   }
 
@@ -67,20 +69,23 @@ class _NumberMergeScreenState extends GameScreenState<NumberMergeScreen> {
   Future<void> _finish() async {
     if (!_saved) {
       _saved = true;
+      _saving = true;
       final isNewBest = await LocalStorage.instance.updateBestScore(
-        NumberMergeScreen.gameId,
+        _scoreId,
         _board.score,
         lowerIsBetter: false,
       );
       await LocalStorage.instance.recordSession(NumberMergeScreen.gameId);
       _bestScore =
-          LocalStorage.instance.getBestScore(NumberMergeScreen.gameId) ?? 0;
+          LocalStorage.instance.getBestScore(_scoreId) ?? 0;
       _newBest = isNewBest;
+      _saving = false;
       if (mounted) setState(() {});
     }
   }
 
   void _playAgain() {
+    if (_saving) return;
     setState(() {
       _board.reset();
       _saved = false;
@@ -90,6 +95,19 @@ class _NumberMergeScreenState extends GameScreenState<NumberMergeScreen> {
       _lastGain = 0;
     });
     _saveBoard();
+  }
+
+  void _changeSize(int dimension) {
+    if (_saving || dimension == _board.dimension) return;
+    _saveBoard();
+    setState(() {
+      _board = NumberMergeBoard(dimension: dimension);
+      final saved = LocalStorage.instance.loadGameState(_scoreId);
+      if (saved != null) _board.restore(saved);
+      if (_board.isGameOver) _board.reset();
+      _bestScore = LocalStorage.instance.getBestScore(_scoreId) ?? 0;
+      _lastGain = 0; _newBest = false; _saved = false; _gameOver = false; _wonFlash = _board.hasWon;
+    });
   }
 
   void _undo() {
@@ -138,6 +156,7 @@ class _NumberMergeScreenState extends GameScreenState<NumberMergeScreen> {
               color: scheme.onSurfaceVariant,
             ),
           ),
+          Wrap(spacing: 8, children: [for (final size in [3,4,5]) ChoiceChip(label: Text('${size}×$size'), selected: _board.dimension == size, onSelected: (selected) { if (selected) _changeSize(size); })]),
           const SizedBox(height: 6),
           if (_wonFlash)
             Container(
@@ -185,24 +204,7 @@ class _NumberMergeScreenState extends GameScreenState<NumberMergeScreen> {
             ),
           ),
           const SizedBox(height: 8),
-          if (_gameOver)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: GameResultPanel(
-                data: GameResultData(
-                  score: _board.score,
-                  isNewBest: _newBest,
-                  bestLabel: 'Best $_bestScore',
-                  stats: [
-                    ('Merged to', '${_board.cells.map((c) => c?.value ?? 0).reduce(math.max)}'),
-                  ],
-                ),
-                onPlayAgain: _playAgain,
-                onHome: () => Navigator.of(context).maybePop(),
-              ),
-            )
-          else
-            Padding(
+          Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
               child: Wrap(
                 alignment: WrapAlignment.center,
@@ -264,7 +266,7 @@ class _Board extends StatelessWidget {
     final tileMap = <int, (int, int)>{};
     for (var i = 0; i < board.cells.length; i++) {
       final cell = board.cells[i];
-      if (cell != null) tileMap[cell.id] = (i ~/ 4, i % 4);
+      if (cell != null) tileMap[cell.id] = (i ~/ board.dimension, i % board.dimension);
     }
 
     return Stack(
@@ -273,9 +275,9 @@ class _Board extends StatelessWidget {
         Positioned.fill(
           child: GridView.builder(
             physics: const NeverScrollableScrollPhysics(),
-            itemCount: NumberMergeBoard.size * NumberMergeBoard.size,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: NumberMergeBoard.size,
+            itemCount: board.dimension * board.dimension,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: board.dimension,
               mainAxisSpacing: 8,
               crossAxisSpacing: 8,
             ),
@@ -293,8 +295,8 @@ class _Board extends StatelessWidget {
             key: ValueKey(entry.key),
             duration: const Duration(milliseconds: 130),
             curve: Curves.easeOut,
-            left: entry.value.$2 * (width / 4) + 4,
-            top: entry.value.$1 * (width / 4) + 4,
+            left: entry.value.$2 * (width / board.dimension) + 4,
+            top: entry.value.$1 * (width / board.dimension) + 4,
             width: _tileSize(width),
             height: _tileSize(width),
             child: _Tile(value: board.cellAt(entry.value.$1, entry.value.$2)!.value),
@@ -303,7 +305,7 @@ class _Board extends StatelessWidget {
     );
   }
 
-  double _tileSize(double boardWidth) => boardWidth / 4 - 8;
+  double _tileSize(double boardWidth) => boardWidth / board.dimension - 8;
 }
 
 class _Tile extends StatelessWidget {
@@ -331,14 +333,14 @@ class _Tile extends StatelessWidget {
           borderRadius: BorderRadius.circular(10),
         ),
         alignment: Alignment.center,
-        child: Text(
+        child: FittedBox(fit: BoxFit.scaleDown, child: Text(
           '$value',
           style: TextStyle(
             fontSize: value >= 100 ? 18 : 24,
             fontWeight: FontWeight.w800,
             color: textColor,
           ),
-        ),
+        )),
       ),
     );
   }

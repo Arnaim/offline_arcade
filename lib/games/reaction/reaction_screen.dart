@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 
@@ -28,6 +29,11 @@ class _ReactionScreenState extends GameScreenState<ReactionScreen> {
   int? _bestMs;
   bool _newBest = false;
   bool _saved = false;
+  bool _saving = false;
+  bool _targetMode = false;
+  final _random = Random();
+  Alignment _targetPosition = Alignment.center;
+  String get _scoreId => _targetMode ? 'reaction_target' : ReactionScreen.gameId;
 
   final Stopwatch _clock = Stopwatch()..start();
   int get _nowMs => _clock.elapsedMilliseconds;
@@ -63,7 +69,9 @@ class _ReactionScreenState extends GameScreenState<ReactionScreen> {
       _game.tick(_nowMs);
       if (_game.phase == ReactionPhase.go) {
         _tick?.cancel();
-        setState(() {});
+        setState(() {
+          _targetPosition = Alignment(_random.nextDouble() * 1.6 - 0.8, _random.nextDouble() * 1.6 - 0.8);
+        });
       }
     });
   }
@@ -101,13 +109,15 @@ class _ReactionScreenState extends GameScreenState<ReactionScreen> {
     setState(() {});
     if (!_saved) {
       _saved = true;
+      _saving = true;
       final isNewBest = await LocalStorage.instance.updateBestScore(
-        ReactionScreen.gameId,
+        _scoreId,
         _game.bestMs,
         lowerIsBetter: true,
       );
       await LocalStorage.instance.recordSession(ReactionScreen.gameId);
-      _bestMs = LocalStorage.instance.getBestScore(ReactionScreen.gameId);
+      _bestMs = LocalStorage.instance.getBestScore(_scoreId);
+      _saving = false;
       _newBest = isNewBest;
       if (mounted) setState(() {});
     }
@@ -149,7 +159,6 @@ class _ReactionScreenState extends GameScreenState<ReactionScreen> {
       case ReactionPhase.ready:
         return _Stage(
           color: Theme.of(context).colorScheme.surfaceContainer,
-          onTap: _start,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -161,13 +170,23 @@ class _ReactionScreenState extends GameScreenState<ReactionScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Tap the moment the screen turns green.\nFive rounds.',
+                _targetMode ? 'Tap the green target when it appears.\nFive rounds.' : 'Tap the moment the screen turns green.\nFive rounds.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 12),
+              Wrap(spacing: 8, children: [
+                for (final target in [false, true])
+                  ChoiceChip(label: Text(target ? 'Random target' : 'Classic'), selected: _targetMode == target, onSelected: (selected) {
+                    if (selected) setState(() {
+                      _targetMode = target;
+                      _bestMs = LocalStorage.instance.getBestScore(_scoreId);
+                    });
+                  }),
+              ]),
+              const SizedBox(height: 12),
               FilledButton(
                 onPressed: _start,
                 child: const Text('Start'),
@@ -185,6 +204,13 @@ class _ReactionScreenState extends GameScreenState<ReactionScreen> {
           ),
         );
       case ReactionPhase.go:
+        if (_targetMode) {
+          return _Stage(color: Theme.of(context).colorScheme.surfaceContainer, child: Align(
+            alignment: _targetPosition, child: FilledButton(onPressed: _onTap,
+              style: FilledButton.styleFrom(backgroundColor: AppColors.correct, foregroundColor: Colors.black, minimumSize: const Size(76,76), shape: const CircleBorder()),
+              child: const Icon(Icons.gps_fixed, size: 32)),
+          ));
+        }
         return _Stage(
           color: AppColors.correct,
           onTap: _onTap,
@@ -220,6 +246,7 @@ class _ReactionScreenState extends GameScreenState<ReactionScreen> {
             ],
           ),
           onPlayAgain: () {
+            if (_saving) return;
             setState(() {
               _game.reset();
               _saved = false;

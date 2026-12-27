@@ -24,7 +24,8 @@ class MoveResult {
 /// Movement, merging, win/lose detection and undo are deterministic and
 /// unit-testable; the screen owns gestures and animations.
 class NumberMergeBoard {
-  NumberMergeBoard({Random? random}) : _random = random ?? Random() {
+  NumberMergeBoard({Random? random, this.dimension = size}) : _random = random ?? Random() {
+    assert(dimension >= 3 && dimension <= 5);
     reset();
   }
 
@@ -32,9 +33,10 @@ class NumberMergeBoard {
   static const int winValue = 2048;
 
   final Random _random;
+  final int dimension;
 
   /// Row-major cells; `null` is an empty cell.
-  List<MergeCell?> cells = List<MergeCell?>.filled(size * size, null);
+  late List<MergeCell?> cells;
   int score = 0;
   bool hasWon = false;
   int _nextId = 1;
@@ -46,8 +48,8 @@ class NumberMergeBoard {
   /// When false, no tile is spawned after a successful move (test seam).
   bool autoSpawn = true;
 
-  MergeCell? cellAt(int row, int col) => cells[row * size + col];
-  int? valueAt(int row, int col) => cells[row * size + col]?.value;
+  MergeCell? cellAt(int row, int col) => cells[row * dimension + col];
+  int? valueAt(int row, int col) => cells[row * dimension + col]?.value;
 
   int get emptyCount => cells.where((c) => c == null).length;
 
@@ -58,7 +60,7 @@ class NumberMergeBoard {
   MergeCell _newCell(int value) => MergeCell(id: _nextId++, value: value);
 
   void reset() {
-    cells = List<MergeCell?>.filled(size * size, null);
+    cells = List<MergeCell?>.filled(dimension * dimension, null);
     score = 0;
     hasWon = false;
     _nextId = 1;
@@ -95,7 +97,7 @@ class NumberMergeBoard {
     final before = List<MergeCell?>.from(cells);
     var gained = 0;
 
-    for (var line = 0; line < size; line++) {
+    for (var line = 0; line < dimension; line++) {
       final raw = _lineCells(direction, line);
       final merged = _mergeLine(raw);
       gained += merged.$2;
@@ -122,7 +124,7 @@ class NumberMergeBoard {
 
   bool restore(String data) {
     final values = data.split(',').map(int.tryParse).toList();
-    if (values.length != size * size + 2 || values.any((v) => v == null)) return false;
+    if (values.length != dimension * dimension + 2 || values.any((v) => v == null)) return false;
     final numbers = values.cast<int>();
     if (numbers[0] < 0 || ![0, 1].contains(numbers[1]) ||
         numbers.skip(2).any((v) => v < 0 || (v != 0 && (v < 2 || (v & (v - 1)) != 0))) ||
@@ -141,27 +143,27 @@ class NumberMergeBoard {
   List<MergeCell?> _lineCells(MergeDirection direction, int line) {
     switch (direction) {
       case MergeDirection.left:
-        return [for (var c = 0; c < size; c++) cellAt(line, c)];
+        return [for (var c = 0; c < dimension; c++) cellAt(line, c)];
       case MergeDirection.right:
-        return [for (var c = size - 1; c >= 0; c--) cellAt(line, c)];
+        return [for (var c = dimension - 1; c >= 0; c--) cellAt(line, c)];
       case MergeDirection.up:
-        return [for (var r = 0; r < size; r++) cellAt(r, line)];
+        return [for (var r = 0; r < dimension; r++) cellAt(r, line)];
       case MergeDirection.down:
-        return [for (var r = size - 1; r >= 0; r--) cellAt(r, line)];
+        return [for (var r = dimension - 1; r >= 0; r--) cellAt(r, line)];
     }
   }
 
   void _writeLine(MergeDirection direction, int line, List<MergeCell?> values) {
-    for (var i = 0; i < size; i++) {
+    for (var i = 0; i < dimension; i++) {
       switch (direction) {
         case MergeDirection.left:
-          cells[line * size + i] = values[i];
+          cells[line * dimension + i] = values[i];
         case MergeDirection.right:
-          cells[line * size + (size - 1 - i)] = values[i];
+          cells[line * dimension + (dimension - 1 - i)] = values[i];
         case MergeDirection.up:
-          cells[i * size + line] = values[i];
+          cells[i * dimension + line] = values[i];
         case MergeDirection.down:
-          cells[(size - 1 - i) * size + line] = values[i];
+          cells[(dimension - 1 - i) * dimension + line] = values[i];
       }
     }
   }
@@ -184,19 +186,19 @@ class NumberMergeBoard {
         i++;
       }
     }
-    while (result.length < size) {
+    while (result.length < dimension) {
       result.add(null);
     }
     return (result, gained);
   }
 
   bool _hasMergeablePair() {
-    for (var r = 0; r < size; r++) {
-      for (var c = 0; c < size; c++) {
+    for (var r = 0; r < dimension; r++) {
+      for (var c = 0; c < dimension; c++) {
         final v = valueAt(r, c);
         if (v == null) continue;
-        if (c + 1 < size && valueAt(r, c + 1) == v) return true;
-        if (r + 1 < size && valueAt(r + 1, c) == v) return true;
+        if (c + 1 < dimension && valueAt(r, c + 1) == v) return true;
+        if (r + 1 < dimension && valueAt(r + 1, c) == v) return true;
       }
     }
     return false;
