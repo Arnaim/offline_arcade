@@ -50,6 +50,7 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
   int _bestScore = 0;
   bool _newBest = false;
   bool _saved = false;
+  bool _saving = false;
   int _roundsDone = 0;
   String? _feedbackText;
   bool _feedbackOk = false;
@@ -213,20 +214,23 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
     setState(() => _phase = _RoundPhase.finished);
     if (!_saved) {
       _saved = true;
+      _saving = true;
       final isNewBest = await LocalStorage.instance.updateBestScore(
         TenSecondScreen.gameId,
         _game.score,
         lowerIsBetter: false,
       );
-      await LocalStorage.instance.recordSession(TenSecondScreen.gameId);
+      await LocalStorage.instance.recordSession(TenSecondScreen.gameId, score: _game.score, newBest: isNewBest, mode: 'classic');
       _bestScore =
           LocalStorage.instance.getBestScore(TenSecondScreen.gameId) ?? 0;
       _newBest = isNewBest;
+      _saving = false;
       if (mounted) setState(() {});
     }
   }
 
   void _playAgain() {
+    if (_saving) return;
     setState(() {
       _game
         ..round = 1

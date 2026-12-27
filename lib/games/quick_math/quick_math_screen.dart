@@ -30,6 +30,7 @@ class _QuickMathScreenState extends GameScreenState<QuickMathScreen> {
   int _bestScore = 0;
   bool _newBest = false;
   bool _saved = false;
+  bool _saving = false;
   bool _timeoutPending = false;
   int? _wrongOption;
 
@@ -115,6 +116,7 @@ class _QuickMathScreenState extends GameScreenState<QuickMathScreen> {
   Future<void> _finish() async {
     if (!_saved) {
       _saved = true;
+      _saving = true;
       final isNewBest = await LocalStorage.instance.updateBestScore(
         _scoreId,
         _game.score,
@@ -125,10 +127,11 @@ class _QuickMathScreenState extends GameScreenState<QuickMathScreen> {
         maxOf(_game.bestStreak,
             LocalStorage.instance.getStatistic('quick_math_best_streak') ?? 0),
       );
-      await LocalStorage.instance.recordSession(QuickMathScreen.gameId);
+      await LocalStorage.instance.recordSession(QuickMathScreen.gameId, score: _game.score, newBest: isNewBest, mode: ['classic','hard','survival'][_mode]);
       _bestScore =
           LocalStorage.instance.getBestScore(_scoreId) ?? 0;
       _newBest = isNewBest;
+      _saving = false;
       if (mounted) setState(() {});
     }
   }
@@ -136,6 +139,7 @@ class _QuickMathScreenState extends GameScreenState<QuickMathScreen> {
   static int maxOf(int a, int b) => a > b ? a : b;
 
   void _changeMode(int mode) {
+    if (_saving) return;
     _tick?.cancel();
     setState(() {
       _mode = mode;
@@ -146,6 +150,7 @@ class _QuickMathScreenState extends GameScreenState<QuickMathScreen> {
   }
 
   void _playAgain() {
+    if (_saving) return;
     setState(() {
       _saved = false;
       _newBest = false;

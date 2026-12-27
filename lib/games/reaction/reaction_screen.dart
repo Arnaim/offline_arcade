@@ -115,7 +115,7 @@ class _ReactionScreenState extends GameScreenState<ReactionScreen> {
         _game.bestMs,
         lowerIsBetter: true,
       );
-      await LocalStorage.instance.recordSession(ReactionScreen.gameId);
+      await LocalStorage.instance.recordSession(ReactionScreen.gameId, score: _game.bestMs, newBest: isNewBest, mode: _targetMode ? 'target' : 'classic');
       _bestMs = LocalStorage.instance.getBestScore(_scoreId);
       _saving = false;
       _newBest = isNewBest;

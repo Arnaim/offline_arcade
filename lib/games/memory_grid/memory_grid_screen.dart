@@ -126,7 +126,7 @@ class _MemoryGridScreenState extends GameScreenState<MemoryGridScreen> {
         _game.level,
       );
     }
-    await LocalStorage.instance.recordSession(MemoryGridScreen.gameId);
+    await LocalStorage.instance.recordSession(MemoryGridScreen.gameId, score: _game.score, newBest: isNewScoreBest, mode: ['classic','hard','expert'][_difficulty]);
     _bestLevel = LocalStorage.instance.getStatistic(_levelKey);
     _bestScore =
         LocalStorage.instance.getBestScore(_scoreId) ?? 0;

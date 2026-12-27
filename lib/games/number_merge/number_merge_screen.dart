@@ -75,7 +75,7 @@ class _NumberMergeScreenState extends GameScreenState<NumberMergeScreen> {
         _board.score,
         lowerIsBetter: false,
       );
-      await LocalStorage.instance.recordSession(NumberMergeScreen.gameId);
+      await LocalStorage.instance.recordSession(NumberMergeScreen.gameId, score: _board.score, newBest: isNewBest, mode: _board.dimension == 4 ? 'classic' : '${_board.dimension}x${_board.dimension}');
       _bestScore =
           LocalStorage.instance.getBestScore(_scoreId) ?? 0;
       _newBest = isNewBest;

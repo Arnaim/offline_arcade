@@ -28,6 +28,7 @@ class _PatternScreenState extends GameScreenState<PatternScreen> {
   bool _flashWrong = false;
   bool _lockInput = false;
   bool _saved = false;
+  bool _saving = false;
 
   @override
   void initState() {
@@ -86,6 +87,7 @@ class _PatternScreenState extends GameScreenState<PatternScreen> {
   Future<void> _finish() async {
     if (_saved) return;
     _saved = true;
+      _saving = true;
     final isNewLevelBest = (_bestLevel ?? 0) < _game.level;
     final isNewScoreBest = await LocalStorage.instance.updateBestScore(
       PatternScreen.gameId,
@@ -95,14 +97,16 @@ class _PatternScreenState extends GameScreenState<PatternScreen> {
     if (isNewLevelBest) {
       await LocalStorage.instance.saveStatistic('pattern_best_level', _game.level);
     }
-    await LocalStorage.instance.recordSession(PatternScreen.gameId);
+    await LocalStorage.instance.recordSession(PatternScreen.gameId, score: _game.score, newBest: isNewScoreBest, mode: 'classic');
     _bestLevel = LocalStorage.instance.getStatistic('pattern_best_level');
     _bestScore = LocalStorage.instance.getBestScore(PatternScreen.gameId) ?? 0;
     _newBest = isNewScoreBest;
+      _saving = false;
     if (mounted) setState(() {});
   }
 
   void _playAgain() {
+    if (_saving) return;
     setState(() {
       _game = PatternGame();
       _game.generate();

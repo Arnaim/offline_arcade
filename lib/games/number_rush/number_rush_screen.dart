@@ -28,6 +28,7 @@ class _NumberRushScreenState extends GameScreenState<NumberRushScreen> {
   int _bestScore = 0;
   bool _newBest = false;
   bool _saved = false;
+  bool _saving = false;
   int? _wrongValue;
   int _roundsDone = 0;
 
@@ -110,20 +111,23 @@ class _NumberRushScreenState extends GameScreenState<NumberRushScreen> {
   Future<void> _finish() async {
     if (!_saved) {
       _saved = true;
+      _saving = true;
       final isNewBest = await LocalStorage.instance.updateBestScore(
         NumberRushScreen.gameId,
         _game.score,
         lowerIsBetter: false,
       );
-      await LocalStorage.instance.recordSession(NumberRushScreen.gameId);
+      await LocalStorage.instance.recordSession(NumberRushScreen.gameId, score: _game.score, newBest: isNewBest, mode: 'classic');
       _bestScore =
           LocalStorage.instance.getBestScore(NumberRushScreen.gameId) ?? 0;
       _newBest = isNewBest;
+      _saving = false;
       if (mounted) setState(() {});
     }
   }
 
   void _playAgain() {
+    if (_saving) return;
     setState(() {
       _saved = false;
       _newBest = false;

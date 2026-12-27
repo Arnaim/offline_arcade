@@ -26,6 +26,7 @@ class _ColorMatchScreenState extends GameScreenState<ColorMatchScreen> {
   int _bestScore = 0;
   bool _newBest = false;
   bool _saved = false;
+  bool _saving = false;
   int _flashPoints = 0;
   bool _symbolAssist = false;
   static const _symbols = ['▲', '●', '■', '◆'];
@@ -93,19 +94,22 @@ class _ColorMatchScreenState extends GameScreenState<ColorMatchScreen> {
   Future<void> _finish() async {
     if (!_saved) {
       _saved = true;
+      _saving = true;
       final isNewBest = await LocalStorage.instance.updateBestScore(
         ColorMatchScreen.gameId,
         _game.score,
         lowerIsBetter: false,
       );
-      await LocalStorage.instance.recordSession(ColorMatchScreen.gameId);
+      await LocalStorage.instance.recordSession(ColorMatchScreen.gameId, score: _game.score, newBest: isNewBest, mode: 'classic');
       _bestScore = LocalStorage.instance.getBestScore(ColorMatchScreen.gameId) ?? 0;
       _newBest = isNewBest;
+      _saving = false;
       if (mounted) setState(() {});
     }
   }
 
   void _playAgain() {
+    if (_saving) return;
     setState(() {
       _saved = false;
       _newBest = false;
