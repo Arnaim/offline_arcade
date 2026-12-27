@@ -20,8 +20,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       builder: (context) => AlertDialog(
         title: const Text('Reset statistics?'),
         content: const Text(
-          'All scores, bests and play time will be cleared. '
-          'Settings are kept.',
+          'Scores, play time, XP, coins, achievements, history and unlocked cabinet skins will be cleared. '
+          'Settings and unfinished game saves are kept.',
         ),
         actions: [
           TextButton(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../storage/local_storage.dart';
+import '../models/player_progress.dart';
 import '../../games/game_registry.dart';
 import 'arcade_art.dart';
 import 'game_registry_color.dart';
@@ -54,7 +55,7 @@ class _GameScaffoldState extends State<GameScaffold> with WidgetsBindingObserver
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _foregroundTime.stop();
-    LocalStorage.instance.addPlayTime(_foregroundTime.elapsed);
+    LocalStorage.instance.addPlayTime(_foregroundTime.elapsed, gameId: widget.gameId);
     super.dispose();
   }
 
@@ -62,6 +63,8 @@ class _GameScaffoldState extends State<GameScaffold> with WidgetsBindingObserver
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final game = gameById(widget.gameId);
+    final skin = LocalStorage.instance.equippedSkin;
+    final accent = skin != CabinetSkin.classic ? skin.color : (game == null ? scheme.primary : gameAccentFor(game, isDark: Theme.of(context).brightness == Brightness.dark));
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -77,7 +80,7 @@ class _GameScaffoldState extends State<GameScaffold> with WidgetsBindingObserver
                   ),
                   const SizedBox(width: 4),
                   if (game != null) ...[
-                    GameSprite(game: game, color: gameAccentFor(game, isDark: Theme.of(context).brightness == Brightness.dark), size: 26),
+                    GameSprite(game: game, color: accent, size: 26),
                     const SizedBox(width: 8),
                   ],
                   Expanded(
@@ -118,7 +121,7 @@ class _GameScaffoldState extends State<GameScaffold> with WidgetsBindingObserver
               fit: StackFit.expand,
               children: [
                 IgnorePointer(child: CustomPaint(painter: _CabinetBackdrop(
-                  game == null ? scheme.primary : gameAccentFor(game, isDark: Theme.of(context).brightness == Brightness.dark),
+                  accent,
                   Theme.of(context).brightness == Brightness.dark,
                   widget.gameId,
                 ))),
