@@ -14,7 +14,7 @@ class SnakeEngine extends ArcadeEngine {
   double elapsed = 0;
   @override String get id => 'snake';
   @override String get title => 'Snake';
-  @override String get instruction => 'Swipe or use the arrows to steer. Eat fruit, avoid the walls, rocks and your own tail.';
+  @override String get instruction => 'Swipe on the playfield or use the D-pad to steer. Eat fruit, avoid the walls, rocks and your own tail.';
   @override String get environment => 'jungle';
   @override Color get accent => const Color(0xFF49DCA2);
   @override bool get realtime => true;

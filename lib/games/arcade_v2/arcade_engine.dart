@@ -21,8 +21,14 @@ abstract class ArcadeEngine {
   bool finished = false;
   bool won = false;
   bool get realtime => false;
+  String? get resultTitle => null;
+  bool? get recordedWin => won;
+  List<(String,String)> get resultStats => const [];
   String get status => 'Stage $stage';
   List<String> get controls => const [];
+  List<String> get holdControls => const [];
+  void commandDown(String label) => command(label);
+  void commandUp(String label) {}
   List<BoardTarget> get semanticTargets => const [];
   void reset();
   void tick(double seconds) {}

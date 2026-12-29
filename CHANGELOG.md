@@ -1,11 +1,12 @@
-# Offline Arcade 2.0
+# Offline Arcade 3.0
 
-- 19 offline games (nine new), upgraded original gameplay and retro artwork.
-- Mobile swipe controls, large directional buttons, paddle steering strip and drag previews.
-- XP, levels, coins, ten achievements, five cabinet cosmetics and game mastery.
-- Daily challenges, marathon, Zen Maze, Endless Simon and local Tower Stack versus.
-- Local session history, activity graphs, per-game records and win rates.
-- Original Android chiptune soundtrack, nine sound clips, independent audio and vibration settings.
-- Pause/resume, reduced-motion preferences and accessible labels in selected games.
+- 50 playable offline games: all 19 legacy games and 31 new titles across board, cards, sports, action, strategy, rhythm, racing and adventure.
+- New Sudoku, Nonogram, Solitaire, Connect Four, Reversi, Ludo, Snakes & Ladders, Chess, Checkers, Tic-Tac-Toe, Color Clash, Hearts, Memory Cards, Pong and Air Hockey.
+- Endless Runner, Platformer, Tower Defense, Space Shooter, Rhythm Tap, Bowling, Mini Golf, Darts, Penalty Shootout, Circuit Racing, Highway Dodge, Retro 3D Racing, Target Range, Retro Maze FPS, Alien Survival and Dungeon Crawler.
+- Improved mobile direction/hold controls, reliable memory reveal, game search/filter, compact playfields, licensed pixel art, local CPU opponents, reusable original audio on iOS and Android.
+- Efficient real-time score effects and periodic autosaves; preserved score keys, legacy achievements, settings and resumable game data. Crazy Eights archived from browse (overlap with Color Clash), its history remains available.
+- No network access, ads, accounts, or purchases.
 
-**Installation notice:** This is the official 2.0.0 release, with a new permanent signing certificate. If v1.0.1 is installed, uninstall it before installing v2. Uninstalling deletes v1's local scores and settings. Future v2 updates must use the same signing key. The production application ID is unchanged. The APK signature is verified against the pinned new certificate. Custom audio is Android-only. Automated checks are required before publication; physical-device testing has not yet been performed, and not every game has full screen-reader and landscape support.
+**Android upgrade:** production application ID remains unchanged; version code 5 exceeds v2's code 4. An in-place update requires the exact permanent v2 signing certificate. Do not uninstall a v2 installation merely to update. Installation from a different v1/preview signer is not compatible; preserve any important local data first. Distribution is gated on the verified permanent signature.
+
+**iOS:** separate native device compilation without Apple signing and simulator verification; an unsigned device application or simulator application cannot be installed on a normal iPhone until correctly signed/provisioned. No paid account or App Store publishing is assumed. Physical-device performance and full screen-reader coverage still need on-device checks.

@@ -16,7 +16,9 @@ enum _RoundPhase { intro, playing, feedback, finished }
 
 /// Game 10 — Ten Second Challenge: a new random micro-game every 10 seconds.
 class TenSecondScreen extends StatefulWidget {
-  const TenSecondScreen({super.key});
+  const TenSecondScreen({super.key, this.createGame});
+
+  final TenSecondGame Function()? createGame;
 
   static const gameId = 'ten_second';
 
@@ -26,7 +28,7 @@ class TenSecondScreen extends StatefulWidget {
 
 class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
     with SingleTickerProviderStateMixin {
-  final TenSecondGame _game = TenSecondGame();
+  late final TenSecondGame _game = widget.createGame?.call() ?? TenSecondGame();
   final math.Random _random = math.Random();
 
   _RoundPhase _phase = _RoundPhase.intro;
@@ -40,6 +42,8 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
   int _nextNumber = 1;
   final Set<int> _revealed = {};
   bool _memoryInput = false;
+  int _memoryPreviewGeneration = 0;
+  static const _memoryPreviewDuration = Duration(milliseconds: 1800);
   int _pairIndex = 0;
   int _dotTaps = 0;
   Offset _dotPos = const Offset(0.3, 0.4);
@@ -74,6 +78,7 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
   void handleAppPaused() {
     _tick?.cancel();
     _phaseTimer?.cancel();
+    _memoryPreviewGeneration++;
     _dotCtrl?.stop();
   }
 
@@ -89,12 +94,16 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
       } else {
         _nextRound();
       }
-    } else if (_phase == _RoundPhase.playing && _spec?.type == ChallengeType.memoryGrid && !_memoryInput) {
-      _phaseTimer = Timer(const Duration(milliseconds: 1300), () {
-        if (mounted && _phase == _RoundPhase.playing) setState(() => _memoryInput = true);
-      });
+    } else if (_phase == _RoundPhase.playing) {
+      if (_spec?.type == ChallengeType.memoryGrid && !_memoryInput) {
+        // Repaint the pattern after returning to the app; don't spend recall
+        // time while the preview is covered by the pause overlay.
+        setState(() {});
+        _startMemoryPreview();
+      } else {
+        _startTick();
+      }
     }
-    if (_phase == _RoundPhase.playing) _startTick();
     if (_phase == _RoundPhase.playing &&
         _spec?.type == ChallengeType.movingTarget) {
       _dotCtrl?.repeat(reverse: true);
@@ -108,6 +117,7 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
   void _nextRound() {
     _phaseTimer?.cancel();
     _tick?.cancel();
+    _memoryPreviewGeneration++;
     _dotCtrl?.stop();
     setState(() {
       _spec = _game.generateChallenge();
@@ -133,12 +143,8 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
       _memoryInput = false;
     });
     if (_spec?.type == ChallengeType.memoryGrid) {
-      _phaseTimer?.cancel();
-      _phaseTimer = Timer(const Duration(milliseconds: 1300), () {
-        if (mounted && _phase == _RoundPhase.playing) {
-          setState(() => _memoryInput = true);
-        }
-      });
+      _startMemoryPreview();
+      return;
     }
     if (_spec?.type == ChallengeType.movingTarget) {
       _dotPos = _randomDot();
@@ -156,6 +162,27 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
       _dotCtrl!.repeat(reverse: true);
     }
     _startTick();
+  }
+
+  /// Start the reveal clock only after the lit grid has been painted. The
+  /// ten-second input timer begins after the preview, not during it.
+  void _startMemoryPreview() {
+    _phaseTimer?.cancel();
+    _tick?.cancel();
+    final generation = ++_memoryPreviewGeneration;
+    bool current() => mounted &&
+        generation == _memoryPreviewGeneration &&
+        _phase == _RoundPhase.playing &&
+        _spec?.type == ChallengeType.memoryGrid &&
+        !_memoryInput && !manualPaused;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!current()) return;
+      _phaseTimer = Timer(_memoryPreviewDuration, () {
+        if (!current()) return;
+        setState(() => _memoryInput = true);
+        _startTick();
+      });
+    });
   }
 
   void _startTick() {
@@ -481,16 +508,12 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
   Widget _buildNumberOrder(BuildContext context, ChallengeSpec spec) {
     final count = spec.order!.length;
     return Padding(
-      padding: const EdgeInsets.all(24),
-      child: GridView.builder(
-        physics: const NeverScrollableScrollPhysics(),
-        itemCount: count,
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 3,
-          mainAxisSpacing: 10,
-          crossAxisSpacing: 10,
-        ),
-        itemBuilder: (context, index) {
+      padding: const EdgeInsets.all(12),
+      child: _FittedChallengeGrid(
+        count: count,
+        columns: 3,
+        spacing: 10,
+        tile: (index) {
           final value = spec.order![index];
           final isNext = value == _nextNumber && spec.type != ChallengeType.reverseOrder;
           return _ChallengeTile(
@@ -508,44 +531,49 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
     final scheme = Theme.of(context).colorScheme;
     final showing = !_memoryInput;
     return Padding(
-      padding: const EdgeInsets.all(24),
-      child: AspectRatio(
-        aspectRatio: 1,
-        child: GridView.builder(
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: gridSize * gridSize,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: gridSize,
-            mainAxisSpacing: 8,
-            crossAxisSpacing: 8,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      child: Column(
+        children: [
+          Text(
+            showing ? 'MEMORIZE THE LIT CELLS' : 'TAP THE CELLS YOU REMEMBER',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontWeight: FontWeight.w800, color: scheme.onSurface),
           ),
-          itemBuilder: (context, index) {
-            final inPattern = spec.pattern!.contains(index);
-            final isRevealed = _revealed.contains(index);
-            final color = showing && inPattern
-                ? scheme.primary
-                : isRevealed
-                    ? scheme.primaryContainer
-                    : scheme.surfaceContainerHighest;
-            return AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              decoration: BoxDecoration(
-                color: color,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(12),
-                  onTap: () => _onMemoryTap(index),
-                  child: isRevealed
-                      ? Icon(Icons.check, color: scheme.onPrimaryContainer)
-                      : null,
-                ),
-              ),
-            );
-          },
-        ),
+          const SizedBox(height: 8),
+          Expanded(
+            child: _FittedChallengeGrid(
+              columns: gridSize,
+              count: gridSize * gridSize,
+              spacing: 6,
+              tile: (index) {
+                final lit = showing && spec.pattern!.contains(index);
+                final revealed = _revealed.contains(index);
+                final color = lit ? scheme.primary : revealed
+                    ? scheme.primaryContainer : scheme.surfaceContainerHighest;
+                final label = lit ? 'Highlighted cell ${index + 1}' : revealed
+                    ? 'Correct cell ${index + 1}' : 'Cell ${index + 1}';
+                return Semantics(
+                  label: label,
+                  button: !showing,
+                  child: Material(
+                    key: ValueKey('memory_cell_$index'),
+                    color: color,
+                    borderRadius: BorderRadius.circular(10),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(10),
+                      onTap: showing ? null : () => _onMemoryTap(index),
+                      child: Center(
+                        child: lit ? Icon(Icons.diamond, color: scheme.onPrimary)
+                          : revealed ? Icon(Icons.check, color: scheme.onPrimaryContainer)
+                          : null,
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -554,18 +582,12 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
     final gridSize = spec.gridSize!;
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.all(24),
-      child: AspectRatio(
-        aspectRatio: 1,
-        child: GridView.builder(
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: gridSize * gridSize,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: gridSize,
-            mainAxisSpacing: 8,
-            crossAxisSpacing: 8,
-          ),
-          itemBuilder: (context, index) {
+      padding: const EdgeInsets.all(12),
+      child: _FittedChallengeGrid(
+          count: gridSize * gridSize,
+          columns: gridSize,
+          spacing: 8,
+          tile: (index) {
             final isOdd = index == spec.oddIndex;
             final isWrong = index == _flashWrongIndex;
             return AnimatedContainer(
@@ -593,7 +615,6 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
               ),
             );
           },
-        ),
       ),
     );
   }
@@ -601,16 +622,12 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
   Widget _buildTapShape(BuildContext context, ChallengeSpec spec) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.all(24),
-      child: GridView.builder(
-        physics: const NeverScrollableScrollPhysics(),
-        itemCount: spec.totalItems!,
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 3,
-          mainAxisSpacing: 10,
-          crossAxisSpacing: 10,
-        ),
-        itemBuilder: (context, index) {
+      padding: const EdgeInsets.all(12),
+      child: _FittedChallengeGrid(
+        count: spec.totalItems!,
+        columns: 3,
+        spacing: 10,
+        tile: (index) {
           final isCircle = spec.shapes![index] == GlyphShape.circle;
           final isDone = _tapped.contains(index);
           final isWrong = index == _flashWrongIndex;
@@ -671,16 +688,12 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
       children: [
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: GridView.builder(
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: spec.totalItems!,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 3,
-                mainAxisSpacing: 10,
-                crossAxisSpacing: 10,
-              ),
-              itemBuilder: (context, index) => Container(
+            padding: const EdgeInsets.all(12),
+            child: _FittedChallengeGrid(
+              count: spec.totalItems!,
+              columns: 3,
+              spacing: 10,
+              tile: (index) => Container(
                 decoration: BoxDecoration(
                   color: scheme.surfaceContainer,
                   borderRadius: BorderRadius.circular(12),
@@ -821,6 +834,40 @@ class _TenSecondScreenState extends GameScreenState<TenSecondScreen>
       },
     );
   }
+}
+
+/// Fit every cell in the available play area, including the last row on
+/// short or landscape displays. No scrolling in a timed challenge.
+class _FittedChallengeGrid extends StatelessWidget {
+  const _FittedChallengeGrid({required this.columns, required this.count,
+    required this.spacing, required this.tile});
+
+  final int columns, count;
+  final double spacing;
+  final Widget Function(int) tile;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+    final rows = (count + columns - 1) ~/ columns;
+    final gap = math.min(spacing, math.min(box.maxWidth / (columns * 2),
+      box.maxHeight / (rows * 2)));
+    final side = math.max(0.0, math.min(
+      (box.maxWidth - gap * (columns - 1)) / columns,
+      (box.maxHeight - gap * (rows - 1)) / rows,
+    ) - 0.01);
+    return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+      for (var r = 0; r < rows; r++) ...[
+        if (r > 0) SizedBox(height: gap),
+        Row(mainAxisSize: MainAxisSize.min, children: [
+          for (var c = 0; c < columns; c++) ...[
+            if (c > 0) SizedBox(width: gap),
+            SizedBox.square(dimension: side,
+              child: r * columns + c < count ? tile(r * columns + c) : null),
+          ],
+        ]),
+      ],
+    ]));
+  });
 }
 
 class _IntroCard extends StatelessWidget {

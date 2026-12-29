@@ -25,6 +25,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.4.1"
+  chess_controller:
+    dependency: "direct main"
+    description:
+      name: chess_controller
+      sha256: "3b89432823b4738423802f811f77268643f281699e663ceb1152fbc8b47be9d1"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.8.1"
   clock:
     dependency: transitive
     description:

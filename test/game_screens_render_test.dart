@@ -31,6 +31,13 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(tester.takeException(), isNull);
+      final start = find.text('Start').hitTestable();
+      if (start.evaluate().length == 1) {
+        await tester.tap(start);
+        await tester.pump();
+      }
+      await tester.pump(const Duration(milliseconds: 1500));
+      expect(tester.takeException(), isNull);
 
       // Tear the screen down so its timers are cancelled before the test ends.
       await tester.pumpWidget(const SizedBox());

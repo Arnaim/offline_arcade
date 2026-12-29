@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/models/game_definition.dart';
+
 /// Central color constants.
 ///
 /// Screens should prefer `Theme.of(context).colorScheme` tokens for UI
@@ -53,18 +55,57 @@ abstract final class AppColors {
     Color(0xFFBA8BFF),
     Color(0xFFD89B51),
     Color(0xFFFF9A58),
+    Color(0xFF67E8F9), // Sudoku
+    Color(0xFFF472B6), // Nonogram
+    Color(0xFFFFE0A1), // Solitaire
+    Color(0xFFFFCB59), // Connect Four
+    Color(0xFF86EFAC), // Reversi
+    Color(0xFFFBBF24), // Ludo
+    Color(0xFF86EFAC), // Snakes & Ladders
+    Color(0xFFFFE0A1), // Chess
+    Color(0xFFE6B54D), // Checkers
+    Color(0xFF67E8F9), // Tic-Tac-Toe
+    Color(0xFFD84A79), // Color Clash
+    Color(0xFFF472B6), // Hearts
+    Color(0xFF67E8F9), // Crazy Eights
+    Color(0xFFBA8BFF), // Memory Cards
+    Color(0xFF67E8F9), // Pong
+    Color(0xFF86EFAC), // Air Hockey
+    Color(0xFF86EFAC), // Endless Runner
+    Color(0xFFFFCB59), // Platformer
+    Color(0xFFE6B54D), // Tower Defense
+    Color(0xFF67E8F9), // Space Shooter
+    Color(0xFFF472B6), // Rhythm Tap
+    Color(0xFFFFB45E), // Bowling
+    Color(0xFF86EFAC), // Mini Golf
+    Color(0xFFF084C8), // Darts
+    Color(0xFF67E8F9), // Penalty Shootout
+    Color(0xFFFFCB59), // Circuit Racing
+    Color(0xFF67E8F9), // Highway Dodge
+    Color(0xFFF084C8), // Retro 3D Racing
+    Color(0xFFFFCB59), // Target Range
+    Color(0xFF67E8F9), // Retro Maze FPS
+    Color(0xFF86EFAC), // Alien Survival
+    Color(0xFFE6B54D), // Dungeon Crawler
   ];
 
   /// Accent for a game at [index] in the registry (wraps safely).
   static Color accentFor(int index) => gameAccents[index % gameAccents.length];
 
-  /// Category accent colors, aligned by index with [GameCategory.values]
-  /// (reflex, memory, numbers, logic, focus).
-  static const List<Color> categoryAccents = [
-    Color(0xFFF97316), // Reflex  — orange
-    Color(0xFF8B5CF6), // Memory  — violet
-    Color(0xFFEC4899), // Numbers — pink
-    Color(0xFF06B6D4), // Logic   — cyan
-    Color(0xFF22C55E), // Focus   — green
-  ];
+  /// Exhaustive category palette independent of registry/enum order.
+  static Color categoryAccent(GameCategory category) => switch (category) {
+    GameCategory.reflex => const Color(0xFFF97316),
+    GameCategory.memory => const Color(0xFF8B5CF6),
+    GameCategory.numbers => const Color(0xFFEC4899),
+    GameCategory.logic => const Color(0xFF06B6D4),
+    GameCategory.focus => const Color(0xFF22C55E),
+    GameCategory.board => const Color(0xFFD89B51),
+    GameCategory.cards => const Color(0xFFE274D5),
+    GameCategory.action => const Color(0xFFF43F5E),
+    GameCategory.strategy => const Color(0xFF61A8FF),
+    GameCategory.sports => const Color(0xFF49DCA2),
+    GameCategory.racing => const Color(0xFFFFCB59),
+    GameCategory.adventure => const Color(0xFFBA8BFF),
+    GameCategory.rhythm => const Color(0xFFF084C8),
+  };
 }

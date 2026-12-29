@@ -2,7 +2,7 @@
 
 > Think. Tap. Repeat.
 
-**Version 2.0.0:** 19 offline arcade and puzzle games, with retro artwork, rewards, offline modes and original Android audio.
+**Version 3.0.0:** 50 playable offline arcade and puzzle games, with retro artwork, rewards, offline modes and original mobile audio.
 
 A minimalist, **offline-first** collection of tiny puzzle and logic games for
 Flutter. Open the app → pick a game → play immediately → get a score → try
@@ -39,6 +39,14 @@ All games are registered in a single central list
 (`lib/games/game_registry.dart`) — adding a game means adding one entry, and
 the home screen, statistics and settings pick it up automatically.
 
+### 3.0 development roadmap
+
+The milestone branch adds Sudoku, Nonogram, Klondike Solitaire, Connect Four and Reversi
+plus Ludo, Snakes & Ladders, Chess, Checkers, Tic-Tac-Toe and Color Clash, plus Hearts, Memory Cards, Pong and Air Hockey; Endless Runner, Platformer, Tower Defense, Space Shooter and Rhythm Tap; Bowling, Mini Golf, Darts and Penalty Shootout; Circuit Racing, Highway Dodge and Retro 3D Racing; Target Range, Retro Maze FPS, Alien Survival and Dungeon Crawler (50 playable games). Crazy Eights is archived from the browse catalogue because of overlap with Color Clash; its historical ID and source remain available.
+The 2.0.0 release remains available as the original 19-game baseline.
+See [v3 roadmap](docs/v3-roadmap.md). Offline CPU/pass-and-play games do not require an API.
+M0–M7 milestone CI ran analysis/tests only. M8 adds a separate Android signed-release path and unsigned iOS device/simulator build checks.
+
 ## Features
 
 - **Completely offline** — zero network permissions, zero network code.
@@ -49,7 +57,7 @@ the home screen, statistics and settings pick it up automatically.
   SharedPreferences: best scores, best levels, streaks, sessions, total play
   time, sound and theme preferences.
 - **Shared result panel** with score breakdown and a NEW BEST! animation.
-- **Sound, music & haptics** are independent settings. Original Android audio is bundled; other platforms use system feedback.
+- **Sound, music & haptics** are independent settings. Original mobile audio is bundled; platforms without native playback use system feedback.
 - **Lifecycle-safe**: every game cancels timers when the app backgrounds and
   resets cleanly on return; rapid taps and restarts are guarded.
 - **Automated tests**: unit + widget tests covering game logic, scoring, win/lose
@@ -94,4 +102,4 @@ storage and `flutter_lints` for analysis.
 
 ## Android release and upgrades
 
-The production APK retains the original application ID (`com.offlinearcade.offline_games`) and uses version 2.0.0. The signed-release workflow publishes to GitHub Releases only after passing tests, validating the signature against the new permanent certificate and checking the APK's identity and permissions. Version 2.0.0 starts a new signing lineage: uninstall the old v1 app before installing v2, which removes v1's local data. Future releases must reuse the permanent v2 key. A separately installable preview remains an optional development-branch artifact, not the production release. See [release checklist](docs/v2-release-checklist.md).
+The production APK retains the original application ID (`com.offlinearcade.offline_games`) and uses version 3.0.0 (code 5). The signed-release workflow publishes to GitHub Releases only after passing tests, validating the signature against the published v2 permanent certificate and checking the APK's identity and permissions. Version 2.0.0 starts a new signing lineage: uninstall the old v1 app before installing v2, which removes v1's local data. Future releases must reuse the permanent v2 key. A separately installable preview remains an optional development-branch artifact, not the production release. See [release checklist](docs/v2-release-checklist.md).

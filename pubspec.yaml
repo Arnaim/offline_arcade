@@ -1,7 +1,7 @@
 name: offline_games
-description: "19 offline arcade and puzzle games with retro graphics, rewards and local challenges."
+description: "50 offline arcade and puzzle games with retro graphics, rewards and local challenges."
 publish_to: 'none'
-version: 2.0.0+4
+version: 3.0.0+5
 
 environment:
   sdk: ^3.13.2
@@ -10,6 +10,7 @@ dependencies:
   flutter:
     sdk: flutter
   shared_preferences: ^2.5.5
+  chess_controller: 0.8.1
 
 dev_dependencies:
   flutter_test:
@@ -18,3 +19,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - android/app/src/main/res/raw/

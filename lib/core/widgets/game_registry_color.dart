@@ -6,10 +6,7 @@ import '../models/game_definition.dart';
 
 /// Index of [game] in the central registry, or `-1` if not registered.
 int gameIndex(GameDefinition game) {
-  for (var i = 0; i < gameRegistry.length; i++) {
-    if (gameRegistry[i].id == game.id) return i;
-  }
-  return -1;
+  return gameArtIndex(game.id);
 }
 
 /// Signature accent color for [game]: one vivid hue per game, derived from
