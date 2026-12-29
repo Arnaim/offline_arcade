@@ -23,7 +23,8 @@ jobs:
       signed: ${{ steps.apk.outputs.signed }}
     steps:
       - uses: actions/checkout@v4
-      - run: grep -Fx 'version: 3.0.0+5' pubspec.yaml
+      - run: |
+          grep -Fx 'version: 3.0.0+5' pubspec.yaml
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
