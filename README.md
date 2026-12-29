@@ -39,6 +39,13 @@ All games are registered in a single central list
 (`lib/games/game_registry.dart`) — adding a game means adding one entry, and
 the home screen, statistics and settings pick it up automatically.
 
+### 3.0 development roadmap
+
+The milestone branch adds Sudoku, Nonogram, Klondike Solitaire, Connect Four and Reversi
+(24 total games). The published 2.0.0 release remains a 19-game app.
+See [v3 roadmap](docs/v3-roadmap.md). Offline CPU/pass-and-play games do not require an API.
+Milestone CI runs analysis/tests only; Android and iOS builds are deferred to the final milestone.
+
 ## Features
 
 - **Completely offline** — zero network permissions, zero network code.

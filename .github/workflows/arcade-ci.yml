@@ -4,6 +4,11 @@ on:
     branches: [main, 'feature/**']
   pull_request:
   workflow_dispatch:
+    inputs:
+      build_preview:
+        description: 'Build APK only when explicitly requested at final release/testing'
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -26,12 +31,12 @@ jobs:
       - run: flutter analyze
       - run: flutter test
       - name: Build installable release-mode preview
-        if: github.ref != 'refs/heads/main'
+        if: github.event_name == 'workflow_dispatch' && inputs.build_preview && github.ref != 'refs/heads/main'
         env:
           ARCADE_PREVIEW: 'true'
         run: flutter build apk --release
       - name: Verify preview identity, signature and offline permissions
-        if: github.ref != 'refs/heads/main'
+        if: github.event_name == 'workflow_dispatch' && inputs.build_preview && github.ref != 'refs/heads/main'
         run: |
           set -euo pipefail
           tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
@@ -47,7 +52,7 @@ jobs:
           (cd dist && sha256sum offline-arcade-2.0-preview.apk > SHA256SUMS.txt)
           cp apk-info.txt dist/
       - uses: actions/upload-artifact@v4
-        if: github.ref != 'refs/heads/main'
+        if: github.event_name == 'workflow_dispatch' && inputs.build_preview && github.ref != 'refs/heads/main'
         with:
           name: offline-arcade-2.0-preview
           path: dist/

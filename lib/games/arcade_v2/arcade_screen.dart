@@ -144,8 +144,8 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
     SoundService.finished();
     final store = LocalStorage.instance;
     final best = !widget.returnResult && await store.updateBestScore(_scoreId, engine.score, lowerIsBetter: false);
-    const finiteGames = ['minesweeper','color_sort','brick_breaker','bubble_shooter','maze_escape','simon_says'];
-    final bool? won = _classic && finiteGames.contains(engine.id) ? engine.won : null;
+    const finiteGames = ['minesweeper','color_sort','brick_breaker','bubble_shooter','maze_escape','simon_says','sudoku','nonogram','solitaire','connect_four','reversi'];
+    final bool? won = _classic && finiteGames.contains(engine.id) ? engine.recordedWin : null;
     await store.recordSession(engine.id, score: engine.score, newBest: best, won: won, mode: widget.mode);
     if (!mounted) return;
     setState(() {
@@ -221,9 +221,9 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
       trackPaused: _paused,
       bestLabel: _best == null ? null : 'Best $_best',
       child: engine.finished ? GameResultPanel(
-        data: GameResultData(title: widget.goal != null ? (engine.won ? 'GOAL REACHED' : 'TRY AGAIN') : (widget.returnResult ? 'RUN COMPLETE' : (engine.won ? 'VICTORY' : 'GAME OVER')),
+        data: GameResultData(title: widget.goal != null ? (engine.won ? 'GOAL REACHED' : 'TRY AGAIN') : (widget.returnResult ? 'RUN COMPLETE' : (engine.resultTitle ?? (engine.won ? 'VICTORY' : 'GAME OVER'))),
             score: engine.score, bestLabel: widget.returnResult ? null : 'Best ${_best ?? engine.score}',
-            isNewBest: _newBest, stats: [('Stage', '${engine.stage}'), if (widget.goal != null) ('Goal', '${widget.goal}')]),
+            isNewBest: _newBest, stats: [('Stage', '${engine.stage}'), ...engine.resultStats, if (widget.goal != null) ('Goal', '${widget.goal}')]),
         playAgainLabel: widget.returnResult ? 'Continue' : 'Play Again',
         showHome: !widget.returnResult,
         onPlayAgain: () {
@@ -336,7 +336,7 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
                     icon: Icon(const {'↑':Icons.keyboard_arrow_up,'←':Icons.keyboard_arrow_left,'↓':Icons.keyboard_arrow_down,'→':Icons.keyboard_arrow_right}[control], size: 30),
                   )
                 else OutlinedButton(
-                  style: OutlinedButton.styleFrom(minimumSize: const Size(64,48)),
+                  style: OutlinedButton.styleFrom(minimumSize: engine.id == 'sudoku' && int.tryParse(control) != null ? const Size(48,48) : const Size(64,48), padding: engine.id == 'sudoku' && int.tryParse(control) != null ? const EdgeInsets.symmetric(horizontal: 8) : null),
                   onPressed: () => _act(() => engine.command(control)), child: Text(control)),
             ]),
           if (engine.id == 'brick_breaker' && _started && !_paused)

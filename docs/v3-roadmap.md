@@ -33,5 +33,16 @@ milestone at a time, keep the production app and its signing lineage intact.
 - All new game assets must be original or appropriately licensed; bundle offline.
 - Each milestone runs analysis and all tests, with extra targeted interaction,
   layout, pause/resume, persistence and end-state checks. Physical device tests
-  are separate from automated checks. Only M8 publishes a production release;
+  are separate from automated checks. Only M8 builds Android and iOS release artifacts (subject to platform toolchain and signing availability);
   don't regenerate the permanent v2 signing key or change the production ID.
+
+## M1 implementation notes
+
+M1 appends five games using the existing arcade screen, stable IDs, local snapshots,
+result panel, score/history and offline artwork. Sudoku generation checks uniqueness;
+Nonogram validates clue equivalence rather than one hidden bitmap. Klondike supports
+draw-one/draw-three, legal descending alternating runs, foundations, automatic
+exposure of cards, stock recycling and undo. Connect Four and Reversi have offline
+CPU and pass-and-play, legal moves, wins/draws and difficulty selection before play.
+No APK or iOS build is triggered by milestone push/PR CI. Run analysis and tests
+for each milestone; defer package compilation and signing to M8.

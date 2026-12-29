@@ -4,10 +4,16 @@ import 'package:offline_games/games/game_registry.dart';
 
 void main() {
   group('gameRegistry', () {
-    test('contains all nineteen games with unique ids', () {
-      expect(gameRegistry.length, 19);
+    test('contains all twenty-four games with unique ids', () {
+      expect(gameRegistry.length, 24);
       final ids = gameRegistry.map((g) => g.id).toSet();
       expect(ids.length, gameRegistry.length);
+      expect(legacyGames.map((g)=>g.id), [
+        'reaction','memory_grid','number_rush','color_match','odd_one_out',
+        'connect','quick_math','pattern','number_merge','ten_second','snake',
+        'block_puzzle','brick_breaker','minesweeper','color_sort','bubble_shooter',
+        'simon_says','maze_escape','tower_stack']);
+      expect(ids, containsAll(['sudoku','nonogram','solitaire','connect_four','reversi']));
     });
 
     test('every entry is complete', () {
@@ -34,7 +40,7 @@ void main() {
     test('only populated genres are offered in the current collection', () {
       final categories = gameRegistry.map((g) => g.category).toSet();
       expect(categories, playableCategories.toSet());
-      expect(playableCategories, hasLength(5));
+      expect(playableCategories, hasLength(7));
       expect(playableCategories, isNot(contains(GameCategory.racing)));
     });
 
@@ -44,7 +50,7 @@ void main() {
       expect(browseGames(category: GameCategory.reflex, query: 'snake').single.id, 'snake');
       expect(browseGames(category: GameCategory.logic, query: 'snake'), isEmpty);
       expect(browseGames(query: 'unknown title'), isEmpty);
-      expect(browseGames().length, 19);
+      expect(browseGames().length, 24);
     });
 
     test('gameById finds entries and misses unknown ids', () {

@@ -11,6 +11,11 @@ import 'arcade_v2/bubble_shooter.dart';
 import 'arcade_v2/simon_says.dart';
 import 'arcade_v2/maze_escape.dart';
 import 'arcade_v2/tower_stack.dart';
+import 'classics/sudoku.dart';
+import 'classics/nonogram.dart';
+import 'classics/solitaire.dart';
+import 'classics/connect_four.dart';
+import 'classics/reversi.dart';
 import 'color_match/color_match_screen.dart';
 import 'connect/connect_screen.dart';
 import 'memory_grid/memory_grid_screen.dart';
@@ -171,6 +176,31 @@ final List<GameDefinition> gameRegistry = [
     icon: Icons.layers, category: GameCategory.reflex, difficulty: GameDifficulty.medium,
     instruction: 'Drop moving blocks onto the tower.', builder: (_) => ArcadeScreen(create: TowerStackEngine.new),
   ),
+  GameDefinition(
+    id: 'sudoku', title: 'Sudoku', description: 'Fill the classic 9×9 number puzzle.',
+    icon: Icons.grid_on, category: GameCategory.logic, difficulty: GameDifficulty.medium,
+    instruction: 'Fill rows, columns and boxes with digits 1–9.', builder: (_) => ArcadeScreen(create: SudokuEngine.new),
+  ),
+  GameDefinition(
+    id: 'nonogram', title: 'Nonogram', description: 'Reveal a picture from numerical clues.',
+    icon: Icons.grid_view, category: GameCategory.logic, difficulty: GameDifficulty.medium,
+    instruction: 'Match the row and column clues.', builder: (_) => ArcadeScreen(create: NonogramEngine.new),
+  ),
+  GameDefinition(
+    id: 'solitaire', title: 'Solitaire', description: 'Classic Klondike with draw-one and draw-three.',
+    icon: Icons.style, category: GameCategory.cards, difficulty: GameDifficulty.medium,
+    instruction: 'Build four suit foundations from ace to king.', builder: (_) => ArcadeScreen(create: SolitaireEngine.new),
+  ),
+  GameDefinition(
+    id: 'connect_four', title: 'Connect Four', description: 'Drop discs against a CPU or a friend.',
+    icon: Icons.circle, category: GameCategory.board, difficulty: GameDifficulty.easy,
+    instruction: 'Connect four discs in a row.', builder: (_) => ArcadeScreen(create: ConnectFourEngine.new),
+  ),
+  GameDefinition(
+    id: 'reversi', title: 'Reversi', description: 'Trap and flip discs in a strategic board game.',
+    icon: Icons.radio_button_checked, category: GameCategory.board, difficulty: GameDifficulty.medium,
+    instruction: 'Capture discs and finish with the most.', builder: (_) => ArcadeScreen(create: ReversiEngine.new),
+  ),
 ];
 
 /// Looks up a game by its stable id (used by statistics / settings).
@@ -194,3 +224,7 @@ List<GameDefinition> browseGames({GameCategory? category, String query = ''}) {
     return words.every(searchable.contains);
   }).toList(growable: false);
 }
+
+/// The original production collection. Keep its existing achievements earned
+/// even as later milestones append more games.
+List<GameDefinition> get legacyGames => gameRegistry.take(19).toList(growable: false);

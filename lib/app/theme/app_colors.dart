@@ -55,6 +55,11 @@ abstract final class AppColors {
     Color(0xFFBA8BFF),
     Color(0xFFD89B51),
     Color(0xFFFF9A58),
+    Color(0xFF67E8F9), // Sudoku
+    Color(0xFFF472B6), // Nonogram
+    Color(0xFFFFE0A1), // Solitaire
+    Color(0xFFFFCB59), // Connect Four
+    Color(0xFF86EFAC), // Reversi
   ];
 
   /// Accent for a game at [index] in the registry (wraps safely).
