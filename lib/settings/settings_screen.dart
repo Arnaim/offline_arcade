@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/services/settings_controller.dart';
 import '../core/storage/local_storage.dart';
+import '../games/game_registry.dart';
 
 /// Settings tab: theme, sound and data management.
 class SettingsScreen extends StatefulWidget {
@@ -112,7 +113,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
                         title: const Text('Background music'),
-                        subtitle: const Text('Original arcade soundtrack • Android'),
+                        subtitle: const Text('Original arcade soundtrack • Android & iOS'),
                         value: controller.musicEnabled,
                         onChanged: controller.setMusicEnabled,
                       ),
@@ -184,7 +185,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        '19 retro arcade and puzzle games. '
+                        '${gameRegistry.length} retro arcade and puzzle games. '
                         'Works fully offline — in airplane mode, without Wi-Fi '
                         'or mobile data.',
                         style: TextStyle(
@@ -194,7 +195,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Version ${const String.fromEnvironment('ARCADE_VERSION', defaultValue: '2.0.0')}',
+                        'Version ${const String.fromEnvironment('ARCADE_VERSION', defaultValue: '3.0.0')}',
                         style: TextStyle(
                           fontSize: 12,
                           color: scheme.onSurfaceVariant,

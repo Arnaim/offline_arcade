@@ -48,12 +48,12 @@ jobs:
             echo "Unexpected network permission or debuggable release"; exit 1
           fi
           mkdir -p dist
-          cp "$apk" dist/offline-arcade-2.0-preview.apk
-          (cd dist && sha256sum offline-arcade-2.0-preview.apk > SHA256SUMS.txt)
+          cp "$apk" dist/offline-arcade-3.0-preview.apk
+          (cd dist && sha256sum offline-arcade-3.0-preview.apk > SHA256SUMS.txt)
           cp apk-info.txt dist/
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'workflow_dispatch' && inputs.build_preview && github.ref != 'refs/heads/main'
         with:
-          name: offline-arcade-2.0-preview
+          name: offline-arcade-3.0-preview
           path: dist/
           if-no-files-found: error

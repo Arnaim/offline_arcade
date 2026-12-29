@@ -186,6 +186,7 @@ class DungeonCrawlerEngine extends ArcadeEngine {
         score += m.kind == 2 ? 150 : 50;
         note = 'Monster defeated';
         player = cell;
+        _collectItem(cell);
       }
       _enemyTurn();
       return;
@@ -207,6 +208,14 @@ class DungeonCrawlerEngine extends ArcadeEngine {
     }
     player = cell;
     note = '';
+    _collectItem(cell);
+    _enemyTurn();
+  }
+
+  void _collectItem(int cell) {
+    if (items[cell] == 'E') {
+      return;
+    }
     final item = items.remove(cell);
     if (item == 'K') {
       keyFound = true;
@@ -223,7 +232,6 @@ class DungeonCrawlerEngine extends ArcadeEngine {
       attack = 2;
       note = 'Treasure & power +';
     }
-    _enemyTurn();
   }
 
   void _enemyTurn() {
@@ -243,6 +251,7 @@ class DungeonCrawlerEngine extends ArcadeEngine {
             .where(
               (c) =>
                   !wall(c) &&
+                  items[c] != 'E' &&
                   c != player &&
                   !monsters.any((o) => o.cell == c) &&
                   distance(c, player) < distance(m.cell, player),

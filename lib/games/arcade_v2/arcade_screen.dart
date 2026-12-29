@@ -40,6 +40,9 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
   Timer? _timer;
   final Stopwatch _clock = Stopwatch();
   int _lastUs = 0;
+  int _lastPersistUs = 0;
+  int _lastFeedbackUs = -1000000;
+  int _lastEffectScore = 0;
   bool _started = false;
   bool _paused = false;
   bool _saved = false;
@@ -76,6 +79,9 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
     _clock.reset();
     _clock.start();
     _lastUs = 0;
+    _lastPersistUs = 0;
+    _lastFeedbackUs = -1000000;
+    _lastEffectScore = engine.score;
     _timer = Timer.periodic(const Duration(milliseconds: 33), (_) {
       if (!mounted || _paused || engine.finished) return;
       final now = _clock.elapsedMicroseconds;
@@ -106,6 +112,8 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
   void _act(VoidCallback action, {bool feedback = true, Offset? point}) {
     if (!_started || _paused || engine.finished) return;
     final before = engine.score;
+    final now = _clock.elapsedMicroseconds;
+    var rewardFeedback = false;
     setState(() {
       action();
       final goal = widget.goal;
@@ -114,8 +122,16 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
       } else if (goal != null && engine.finished) {
         engine.won = false;
       }
-      if (engine.score > before && !MediaQuery.disableAnimationsOf(context)) {
-        _scoreGain = engine.score - before;
+      // Continuous distance/time scores must not queue audio, animation or
+      // preference writes at 30 Hz. Keep explicit turn-based actions immediate.
+      rewardFeedback = engine.score > before && (!engine.realtime || feedback ||
+          now - _lastFeedbackUs >= 350000);
+      if (rewardFeedback) {
+        _lastFeedbackUs = now;
+        _scoreGain = engine.score - _lastEffectScore;
+        _lastEffectScore = engine.score;
+      }
+      if (rewardFeedback && !MediaQuery.disableAnimationsOf(context)) {
         _effectSerial++;
         if (point != null) {
           _effectAnchor = Offset((point.dx / 100).clamp(0.12,0.88).toDouble(),(point.dy / 100).clamp(0.12,0.8).toDouble());
@@ -126,12 +142,16 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
     });
     final tone = engine.takeTone();
     if (tone != null) SoundService.pad(tone);
-    if (engine.score > before && tone == null) {
+    if (rewardFeedback && tone == null) {
       SoundService.correct();
     } else if (feedback && !engine.finished && tone == null) {
       SoundService.tap();
     }
-    if (feedback || engine.finished || engine.score != before) _persist();
+    if (!engine.realtime || engine.finished || (feedback && now - _lastPersistUs >= 250000) ||
+        now - _lastPersistUs >= 1000000) {
+      _lastPersistUs = now;
+      _persist();
+    }
     if (engine.finished) {
       _timer?.cancel();
       unawaited(_finish());
@@ -157,6 +177,7 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
   }
 
   void _start() {
+    _lastEffectScore = engine.score;
     setState(() { _started = true; _paused = false; });
     _startTimer();
   }
@@ -199,6 +220,7 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
       _started = false;
       _paused = false;
       _scoreGain = 0;
+      _lastEffectScore = 0;
     });
     if (_classic) unawaited(LocalStorage.instance.clearGameState(engine.id));
   }
@@ -371,6 +393,13 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
               const SizedBox(width: 12),
               Expanded(flex: 2, child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [...header,...controls]))),
             ]);
+          }
+          if (available.maxHeight < 390 || MediaQuery.textScalerOf(context).scale(14) > 18) {
+            return SingleChildScrollView(child: Column(children: [
+              ...header,
+              SizedBox(height: available.maxWidth.clamp(200.0, 420.0).toDouble(), child: board),
+              ...controls,
+            ]));
           }
           return Column(children: [...header,Expanded(child: board),...controls]);
         }),

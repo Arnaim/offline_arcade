@@ -22,6 +22,12 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       final favorite=store.favoriteGameId==null?null:gameById(store.favoriteGameId!);
       final history=store.sessionHistory.where((r)=>_period==0||days.contains(r.date)).toList();
       final scheme=Theme.of(context).colorScheme;
+      // Keep archived records discoverable without returning retired games to
+      // the playable catalogue.
+      final recordGames = [...gameRegistry, for (final id in retiredGameIds)
+        if (store.getSessions(id)>0 || store.getBestScore(id)!=null)
+          if (gameById(id) case final archived?) archived,
+      ];
       return SafeArea(child:ListView(padding:const EdgeInsets.fromLTRB(16,16,16,24),children:[
         Text('Statistics',style:Theme.of(context).textTheme.headlineMedium),
         const Text('Private, on-device arcade activity.'),
@@ -41,9 +47,9 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         const Text('Dates and score history are recorded from v2 onward; old lifetime totals remain.'),
         const SizedBox(height:16),
         Text('Game records • lifetime',style:Theme.of(context).textTheme.titleLarge),
-        for(final g in gameRegistry) Card(child:ListTile(
+        for(final g in recordGames) Card(child:ListTile(
           leading:Icon(g.icon,color:scheme.primary),
-          title:Text(g.title),subtitle:Text('${store.getSessions(g.id)} runs • ${masteryFor(store.getSessions(g.id))}'),
+          title:Text(retiredGameIds.contains(g.id)?'${g.title} (archived)':g.title),subtitle:Text('${store.getSessions(g.id)} runs • ${masteryFor(store.getSessions(g.id))}'),
           trailing:Row(mainAxisSize:MainAxisSize.min,children:[
             Text(store.getBestScore(g.id)==null?'—':g.formatBest(store.getBestScore(g.id)!)),
             const Icon(Icons.chevron_right),
