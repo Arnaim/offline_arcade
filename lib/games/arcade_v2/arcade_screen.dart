@@ -144,7 +144,7 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
     SoundService.finished();
     final store = LocalStorage.instance;
     final best = !widget.returnResult && await store.updateBestScore(_scoreId, engine.score, lowerIsBetter: false);
-    const finiteGames = ['minesweeper','color_sort','brick_breaker','bubble_shooter','maze_escape','simon_says','sudoku','nonogram','solitaire','connect_four','reversi'];
+    const finiteGames = ['minesweeper','color_sort','brick_breaker','bubble_shooter','maze_escape','simon_says','sudoku','nonogram','solitaire','connect_four','reversi','ludo','snakes_ladders','chess','checkers','tic_tac_toe','color_clash'];
     final bool? won = _classic && finiteGames.contains(engine.id) ? engine.recordedWin : null;
     await store.recordSession(engine.id, score: engine.score, newBest: best, won: won, mode: widget.mode);
     if (!mounted) return;

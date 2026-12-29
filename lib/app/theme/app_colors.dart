@@ -60,6 +60,12 @@ abstract final class AppColors {
     Color(0xFFFFE0A1), // Solitaire
     Color(0xFFFFCB59), // Connect Four
     Color(0xFF86EFAC), // Reversi
+    Color(0xFFFBBF24), // Ludo
+    Color(0xFF86EFAC), // Snakes & Ladders
+    Color(0xFFFFE0A1), // Chess
+    Color(0xFFE6B54D), // Checkers
+    Color(0xFF67E8F9), // Tic-Tac-Toe
+    Color(0xFFD84A79), // Color Clash
   ];
 
   /// Accent for a game at [index] in the registry (wraps safely).

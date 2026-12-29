@@ -16,6 +16,12 @@ import 'classics/nonogram.dart';
 import 'classics/solitaire.dart';
 import 'classics/connect_four.dart';
 import 'classics/reversi.dart';
+import 'board_games/ludo.dart';
+import 'board_games/snakes_ladders.dart';
+import 'board_games/chess_game.dart';
+import 'board_games/checkers.dart';
+import 'board_games/tic_tac_toe.dart';
+import 'card_games/color_clash.dart';
 import 'color_match/color_match_screen.dart';
 import 'connect/connect_screen.dart';
 import 'memory_grid/memory_grid_screen.dart';
@@ -200,6 +206,36 @@ final List<GameDefinition> gameRegistry = [
     id: 'reversi', title: 'Reversi', description: 'Trap and flip discs in a strategic board game.',
     icon: Icons.radio_button_checked, category: GameCategory.board, difficulty: GameDifficulty.medium,
     instruction: 'Capture discs and finish with the most.', builder: (_) => ArcadeScreen(create: ReversiEngine.new),
+  ),
+  GameDefinition(
+    id: 'ludo', title: 'Ludo', description: 'Race four tokens in a casual four-color board game.',
+    icon: Icons.casino, category: GameCategory.board, difficulty: GameDifficulty.medium,
+    instruction: 'Roll six to leave base and bring every token home.', builder: (_) => ArcadeScreen(create: LudoEngine.new),
+  ),
+  GameDefinition(
+    id: 'snakes_ladders', title: 'Snakes & Ladders', description: 'Climb ladders and dodge snakes in a dice race.',
+    icon: Icons.trending_up, category: GameCategory.board, difficulty: GameDifficulty.easy,
+    instruction: 'Roll the exact number to reach square 100.', builder: (_) => ArcadeScreen(create: SnakesLaddersEngine.new),
+  ),
+  GameDefinition(
+    id: 'chess', title: 'Chess', description: 'Classic legal chess with an offline CPU or local opponent.',
+    icon: Icons.psychology, category: GameCategory.board, difficulty: GameDifficulty.hard,
+    instruction: 'Checkmate the opposing king.', builder: (_) => ArcadeScreen(create: ChessEngine.new),
+  ),
+  GameDefinition(
+    id: 'checkers', title: 'Checkers', description: 'Capture pieces with mandatory jumps and kings.',
+    icon: Icons.circle, category: GameCategory.board, difficulty: GameDifficulty.medium,
+    instruction: 'Jump opponents and crown your pieces.', builder: (_) => ArcadeScreen(create: CheckersEngine.new),
+  ),
+  GameDefinition(
+    id: 'tic_tac_toe', title: 'Tic-Tac-Toe', description: 'Three in a row, CPU or local play.',
+    icon: Icons.grid_3x3, category: GameCategory.board, difficulty: GameDifficulty.easy,
+    instruction: 'Match three X or O marks.', builder: (_) => ArcadeScreen(create: TicTacToeEngine.new),
+  ),
+  GameDefinition(
+    id: 'color_clash', title: 'Color Clash', description: 'UNO-style color and rank shedding with original cards.',
+    icon: Icons.style, category: GameCategory.cards, difficulty: GameDifficulty.medium,
+    instruction: 'Match color or symbol and empty your hand first.', builder: (_) => ArcadeScreen(create: ColorClashEngine.new),
   ),
 ];
 

@@ -1,13 +1,13 @@
 # Offline Arcade 3.0 roadmap
 
-Target: 50 offline games (the existing 19 plus 31 additions). Implement one
+Target: 51 offline games (the existing 19 plus 32 additions, including Color Clash at M2). Implement one
 milestone at a time, keep the production app and its signing lineage intact.
 
 | Milestone | Scope |
 | --- | --- |
 | M0 | Fix existing controls and memory-round visibility; small-screen regression coverage; scalable catalogue, categories and search; preserve IDs/storage. |
 | M1 | Sudoku, Nonogram, Solitaire, Connect Four, Reversi |
-| M2 | Ludo, Snakes & Ladders, Chess, Checkers, Tic-Tac-Toe |
+| M2 | Ludo, Snakes & Ladders, Chess, Checkers, Tic-Tac-Toe, Color Clash (UNO-style) |
 | M3 | Hearts, Crazy Eights, Memory Cards, Pong, Air Hockey |
 | M4 | Endless Runner, Platformer, Tower Defense, Space Shooter, Rhythm Tap |
 | M5 | Bowling, Mini Golf, Darts, Penalty Shootout |
@@ -46,3 +46,12 @@ exposure of cards, stock recycling and undo. Connect Four and Reversi have offli
 CPU and pass-and-play, legal moves, wins/draws and difficulty selection before play.
 No APK or iOS build is triggered by milestone push/PR CI. Run analysis and tests
 for each milestone; defer package compilation and signing to M8.
+
+## M2 implementation notes
+
+Six games; 30 total. Local CPU or pass-and-play as appropriate, no external services.
+Chess uses pinned MIT/BSD-compatible offline rules library and CC0 piece sprites.
+Ludo is a casual variant without blockades; Color Clash is an original unbranded
+UNO-style variant with draw-and-pass, no stacking, legal Wild Four, handoff privacy
+and four seats. Checkers follows American rules with forced capture, multiple jumps
+and crowning ends the turn. Preserve existing progress. Tests only; no package builds.
