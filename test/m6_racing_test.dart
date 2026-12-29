@@ -80,6 +80,10 @@ void main() {
       expect(g.lane, 1);
       g.command('←');
       expect(g.lane, 0);
+      // The initial single-car wave was already spawned during steering.
+      expect(g.traffic, hasLength(1));
+      // Isolate the next wave at the higher stage to check its open lane.
+      g.traffic.clear();
       g.distance = 400;
       g.nextSpawn = 0;
       g.spawnIndex = 2;
