@@ -26,7 +26,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       // the playable catalogue.
       final recordGames = [...gameRegistry, for (final id in retiredGameIds)
         if (store.getSessions(id)>0 || store.getBestScore(id)!=null)
-          if (gameById(id) case final archived?) archived,
+          ?gameById(id),
       ];
       return SafeArea(child:ListView(padding:const EdgeInsets.fromLTRB(16,16,16,24),children:[
         Text('Statistics',style:Theme.of(context).textTheme.headlineMedium),
