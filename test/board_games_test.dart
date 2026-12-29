@@ -228,11 +228,11 @@ void main() {
     () {
       final randomGame = ColorClashEngine(random: math.Random(2))..reset();
       expect(
-        [
+        {
           ...randomGame.deck,
           ...randomGame.discard,
           ...randomGame.hands.expand((v) => v),
-        ].toSet(),
+        },
         hasLength(108),
       );
       final g = fixture([2, 104]);
