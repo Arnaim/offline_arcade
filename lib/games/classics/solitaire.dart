@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../arcade_v2/arcade_engine.dart';
+import '../card_games/art/playing_card_pixels.dart';
 
 /// Klondike: stock, waste, four suit foundations and seven tableau piles.
 class SolitaireEngine extends ArcadeEngine {
@@ -333,44 +334,20 @@ class SolitaireEngine extends ArcadeEngine {
     bool active = false,
     String? empty,
   }) {
-    PixelArt.rect(c, r, const Color(0xFF10101C));
-    PixelArt.rect(
-      c,
-      r.deflate(.45),
-      back
-          ? const Color(0xFF5752A2)
-          : value == null
-          ? const Color(0xFF28394D)
-          : const Color(0xFFFFF3D8),
-    );
-    if (back) {
-      for (var i = 0; i < 3; i++) {
-        PixelArt.rect(
+    if (back || value != null) {
+      paintPlayingCard(c, r, back ? null : value);
+    } else {
+      PixelArt.rect(c, r, const Color(0xFF10101C));
+      PixelArt.rect(c, r.deflate(.45), const Color(0xFF28394D));
+      if (empty != null) {
+        PixelArt.label(
           c,
-          Rect.fromLTWH(r.left + 2, r.top + 3 + i * 4, r.width - 4, 1),
-          const Color(0xFF958BE2),
+          empty,
+          r.center,
+          size: 4.5,
+          color: const Color(0xFFB9C6DF),
         );
       }
-    } else if (value != null) {
-      final color = red(value)
-          ? const Color(0xFFB72548)
-          : const Color(0xFF25304A);
-      PixelArt.label(
-        c,
-        '${rankName(value)}${suits[suit(value)]}',
-        Offset(r.center.dx, r.top + 2.9),
-        size: 3.6,
-        color: color,
-      );
-      PixelArt.label(c, suits[suit(value)], r.center, size: 6, color: color);
-    } else if (empty != null) {
-      PixelArt.label(
-        c,
-        empty,
-        r.center,
-        size: 4.5,
-        color: const Color(0xFFB9C6DF),
-      );
     }
     if (active) {
       c.drawRect(

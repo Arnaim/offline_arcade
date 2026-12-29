@@ -8,7 +8,7 @@ milestone at a time, keep the production app and its signing lineage intact.
 | M0 | Fix existing controls and memory-round visibility; small-screen regression coverage; scalable catalogue, categories and search; preserve IDs/storage. |
 | M1 | Sudoku, Nonogram, Solitaire, Connect Four, Reversi |
 | M2 | Ludo, Snakes & Ladders, Chess, Checkers, Tic-Tac-Toe, Color Clash (UNO-style) |
-| M3 | Hearts, Crazy Eights, Memory Cards, Pong, Air Hockey |
+| M3 | Hearts, Crazy Eights, Memory Cards, Pong, Air Hockey (solo/CPU only) |
 | M4 | Endless Runner, Platformer, Tower Defense, Space Shooter, Rhythm Tap |
 | M5 | Bowling, Mini Golf, Darts, Penalty Shootout |
 | M6 | Circuit Racing, Highway Dodge, Retro 3D Racing |
@@ -55,3 +55,7 @@ Ludo is a casual variant without blockades; Color Clash is an original unbranded
 UNO-style variant with draw-and-pass, no stacking, legal Wild Four, handoff privacy
 and four seats. Checkers follows American rules with forced capture, multiple jumps
 and crowning ends the turn. Preserve existing progress. Tests only; no package builds.
+
+## M3 implementation notes
+
+Five solo-first additions; 35 total. Hearts supports passing, follow-suit, broken hearts, shooting the moon, cumulative points and three CPU opponents. Crazy Eights is draw-one-and-pass with wild eights. Memory Cards uses matching pairs, explicit reveal delay and adjustable board sizes. Portrait-first Pong and Air Hockey use bounded CPU opponents, drag/tap controls, fixed-size physics substeps, scoring and pause/resume snapshots. Optional same-device board play already present is retained, but no new multiplayer modes or networking. Package builds remain disabled until M8.

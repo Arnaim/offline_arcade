@@ -44,3 +44,8 @@ Chess source PNG SHA-256 values (author-provided originals, encoded in Dart):
 - `queen1.png`: `bbfa2b8d4bd79299bbc1d33a87313db3816734393f961415af62469dda7350e8`
 - `rook0.png`: `0bd49ed8dbf2da339c513d9bc90bda0d7e1d3bf7634ddfc43ab9ff3871552f83`
 - `rook1.png`: `03005f4a943ca9516b54fd6de5d6c166bda6b2a4001230542e7d112b26d5fa57`
+
+## 3.0 M3 artwork and license checks
+
+- **Hearts, Crazy Eights, Memory Cards and Solitaire**: [Cards! by SpicyGame](https://spicygame.itch.io/cards), explicitly CC0 1.0 on creator page. The author's [original transparent sprite sheet](https://img.itch.zone/aW1hZ2UvMjE4MDE1NC8xNzU2MDg5OS5wbmc=/original/yeHksX.png) contains all 52 standard faces (27 by 34 pixels) and card backs. Exact crops (club/diamond/heart/spade order, one blue back) converted losslessly into indexed pixel rows, rendered with cached local pictures. No remote loading. Source PNG SHA-256: `ad7da537f7b92d73b5adc88be9ea59c601f9ca75c2cd9b3cb171cc48e78c1b5f`.
+- **Pong and Air Hockey**: checked [Rad Potato Ultimate Game Component Kit](https://rad-potato.itch.io/pixel-perfect-ultimate-game-component-kit), which permits commercial game use but lists sports assets as planned rather than present. Use original geometric paddle, table, puck and ball art to keep game visuals sharp, responsive and consistent with the arcade cabinet. No unverified asset imported.

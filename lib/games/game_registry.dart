@@ -22,6 +22,11 @@ import 'board_games/chess_game.dart';
 import 'board_games/checkers.dart';
 import 'board_games/tic_tac_toe.dart';
 import 'card_games/color_clash.dart';
+import 'card_games/hearts.dart';
+import 'card_games/crazy_eights.dart';
+import 'card_games/memory_cards.dart';
+import 'sports/pong.dart';
+import 'sports/air_hockey.dart';
 import 'color_match/color_match_screen.dart';
 import 'connect/connect_screen.dart';
 import 'memory_grid/memory_grid_screen.dart';
@@ -236,6 +241,31 @@ final List<GameDefinition> gameRegistry = [
     id: 'color_clash', title: 'Color Clash', description: 'UNO-style color and rank shedding with original cards.',
     icon: Icons.style, category: GameCategory.cards, difficulty: GameDifficulty.medium,
     instruction: 'Match color or symbol and empty your hand first.', builder: (_) => ArcadeScreen(create: ColorClashEngine.new),
+  ),
+  GameDefinition(
+    id: 'hearts', title: 'Hearts', description: 'Avoid point cards against three offline CPU players.',
+    icon: Icons.favorite, category: GameCategory.cards, difficulty: GameDifficulty.medium,
+    instruction: 'Follow suit and finish with the fewest points.', builder: (_) => ArcadeScreen(create: HeartsEngine.new),
+  ),
+  GameDefinition(
+    id: 'crazy_eights', title: 'Crazy Eights', description: 'A classic wild-eight card game against the CPU.',
+    icon: Icons.style, category: GameCategory.cards, difficulty: GameDifficulty.easy,
+    instruction: 'Match suit or rank to empty your hand.', builder: (_) => ArcadeScreen(create: CrazyEightsEngine.new),
+  ),
+  GameDefinition(
+    id: 'memory_cards', title: 'Memory Cards', description: 'Flip and match pairs of pixel-art cards.',
+    icon: Icons.dashboard, category: GameCategory.memory, difficulty: GameDifficulty.easy,
+    instruction: 'Find every matching pair in as few tries as possible.', builder: (_) => ArcadeScreen(create: MemoryCardsEngine.new),
+  ),
+  GameDefinition(
+    id: 'pong', title: 'Pong', description: 'Classic paddle action against an offline CPU.',
+    icon: Icons.sports_tennis, category: GameCategory.sports, difficulty: GameDifficulty.medium,
+    instruction: 'Drag the bottom paddle and reach seven points.', builder: (_) => ArcadeScreen(create: PongEngine.new),
+  ),
+  GameDefinition(
+    id: 'air_hockey', title: 'Air Hockey', description: 'Strike the puck into the CPU goal.',
+    icon: Icons.sports_hockey, category: GameCategory.sports, difficulty: GameDifficulty.medium,
+    instruction: 'Drag your mallet and score five goals.', builder: (_) => ArcadeScreen(create: AirHockeyEngine.new),
   ),
 ];
 

@@ -66,6 +66,11 @@ abstract final class AppColors {
     Color(0xFFE6B54D), // Checkers
     Color(0xFF67E8F9), // Tic-Tac-Toe
     Color(0xFFD84A79), // Color Clash
+    Color(0xFFF472B6), // Hearts
+    Color(0xFF67E8F9), // Crazy Eights
+    Color(0xFFBA8BFF), // Memory Cards
+    Color(0xFF67E8F9), // Pong
+    Color(0xFF86EFAC), // Air Hockey
   ];
 
   /// Accent for a game at [index] in the registry (wraps safely).
