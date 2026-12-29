@@ -222,7 +222,7 @@ class CircuitRacingEngine extends ArcadeEngine {
         }
       }
     }
-    const track = Rect.fromCenter(
+    final track = Rect.fromCenter(
       center: Offset(50, 50),
       width: 68,
       height: 62,

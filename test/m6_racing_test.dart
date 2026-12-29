@@ -124,8 +124,8 @@ void main() {
         final p = Retro3DRacingEngine.project(world, z);
         expect(p.y, lessThanOrEqualTo(previous.y));
         expect(p.halfWidth, lessThanOrEqualTo(previous.halfWidth));
-        expect(p.center, isInInclusiveRange(12, 88));
-        expect(p.scale, isInInclusiveRange(0.04, 1.0));
+        expect(p.center, inInclusiveRange(12, 88));
+        expect(p.scale, inInclusiveRange(0.04, 1.0));
         previous = p;
       }
     }
