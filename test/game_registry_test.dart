@@ -45,7 +45,8 @@ void main() {
     });
 
     test('search handles spaces, case, category and empty results', () {
-      expect(browseGames(query: '  SNAKE ').single.id, 'snake');
+      expect(browseGames(query: '  SNAKE ').map((g) => g.id), unorderedEquals(['snake', 'snakes_ladders']));
+      expect(browseGames(category: GameCategory.board, query: 'snake').single.id, 'snakes_ladders');
       expect(browseGames(query: 'memory grid').map((g) => g.id), contains('memory_grid'));
       expect(browseGames(category: GameCategory.reflex, query: 'snake').single.id, 'snake');
       expect(browseGames(category: GameCategory.logic, query: 'snake'), isEmpty);
