@@ -129,7 +129,7 @@ final List<GameDefinition> gameRegistry = [
   GameDefinition(
     id: 'snake', title: 'Snake', description: 'Eat fruit and dodge obstacles.',
     icon: Icons.sports_esports, category: GameCategory.reflex, difficulty: GameDifficulty.medium,
-    instruction: 'Swipe or use arrows to steer.', builder: (_) => ArcadeScreen(create: SnakeEngine.new),
+    instruction: 'Swipe on the board or use the D-pad to steer.', builder: (_) => ArcadeScreen(create: SnakeEngine.new),
   ),
   GameDefinition(
     id: 'block_puzzle', title: 'Block Puzzle', description: 'Fit blocks and clear complete lines.',
@@ -179,4 +179,18 @@ GameDefinition? gameById(String id) {
     if (game.id == id) return game;
   }
   return null;
+}
+/// Show categories only when playable entries exist, so planned genres never
+/// appear as empty or nonfunctional choices.
+List<GameCategory> get playableCategories => GameCategory.values.where(
+  (category) => gameRegistry.any((game) => game.category == category),
+).toList(growable: false);
+
+List<GameDefinition> browseGames({GameCategory? category, String query = ''}) {
+  final words = query.trim().toLowerCase().split(RegExp(r'\s+'));
+  return gameRegistry.where((game) {
+    if (category != null && game.category != category) return false;
+    final searchable = '${game.title} ${game.description} ${game.category.label}'.toLowerCase();
+    return words.every(searchable.contains);
+  }).toList(growable: false);
 }

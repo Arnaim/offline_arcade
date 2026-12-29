@@ -6,6 +6,7 @@ import 'package:flutter/semantics.dart' show SemanticsProperties;
 import '../../core/services/sound_service.dart';
 import '../../core/storage/local_storage.dart';
 import '../../core/widgets/game_result_panel.dart';
+import '../../core/widgets/arcade_direction_pad.dart';
 import '../../core/widgets/game_scaffold.dart';
 import '../../core/widgets/game_screen_state.dart';
 import '../../core/widgets/hud.dart';
@@ -251,6 +252,7 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
               return ClipRRect(borderRadius: BorderRadius.circular(8), child: Stack(
                 fit: StackFit.expand, children: [
                   GestureDetector(
+                    key: const Key('arcade_playfield'),
                     behavior: HitTestBehavior.opaque,
                     excludeFromSemantics: true,
                     dragStartBehavior: DragStartBehavior.down,
@@ -321,7 +323,9 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
             },
           )));
           final controls = <Widget>[
-          if (engine.controls.isNotEmpty && _started && !_paused)
+          if (_directional && _started && !_paused)
+            ArcadeDirectionPad(onDirection: (direction) => _act(() => engine.command(direction))),
+          if (!_directional && engine.controls.isNotEmpty && _started && !_paused)
             Wrap(spacing: 6, runSpacing: 4, alignment: WrapAlignment.center, children: [
               for (final control in engine.controls)
                 if (const ['↑','←','↓','→'].contains(control))
@@ -331,10 +335,9 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
                     onPressed: () => _act(() => engine.command(control)),
                     icon: Icon(const {'↑':Icons.keyboard_arrow_up,'←':Icons.keyboard_arrow_left,'↓':Icons.keyboard_arrow_down,'→':Icons.keyboard_arrow_right}[control], size: 30),
                   )
-                else
-                  OutlinedButton(
-                    style: OutlinedButton.styleFrom(minimumSize: const Size(64,48)),
-                    onPressed: () => _act(() => engine.command(control)), child: Text(control)),
+                else OutlinedButton(
+                  style: OutlinedButton.styleFrom(minimumSize: const Size(64,48)),
+                  onPressed: () => _act(() => engine.command(control)), child: Text(control)),
             ]),
           if (engine.id == 'brick_breaker' && _started && !_paused)
             LayoutBuilder(builder: (context, box) {

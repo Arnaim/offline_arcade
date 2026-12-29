@@ -15,12 +15,11 @@ class GamesScreen extends StatefulWidget {
 
 class _GamesScreenState extends State<GamesScreen> {
   GameCategory? _filter;
+  String _query = '';
 
   @override
   Widget build(BuildContext context) {
-    final games = _filter == null
-        ? gameRegistry
-        : gameRegistry.where((g) => g.category == _filter).toList();
+    final games = browseGames(category: _filter, query: _query);
     return SafeArea(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -32,6 +31,17 @@ class _GamesScreenState extends State<GamesScreen> {
               style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                     fontWeight: FontWeight.w900,
                   ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+            child: TextField(
+              key: const Key('game_search'),
+              onChanged: (value) => setState(() => _query = value),
+              decoration: const InputDecoration(
+                hintText: 'Search games', prefixIcon: Icon(Icons.search),
+                isDense: true,
+              ),
             ),
           ),
           SizedBox(
@@ -46,12 +56,11 @@ class _GamesScreenState extends State<GamesScreen> {
                   selected: _filter == null,
                   onTap: () => setState(() => _filter = null),
                 ),
-                for (final category in GameCategory.values)
+                for (final category in playableCategories)
                   _CategoryChip(
                     label: category.label,
                     icon: category.icon,
-                    accent: AppColors
-                        .categoryAccents[GameCategory.values.indexOf(category)],
+                    accent: AppColors.categoryAccent(category),
                     selected: _filter == category,
                     onTap: () => setState(() => _filter = category),
                   ),
@@ -60,7 +69,9 @@ class _GamesScreenState extends State<GamesScreen> {
           ),
           const SizedBox(height: 12),
           Expanded(
-            child: GridView.builder(
+            child: games.isEmpty
+                ? const Center(child: Text('No matching games. Try another search.'))
+                : GridView.builder(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
               itemCount: games.length,
               gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(

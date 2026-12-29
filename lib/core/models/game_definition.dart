@@ -6,7 +6,15 @@ enum GameCategory {
   memory('Memory', Icons.psychology),
   numbers('Numbers', Icons.calculate),
   logic('Logic', Icons.extension),
-  focus('Focus', Icons.center_focus_strong);
+  focus('Focus', Icons.center_focus_strong),
+  board('Board', Icons.grid_on),
+  cards('Cards', Icons.style),
+  action('Action', Icons.sports_esports),
+  strategy('Strategy', Icons.psychology),
+  sports('Sports', Icons.sports_soccer),
+  racing('Racing', Icons.directions_car),
+  adventure('Adventure', Icons.explore),
+  rhythm('Rhythm', Icons.music_note);
 
   const GameCategory(this.label, this.icon);
 

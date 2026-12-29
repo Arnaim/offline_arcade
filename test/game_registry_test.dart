@@ -31,9 +31,20 @@ void main() {
       }
     });
 
-    test('every category is represented', () {
+    test('only populated genres are offered in the current collection', () {
       final categories = gameRegistry.map((g) => g.category).toSet();
-      expect(categories, GameCategory.values.toSet());
+      expect(categories, playableCategories.toSet());
+      expect(playableCategories, hasLength(5));
+      expect(playableCategories, isNot(contains(GameCategory.racing)));
+    });
+
+    test('search handles spaces, case, category and empty results', () {
+      expect(browseGames(query: '  SNAKE ').single.id, 'snake');
+      expect(browseGames(query: 'memory grid').map((g) => g.id), contains('memory_grid'));
+      expect(browseGames(category: GameCategory.reflex, query: 'snake').single.id, 'snake');
+      expect(browseGames(category: GameCategory.logic, query: 'snake'), isEmpty);
+      expect(browseGames(query: 'unknown title'), isEmpty);
+      expect(browseGames().length, 19);
     });
 
     test('gameById finds entries and misses unknown ids', () {
