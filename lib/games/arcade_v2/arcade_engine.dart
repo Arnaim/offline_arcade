@@ -26,6 +26,9 @@ abstract class ArcadeEngine {
   List<(String,String)> get resultStats => const [];
   String get status => 'Stage $stage';
   List<String> get controls => const [];
+  List<String> get holdControls => const [];
+  void commandDown(String label) => command(label);
+  void commandUp(String label) {}
   List<BoardTarget> get semanticTargets => const [];
   void reset();
   void tick(double seconds) {}

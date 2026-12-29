@@ -59,3 +59,9 @@ and crowning ends the turn. Preserve existing progress. Tests only; no package b
 ## M3 implementation notes
 
 Five solo-first additions; 35 total. Hearts supports passing, follow-suit, broken hearts, shooting the moon, cumulative points and three CPU opponents. Crazy Eights is draw-one-and-pass with wild eights. Memory Cards uses matching pairs, explicit reveal delay and adjustable board sizes. Portrait-first Pong and Air Hockey use bounded CPU opponents, drag/tap controls, fixed-size physics substeps, scoring and pause/resume snapshots. Optional same-device board play already present is retained, but no new multiplayer modes or networking. Package builds remain disabled until M8.
+
+## M4 implementation notes
+
+Five solo offline games; 40 total. Runner has speed-scaled obstacle spacing; Platformer uses three levels with independent held direction controls, jump, gems and three lives. Tower Defense has ten waves, build/upgrade/sell and two tower classes; the space minigame uses five waves, auto-fire, hull and visible shield/rapid pickups. Rhythm Tap has a separate start control, four lanes, three BPM settings and procedurally generated beat charts; metronome and hit cues reuse the existing original local pad sounds (no downloaded songs). Fixed-size substeps, saves and tests; no APK or iOS builds until M8.
+
+Rhythm Tap temporarily suppresses the global background loop without modifying stored music settings; it restores the loop when leaving the game.

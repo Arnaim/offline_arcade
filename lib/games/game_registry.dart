@@ -27,6 +27,11 @@ import 'card_games/crazy_eights.dart';
 import 'card_games/memory_cards.dart';
 import 'sports/pong.dart';
 import 'sports/air_hockey.dart';
+import 'action/endless_runner.dart';
+import 'action/platformer.dart';
+import 'action/tower_defense.dart';
+import 'action/space_shooter.dart';
+import 'action/rhythm_tap.dart';
 import 'color_match/color_match_screen.dart';
 import 'connect/connect_screen.dart';
 import 'memory_grid/memory_grid_screen.dart';
@@ -266,6 +271,31 @@ final List<GameDefinition> gameRegistry = [
     id: 'air_hockey', title: 'Air Hockey', description: 'Strike the puck into the CPU goal.',
     icon: Icons.sports_hockey, category: GameCategory.sports, difficulty: GameDifficulty.medium,
     instruction: 'Drag your mallet and score five goals.', builder: (_) => ArcadeScreen(create: AirHockeyEngine.new),
+  ),
+  GameDefinition(
+    id: 'endless_runner', title: 'Endless Runner', description: 'Jump over obstacles as the pace increases.',
+    icon: Icons.directions_run, category: GameCategory.action, difficulty: GameDifficulty.medium,
+    instruction: 'Tap to jump and run as far as possible.', builder: (_) => ArcadeScreen(create: EndlessRunnerEngine.new),
+  ),
+  GameDefinition(
+    id: 'platformer', title: 'Platformer', description: 'Explore three side-scrolling levels.',
+    icon: Icons.terrain, category: GameCategory.adventure, difficulty: GameDifficulty.medium,
+    instruction: 'Hold direction, jump gaps, collect gems and reach the flag.', builder: (_) => ArcadeScreen(create: PlatformerEngine.new),
+  ),
+  GameDefinition(
+    id: 'tower_defense', title: 'Tower Defense', description: 'Build and upgrade towers through ten waves.',
+    icon: Icons.castle, category: GameCategory.strategy, difficulty: GameDifficulty.hard,
+    instruction: 'Defend the exit with strategically placed towers.', builder: (_) => ArcadeScreen(create: TowerDefenseEngine.new),
+  ),
+  GameDefinition(
+    id: 'space_shooter', title: 'Space Shooter', description: 'Dodge drones and clear a five-wave arcade campaign.',
+    icon: Icons.rocket_launch, category: GameCategory.action, difficulty: GameDifficulty.medium,
+    instruction: 'Drag to move; auto-fire and collect visible power-ups.', builder: (_) => ArcadeScreen(create: SpaceShooterEngine.new),
+  ),
+  GameDefinition(
+    id: 'rhythm_tap', title: 'Rhythm Tap', description: 'Hit notes in four lanes to the original beat.',
+    icon: Icons.music_note, category: GameCategory.rhythm, difficulty: GameDifficulty.medium,
+    instruction: 'Tap lanes as notes hit the line to build your combo.', builder: (_) => ArcadeScreen(create: RhythmTapEngine.new),
   ),
 ];
 

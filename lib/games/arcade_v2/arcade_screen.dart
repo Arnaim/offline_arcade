@@ -59,6 +59,7 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
     super.initState();
     engine = widget.create();
     engine.reset();
+    if (engine.id == 'rhythm_tap') { SoundService.beginRhythm(); }
     _remaining = widget.limitSeconds?.toDouble();
     final store = LocalStorage.instance;
     _best = widget.returnResult ? null : store.getBestScore(_scoreId);
@@ -144,7 +145,7 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
     SoundService.finished();
     final store = LocalStorage.instance;
     final best = !widget.returnResult && await store.updateBestScore(_scoreId, engine.score, lowerIsBetter: false);
-    const finiteGames = ['minesweeper','color_sort','brick_breaker','bubble_shooter','maze_escape','simon_says','sudoku','nonogram','solitaire','connect_four','reversi','ludo','snakes_ladders','chess','checkers','tic_tac_toe','color_clash','hearts','crazy_eights','memory_cards','pong','air_hockey'];
+    const finiteGames = ['minesweeper','color_sort','brick_breaker','bubble_shooter','maze_escape','simon_says','sudoku','nonogram','solitaire','connect_four','reversi','ludo','snakes_ladders','chess','checkers','tic_tac_toe','color_clash','hearts','crazy_eights','memory_cards','pong','air_hockey','platformer','tower_defense','space_shooter','rhythm_tap'];
     final bool? won = _classic && finiteGames.contains(engine.id) ? engine.recordedWin : null;
     await store.recordSession(engine.id, score: engine.score, newBest: best, won: won, mode: widget.mode);
     if (!mounted) return;
@@ -210,6 +211,7 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
     _timer?.cancel();
     _clock.stop();
     _persist();
+    if (engine.id == 'rhythm_tap') { SoundService.endRhythm(); }
     super.dispose();
   }
 
@@ -328,7 +330,12 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
           if (!_directional && engine.controls.isNotEmpty && _started && !_paused)
             Wrap(spacing: 6, runSpacing: 4, alignment: WrapAlignment.center, children: [
               for (final control in engine.controls)
-                if (const ['↑','←','↓','→'].contains(control))
+                if (engine.holdControls.contains(control))
+                  _HoldControl(label: control,
+                    onDown: () => _act(() => engine.commandDown(control)),
+                    onUp: () => _act(() => engine.commandUp(control), feedback: false),
+                    onActivate: () => _act(() => engine.command(control)))
+                else if (const ['↑','←','↓','→'].contains(control))
                   IconButton.filledTonal(
                     tooltip: const {'↑':'Move up','←':'Move left','↓':'Move down','→':'Move right'}[control],
                     style: IconButton.styleFrom(minimumSize: const Size(56,56)),
@@ -370,6 +377,33 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
       ),
     );
   }
+}
+
+/// Pointer-driven controls allow move + jump with separate fingers. Semantics
+/// activation still provides a short directional pulse for non-touch users.
+class _HoldControl extends StatefulWidget {
+  const _HoldControl({required this.label,required this.onDown,required this.onUp,required this.onActivate});
+  final String label;
+  final VoidCallback onDown,onUp,onActivate;
+  @override State<_HoldControl> createState()=>_HoldControlState();
+}
+class _HoldControlState extends State<_HoldControl> {
+  int? pointer;
+  void release(int id) {
+    if(!mounted||pointer!=id) { return; }
+    setState(()=>pointer=null);
+    widget.onUp();
+  }
+  @override Widget build(BuildContext context)=>Semantics(
+    button:true,label:'Move ${widget.label.toLowerCase()}',onTap:widget.onActivate,
+    child:Listener(behavior:HitTestBehavior.opaque,
+      onPointerDown:(event){if(pointer==null){setState(()=>pointer=event.pointer);widget.onDown();}},
+      onPointerUp:(event)=>release(event.pointer),
+      onPointerCancel:(event)=>release(event.pointer),
+      child:Container(width:70,height:56,alignment:Alignment.center,
+        decoration:BoxDecoration(borderRadius:BorderRadius.circular(12),
+          color:pointer==null?Theme.of(context).colorScheme.surfaceContainerHighest:Theme.of(context).colorScheme.primaryContainer),
+        child:Icon(widget.label=='Left'?Icons.keyboard_arrow_left:Icons.keyboard_arrow_right,size:32))));
 }
 
 class _BoardPainter extends CustomPainter {

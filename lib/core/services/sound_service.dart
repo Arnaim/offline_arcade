@@ -10,13 +10,26 @@ abstract final class SoundService {
   static const _channel = MethodChannel('offline_arcade/audio');
   static bool get _android => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
   static bool _nativeReady = false;
+  static int _musicSuppressions = 0;
+
+  /// Rhythm games need an uncluttered beat. Do not change the user's saved
+  /// music preference; simply suppress the loop while the rhythm screen is open.
+  static void beginRhythm() {
+    _musicSuppressions++;
+    unawaited(syncSettings());
+  }
+
+  static void endRhythm() {
+    if (_musicSuppressions > 0) { _musicSuppressions--; }
+    unawaited(syncSettings());
+  }
 
   static Future<void> syncSettings() async {
     if (!_android) return;
     final s=LocalStorage.instance;
     try {
       _nativeReady = await _channel.invokeMethod<bool>('settings', {
-        'music':s.musicEnabled,'effects':s.soundEnabled,
+        'music':s.musicEnabled && _musicSuppressions == 0,'effects':s.soundEnabled,
         'musicVolume':s.musicVolume,'effectsVolume':s.effectsVolume,
       }) ?? false;
     } on MissingPluginException {

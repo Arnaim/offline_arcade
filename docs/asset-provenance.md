@@ -49,3 +49,18 @@ Chess source PNG SHA-256 values (author-provided originals, encoded in Dart):
 
 - **Hearts, Crazy Eights, Memory Cards and Solitaire**: [Cards! by SpicyGame](https://spicygame.itch.io/cards), explicitly CC0 1.0 on creator page. The author's [original transparent sprite sheet](https://img.itch.zone/aW1hZ2UvMjE4MDE1NC8xNzU2MDg5OS5wbmc=/original/yeHksX.png) contains all 52 standard faces (27 by 34 pixels) and card backs. Exact crops (club/diamond/heart/spade order, one blue back) converted losslessly into indexed pixel rows, rendered with cached local pictures. No remote loading. Source PNG SHA-256: `ad7da537f7b92d73b5adc88be9ea59c601f9ca75c2cd9b3cb171cc48e78c1b5f`.
 - **Pong and Air Hockey**: checked [Rad Potato Ultimate Game Component Kit](https://rad-potato.itch.io/pixel-perfect-ultimate-game-component-kit), which permits commercial game use but lists sports assets as planned rather than present. Use original geometric paddle, table, puck and ball art to keep game visuals sharp, responsive and consistent with the arcade cabinet. No unverified asset imported.
+
+## M4 action artwork and audio
+
+Pixel-boy / Sparklin Labs, [Superpowers Asset Packs](https://github.com/sparklinlabs/superpowers-asset-packs/tree/e8674a03ab4456802f71f848c4df79eccca23f7a), creator README explicitly licenses the assets CC0 1.0 for commercial games. Only selected visual PNGs were retrieved. Runner/Platformer use two inspected runner frames from the prehistoric caverman sheet, rock and gem; Tower Defense uses slime/bat; Space Shooter uses three ship/alien sprites. Cropped transparent frames, nearest-neighbor size limited to 48 px, RGBA data encoded in `action_sprites.dart` and cached locally. Source files and SHA-256 hashes:
+
+- `prehistoric-platformer/characters/playable/caverman.png`: `01886bdaf7e508182fe130febcf2e5f12a001c7f3c43a3c135be2659c3db2bb4`
+- `prehistoric-platformer/fx/particles/rock-particle-3.png`: `31663ec2a4087ea15e83dbdfb2f54341b62825d512a1d7caa154dc756d736021`
+- `medieval-fantasy/items/gold-&-gem/gem-1.png`: `a4af46951cd3a4bd5d825352ab29b2ecd12684122ab649eab44a4dad79e1adc6`
+- `medieval-fantasy/monsters/slim.png`: `68776cd6a38b60f15c27e32fc891a701c6e0a6e6465c29e24414768ba20fc15e`
+- `medieval-fantasy/monsters/bat.png`: `884bb994477e9e3038d634c9c5bfa4fa311e9c1dfc4e83703249eabe2b683963`
+- `space-shooter/ships/2.png`: `98b1f552c571d19b48d68ac32bf9ed469ddee58ec0ee48ec7a57e081aa7f0275`
+- `space-shooter/ships/10.png`: `aced2c4b9ba7767136cf0b4ad5ef7ad9ceae20b1ccc6a208a5ba3b841ea99012`
+- `space-shooter/ships/8.png`: `ddfee76106c0dd90c0ba13e25cb2d3759f2a5a7da999d2350ae7adf45aeb7852`
+
+Kenney's author-confirmed CC0 [Pixel Platformer](https://kenney-assets.itch.io/pixel-platformer) and [Pixel Shmup](https://kenney-assets.itch.io/pixel-shmup) were also considered, but Pixel-boy's accessible individual source files suited the current art direction. Tower squares, HUDs, scenery, rhythm lanes and note art are original canvas geometry. Rhythm Tap uses the existing original synthesized pad cues as a metronome and response feedback, with freshly generated abstract rhythm charts, no imported soundtrack or protected melodies.
