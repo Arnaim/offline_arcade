@@ -64,3 +64,13 @@ Pixel-boy / Sparklin Labs, [Superpowers Asset Packs](https://github.com/sparklin
 - `space-shooter/ships/8.png`: `ddfee76106c0dd90c0ba13e25cb2d3759f2a5a7da999d2350ae7adf45aeb7852`
 
 Kenney's author-confirmed CC0 [Pixel Platformer](https://kenney-assets.itch.io/pixel-platformer) and [Pixel Shmup](https://kenney-assets.itch.io/pixel-shmup) were also considered, but Pixel-boy's accessible individual source files suited the current art direction. Tower squares, HUDs, scenery, rhythm lanes and note art are original canvas geometry. Rhythm Tap uses the existing original synthesized pad cues as a metronome and response feedback, with freshly generated abstract rhythm charts, no imported soundtrack or protected melodies.
+
+## M5 sports art
+
+Checked Kenney's [Sports Pack](https://kenney.nl/assets/sports-pack) and creator's [Minigolf Kit](https://kenney-assets.itch.io/minigolf-kit) (CC0). The latter is 3D and not needed for the lightweight top-down courses. The original Sports Pack archive's extracted files are available in [ETdoFresh's Kenney mirror](https://github.com/ETdoFresh/kenney.nl/tree/master/kenney_sportspack), with the accompanying Kenney Vleugels CC0 license explicitly permitting commercial projects. Three transparent PNGs decoded losslessly into local pixel pictures in `sports_sprites.dart`:
+
+- `PNG/Equipment/ball_bowling1.png`: `a6dd969ed7366c3eb3090dcf6173e0aecbad93e4c6e461facdcc4ca766e56263`
+- `PNG/Equipment/ball_golf.png`: `f2322d6fe1fc627662dec51198119ceb7c926faa47dfbcb9ad4118ca60b9de0c`
+- `PNG/Equipment/ball_soccer1.png`: `80a0c87693f8781b74ee594697c7f39b59329f9ea5b35c94d3967a6e2651fbb4`
+
+The CC0 [OpenClipart bowling pins](https://freesvg.org/bowling-pins-colors) were also considered; original compact pins match the lane perspective better. [Poly Haven Dartboard](https://polyhaven.com/a/dartboard) (CC0 3D model) and [OpenClipart Darts Target](https://freesvg.org/darts-target-dartboard) (CC0) were considered but exact painted scoring rings keep collision and art aligned. The darts board and dart, flag, golfer course scenery, keeper, goals and trajectory indicators use original geometry, not a branded sporting kit. No remote assets at runtime.

@@ -27,6 +27,10 @@ import 'card_games/crazy_eights.dart';
 import 'card_games/memory_cards.dart';
 import 'sports/pong.dart';
 import 'sports/air_hockey.dart';
+import 'sports/bowling.dart';
+import 'sports/mini_golf.dart';
+import 'sports/darts.dart';
+import 'sports/penalty_shootout.dart';
 import 'action/endless_runner.dart';
 import 'action/platformer.dart';
 import 'action/tower_defense.dart';
@@ -296,6 +300,26 @@ final List<GameDefinition> gameRegistry = [
     id: 'rhythm_tap', title: 'Rhythm Tap', description: 'Hit notes in four lanes to the original beat.',
     icon: Icons.music_note, category: GameCategory.rhythm, difficulty: GameDifficulty.medium,
     instruction: 'Tap lanes as notes hit the line to build your combo.', builder: (_) => ArcadeScreen(create: RhythmTapEngine.new),
+  ),
+  GameDefinition(
+    id: 'bowling', title: 'Bowling', description: 'Ten-frame bowling with strike and spare bonuses.',
+    icon: Icons.sports, category: GameCategory.sports, difficulty: GameDifficulty.medium,
+    instruction: 'Tap the lane to aim and roll at the right power.', builder: (_) => ArcadeScreen(create: BowlingEngine.new),
+  ),
+  GameDefinition(
+    id: 'mini_golf', title: 'Mini Golf', description: 'Five courses with cushions, sand and a par challenge.',
+    icon: Icons.golf_course, category: GameCategory.sports, difficulty: GameDifficulty.medium,
+    instruction: 'Aim and putt or swipe to sink the ball.', builder: (_) => ArcadeScreen(create: MiniGolfEngine.new),
+  ),
+  GameDefinition(
+    id: 'darts', title: 'Darts', description: 'Fifteen darts on a numbered score-attack board.',
+    icon: Icons.adjust, category: GameCategory.sports, difficulty: GameDifficulty.medium,
+    instruction: 'Aim, time your throw and hit high-value rings.', builder: (_) => ArcadeScreen(create: DartsEngine.new),
+  ),
+  GameDefinition(
+    id: 'penalty_shootout', title: 'Penalty Shootout', description: 'Ten kicks against a moving offline CPU goalkeeper.',
+    icon: Icons.sports_soccer, category: GameCategory.sports, difficulty: GameDifficulty.medium,
+    instruction: 'Aim at the goal and time the kick.', builder: (_) => ArcadeScreen(create: PenaltyShootoutEngine.new),
   ),
 ];
 

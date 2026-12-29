@@ -76,6 +76,10 @@ abstract final class AppColors {
     Color(0xFFE6B54D), // Tower Defense
     Color(0xFF67E8F9), // Space Shooter
     Color(0xFFF472B6), // Rhythm Tap
+    Color(0xFFFFB45E), // Bowling
+    Color(0xFF86EFAC), // Mini Golf
+    Color(0xFFF084C8), // Darts
+    Color(0xFF67E8F9), // Penalty Shootout
   ];
 
   /// Accent for a game at [index] in the registry (wraps safely).

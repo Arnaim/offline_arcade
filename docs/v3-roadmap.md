@@ -65,3 +65,7 @@ Five solo-first additions; 35 total. Hearts supports passing, follow-suit, broke
 Five solo offline games; 40 total. Runner has speed-scaled obstacle spacing; Platformer uses three levels with independent held direction controls, jump, gems and three lives. Tower Defense has ten waves, build/upgrade/sell and two tower classes; the space minigame uses five waves, auto-fire, hull and visible shield/rapid pickups. Rhythm Tap has a separate start control, four lanes, three BPM settings and procedurally generated beat charts; metronome and hit cues reuse the existing original local pad sounds (no downloaded songs). Fixed-size substeps, saves and tests; no APK or iOS builds until M8.
 
 Rhythm Tap temporarily suppresses the global background loop without modifying stored music settings; it restores the loop when leaving the game.
+
+## M5 implementation notes
+
+Four solo offline sports games; 44 total. Bowling uses a timed power meter, lane aim, ten frames and traditional strike/spare bonus scoring (including tenth-frame fills). Mini Golf has five layout/par challenges with bounce, terrain friction, nine-stroke limits and aim/putt or swipe. Darts has the standard numbered board, double/triple rings, bullseye and a moving timing reticle over fifteen throws. Penalty Shootout has ten kicks against a moving local CPU keeper and a visible aim/flight/result sequence. No betting, network or multiplayer systems; session snapshots preserve progress. Package builds remain deferred to M8.
