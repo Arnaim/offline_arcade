@@ -74,3 +74,15 @@ Checked Kenney's [Sports Pack](https://kenney.nl/assets/sports-pack) and creator
 - `PNG/Equipment/ball_soccer1.png`: `80a0c87693f8781b74ee594697c7f39b59329f9ea5b35c94d3967a6e2651fbb4`
 
 The CC0 [OpenClipart bowling pins](https://freesvg.org/bowling-pins-colors) were also considered; original compact pins match the lane perspective better. [Poly Haven Dartboard](https://polyhaven.com/a/dartboard) (CC0 3D model) and [OpenClipart Darts Target](https://freesvg.org/darts-target-dartboard) (CC0) were considered but exact painted scoring rings keep collision and art aligned. The darts board and dart, flag, golfer course scenery, keeper, goals and trajectory indicators use original geometry, not a branded sporting kit. No remote assets at runtime.
+
+## M6 racing art
+
+Kenney [Racing Pack](https://kenney.nl/assets/racing-pack) (CC0 license supplied by Kenney in the pack, explicitly allowing commercial projects), accessible via the [extracted archive mirror](https://github.com/ETdoFresh/kenney.nl/tree/master/kenney_racingpack_updated). Five original top-down car PNGs inspected and size-limited to 23×42, encoded as cached local pixel pictures in `racing_sprites.dart`; Circuit Racing and Highway Dodge use these assets.
+
+- `PNG/Cars/car_blue_1.png`: `aae03c3369f00db344182e426876bd9dc59875dc51583379fded2e469e8883cb`
+- `PNG/Cars/car_green_1.png`: `22ab853d90abd969f3eafe0acd3665d255fcd2ee0a5b02ab19e1880d74e8f1e5`
+- `PNG/Cars/car_red_1.png`: `18b02b61145659e5045404175778cd49d71a8f29fb12b4de3dcd8661c55141be`
+- `PNG/Cars/car_yellow_1.png`: `5f67d40f787646f30befa03fa51e307d562e803ebb7450a160412bbb0ad7e937`
+- `PNG/Cars/car_black_2.png`: `649648f72a17eb13173391a6f3ca93f855c3361f23008fd8d0d8d340e2cab3fa`
+
+For Retro 3D Racing, checked Kenney's [Car Kit](https://kenney-assets.itch.io/car-kit), expressly CC0 but actual 3D meshes unnecessary; [Pay 'n' Sprite free rear-view sports car](https://patricio449.itch.io/free-pixel-sport-car-asset-2) permits commercial use but restricts resale on asset stores and provides a layered 128-pixel pack. Use original unbranded rear-view geometry instead, aligned to projected collision width. Circuit, highway, perspective road, curbs, scenery, skyline and HUD are original local geometry. No imported audio.

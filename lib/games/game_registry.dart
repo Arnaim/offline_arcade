@@ -31,6 +31,9 @@ import 'sports/bowling.dart';
 import 'sports/mini_golf.dart';
 import 'sports/darts.dart';
 import 'sports/penalty_shootout.dart';
+import 'racing/circuit_racing.dart';
+import 'racing/highway_dodge.dart';
+import 'racing/retro_3d_racing.dart';
 import 'action/endless_runner.dart';
 import 'action/platformer.dart';
 import 'action/tower_defense.dart';
@@ -320,6 +323,21 @@ final List<GameDefinition> gameRegistry = [
     id: 'penalty_shootout', title: 'Penalty Shootout', description: 'Ten kicks against a moving offline CPU goalkeeper.',
     icon: Icons.sports_soccer, category: GameCategory.sports, difficulty: GameDifficulty.medium,
     instruction: 'Aim at the goal and time the kick.', builder: (_) => ArcadeScreen(create: PenaltyShootoutEngine.new),
+  ),
+  GameDefinition(
+    id: 'circuit_racing', title: 'Circuit Racing', description: 'Three laps on a top-down circuit against three CPU rivals.',
+    icon: Icons.sports_motorsports, category: GameCategory.racing, difficulty: GameDifficulty.medium,
+    instruction: 'Hold steering, boost and brake to overtake rivals.', builder: (_) => ArcadeScreen(create: CircuitRacingEngine.new),
+  ),
+  GameDefinition(
+    id: 'highway_dodge', title: 'Highway Dodge', description: 'Endless three-lane traffic dodging at increasing speeds.',
+    icon: Icons.directions_car, category: GameCategory.racing, difficulty: GameDifficulty.medium,
+    instruction: 'Tap or swipe to change lanes and survive traffic.', builder: (_) => ArcadeScreen(create: HighwayDodgeEngine.new),
+  ),
+  GameDefinition(
+    id: 'retro_3d_racing', title: 'Retro 3D Racing', description: 'Race the clock on a curved pseudo-3D road.',
+    icon: Icons.speed, category: GameCategory.racing, difficulty: GameDifficulty.medium,
+    instruction: 'Steer through curves, turbo past traffic and cross checkpoints.', builder: (_) => ArcadeScreen(create: Retro3DRacingEngine.new),
   ),
 ];
 

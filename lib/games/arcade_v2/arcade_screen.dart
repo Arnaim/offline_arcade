@@ -145,7 +145,7 @@ class _ArcadeScreenState extends GameScreenState<ArcadeScreen> {
     SoundService.finished();
     final store = LocalStorage.instance;
     final best = !widget.returnResult && await store.updateBestScore(_scoreId, engine.score, lowerIsBetter: false);
-    const finiteGames = ['minesweeper','color_sort','brick_breaker','bubble_shooter','maze_escape','simon_says','sudoku','nonogram','solitaire','connect_four','reversi','ludo','snakes_ladders','chess','checkers','tic_tac_toe','color_clash','hearts','crazy_eights','memory_cards','pong','air_hockey','platformer','tower_defense','space_shooter','rhythm_tap','bowling','mini_golf','darts','penalty_shootout'];
+    const finiteGames = ['minesweeper','color_sort','brick_breaker','bubble_shooter','maze_escape','simon_says','sudoku','nonogram','solitaire','connect_four','reversi','ludo','snakes_ladders','chess','checkers','tic_tac_toe','color_clash','hearts','crazy_eights','memory_cards','pong','air_hockey','platformer','tower_defense','space_shooter','rhythm_tap','bowling','mini_golf','darts','penalty_shootout','circuit_racing','retro_3d_racing'];
     final bool? won = _classic && finiteGames.contains(engine.id) ? engine.recordedWin : null;
     await store.recordSession(engine.id, score: engine.score, newBest: best, won: won, mode: widget.mode);
     if (!mounted) return;
@@ -395,15 +395,15 @@ class _HoldControlState extends State<_HoldControl> {
     widget.onUp();
   }
   @override Widget build(BuildContext context)=>Semantics(
-    button:true,label:'Move ${widget.label.toLowerCase()}',onTap:widget.onActivate,
+    button:true,label:const ['Left','Right'].contains(widget.label)?'Move ${widget.label.toLowerCase()}':widget.label,onTap:widget.onActivate,
     child:Listener(behavior:HitTestBehavior.opaque,
       onPointerDown:(event){if(pointer==null){setState(()=>pointer=event.pointer);widget.onDown();}},
       onPointerUp:(event)=>release(event.pointer),
       onPointerCancel:(event)=>release(event.pointer),
-      child:Container(width:70,height:56,alignment:Alignment.center,
+      child:Container(width:64,height:56,alignment:Alignment.center,
         decoration:BoxDecoration(borderRadius:BorderRadius.circular(12),
           color:pointer==null?Theme.of(context).colorScheme.surfaceContainerHighest:Theme.of(context).colorScheme.primaryContainer),
-        child:Icon(widget.label=='Left'?Icons.keyboard_arrow_left:Icons.keyboard_arrow_right,size:32))));
+        child:const ['Left','Right'].contains(widget.label)?Icon(widget.label=='Left'?Icons.keyboard_arrow_left:Icons.keyboard_arrow_right,size:32):Text(widget.label,style:const TextStyle(fontWeight:FontWeight.w800)))));
 }
 
 class _BoardPainter extends CustomPainter {

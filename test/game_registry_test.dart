@@ -4,8 +4,8 @@ import 'package:offline_games/games/game_registry.dart';
 
 void main() {
   group('gameRegistry', () {
-    test('contains all forty-four games with unique ids', () {
-      expect(gameRegistry.length, 44);
+    test('contains all forty-seven games with unique ids', () {
+      expect(gameRegistry.length, 47);
       final ids = gameRegistry.map((g) => g.id).toSet();
       expect(ids.length, gameRegistry.length);
       expect(legacyGames.map((g)=>g.id), [
@@ -13,7 +13,7 @@ void main() {
         'connect','quick_math','pattern','number_merge','ten_second','snake',
         'block_puzzle','brick_breaker','minesweeper','color_sort','bubble_shooter',
         'simon_says','maze_escape','tower_stack']);
-      expect(ids, containsAll(['sudoku','nonogram','solitaire','connect_four','reversi','ludo','snakes_ladders','chess','checkers','tic_tac_toe','color_clash','hearts','crazy_eights','memory_cards','pong','air_hockey','endless_runner','platformer','tower_defense','space_shooter','rhythm_tap','bowling','mini_golf','darts','penalty_shootout']));
+      expect(ids, containsAll(['sudoku','nonogram','solitaire','connect_four','reversi','ludo','snakes_ladders','chess','checkers','tic_tac_toe','color_clash','hearts','crazy_eights','memory_cards','pong','air_hockey','endless_runner','platformer','tower_defense','space_shooter','rhythm_tap','bowling','mini_golf','darts','penalty_shootout','circuit_racing','highway_dodge','retro_3d_racing']));
     });
 
     test('every entry is complete', () {
@@ -40,8 +40,8 @@ void main() {
     test('only populated genres are offered in the current collection', () {
       final categories = gameRegistry.map((g) => g.category).toSet();
       expect(categories, playableCategories.toSet());
-      expect(playableCategories, hasLength(12));
-      expect(playableCategories, isNot(contains(GameCategory.racing)));
+      expect(playableCategories, hasLength(13));
+      expect(playableCategories, contains(GameCategory.racing));
     });
 
     test('search handles spaces, case, category and empty results', () {
@@ -51,7 +51,7 @@ void main() {
       expect(browseGames(category: GameCategory.reflex, query: 'snake').single.id, 'snake');
       expect(browseGames(category: GameCategory.logic, query: 'snake'), isEmpty);
       expect(browseGames(query: 'unknown title'), isEmpty);
-      expect(browseGames().length, 44);
+      expect(browseGames().length, 47);
     });
 
     test('gameById finds entries and misses unknown ids', () {

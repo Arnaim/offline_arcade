@@ -80,6 +80,9 @@ abstract final class AppColors {
     Color(0xFF86EFAC), // Mini Golf
     Color(0xFFF084C8), // Darts
     Color(0xFF67E8F9), // Penalty Shootout
+    Color(0xFFFFCB59), // Circuit Racing
+    Color(0xFF67E8F9), // Highway Dodge
+    Color(0xFFF084C8), // Retro 3D Racing
   ];
 
   /// Accent for a game at [index] in the registry (wraps safely).

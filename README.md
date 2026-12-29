@@ -42,7 +42,7 @@ the home screen, statistics and settings pick it up automatically.
 ### 3.0 development roadmap
 
 The milestone branch adds Sudoku, Nonogram, Klondike Solitaire, Connect Four and Reversi
-plus Ludo, Snakes & Ladders, Chess, Checkers, Tic-Tac-Toe and Color Clash, plus Hearts, Crazy Eights, Memory Cards, Pong and Air Hockey; Endless Runner, Platformer, Tower Defense, Space Shooter and Rhythm Tap; Bowling, Mini Golf, Darts and Penalty Shootout (44 total games).
+plus Ludo, Snakes & Ladders, Chess, Checkers, Tic-Tac-Toe and Color Clash, plus Hearts, Crazy Eights, Memory Cards, Pong and Air Hockey; Endless Runner, Platformer, Tower Defense, Space Shooter and Rhythm Tap; Bowling, Mini Golf, Darts and Penalty Shootout; Circuit Racing, Highway Dodge and Retro 3D Racing (47 total games).
 The published 2.0.0 release remains a 19-game app.
 See [v3 roadmap](docs/v3-roadmap.md). Offline CPU/pass-and-play games do not require an API.
 Milestone CI runs analysis/tests only; Android and iOS builds are deferred to the final milestone.
