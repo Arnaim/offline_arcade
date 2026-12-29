@@ -1,0 +1,60 @@
+name: iPhone 3.0 build retry
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ios-release.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: arcade-3-ios-only
+  cancel-in-progress: false
+jobs:
+  ios:
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.2'
+          cache: true
+      - run: flutter pub get
+      - name: Compile iOS device app with no signing
+        run: |
+          set -euo pipefail
+          flutter build ios --release --no-codesign --build-name=3.0.0 --build-number=5 --dart-define=ARCADE_VERSION=3.0.0
+          app=build/ios/iphoneos/Runner.app
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Info.plist")" = '3.0.0'
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' "$app/Info.plist")" = '5'
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")" = 'com.offlinearcade.offlineGames'
+          test -s "$app/Frameworks/App.framework/flutter_assets/android/app/src/main/res/raw/arcade_loop.wav"
+          mkdir -p ios-dist
+          ditto -c -k --keepParent "$app" ios-dist/Offline-Arcade-3.0.0-iOS-device-UNSIGNED.app.zip
+          echo 'Unsigned iPhone device application: requires Apple development/distribution signing to install. Not an installable signed IPA.' > ios-dist/README.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: offline-arcade-ios-3.0.0-unsigned-device
+          path: ios-dist/
+          if-no-files-found: error
+      - name: Compile and launch iOS simulator app
+        run: |
+          set -euo pipefail
+          flutter build ios --simulator --debug --build-name=3.0.0 --build-number=5 --dart-define=ARCADE_VERSION=3.0.0
+          sim="$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for group in json.load(sys.stdin)["devices"].values() for d in group if "iPhone" in d["name"] and d.get("isAvailable",True)))')"
+          xcrun simctl boot "$sim"
+          xcrun simctl bootstatus "$sim" -b
+          xcrun simctl install "$sim" build/ios/iphonesimulator/Runner.app
+          xcrun simctl launch "$sim" com.offlinearcade.offlineGames
+          mkdir -p sim-dist
+          sleep 5
+          xcrun simctl io "$sim" screenshot sim-dist/home.png
+          ditto -c -k --keepParent build/ios/iphonesimulator/Runner.app sim-dist/Offline-Arcade-3.0.0-iOS-simulator.app.zip
+          xcrun simctl shutdown "$sim"
+          echo 'iOS simulator app only: will not install on physical iPhone.' > sim-dist/README.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: offline-arcade-ios-3.0.0-simulator
+          path: sim-dist/
+          if-no-files-found: error
