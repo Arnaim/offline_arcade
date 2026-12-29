@@ -20,29 +20,32 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final sem = tester.ensureSemantics();
-    addTearDown(sem.dispose);
-    final g = PlatformerEngine();
-    await tester.pumpWidget(MaterialApp(home: ArcadeScreen(create: () => g)));
-    await tester.tap(find.text('Start'));
-    await tester.pump();
-    final right = find.bySemanticsLabel('Move right');
-    expect(right.hitTestable(), findsOneWidget);
-    final drag = await tester.startGesture(
-      tester.getCenter(right),
-      pointer: 11,
-    );
-    await tester.pump();
-    expect(g.held, 1);
-    await tester.tap(find.text('Jump'), pointer: 12);
-    await tester.pump();
-    expect(g.grounded, isFalse);
-    expect(g.held, 1);
-    await drag.up();
-    await tester.pump();
-    expect(g.held, 0);
-    expect(tester.takeException(), isNull);
-    await tester.pumpWidget(const SizedBox());
-    await tester.pump();
+    try {
+      final g = PlatformerEngine();
+      await tester.pumpWidget(MaterialApp(home: ArcadeScreen(create: () => g)));
+      await tester.tap(find.text('Start'));
+      await tester.pump();
+      final right = find.bySemanticsLabel('Move right');
+      expect(right.hitTestable(), findsOneWidget);
+      final drag = await tester.startGesture(
+        tester.getCenter(right),
+        pointer: 11,
+      );
+      await tester.pump();
+      expect(g.held, 1);
+      await tester.tap(find.text('Jump'), pointer: 12);
+      await tester.pump();
+      expect(g.grounded, isFalse);
+      expect(g.held, 1);
+      await drag.up();
+      await tester.pump();
+      expect(g.held, 0);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+    } finally {
+      sem.dispose();
+    }
   });
   testWidgets(
     'tower defense build and rhythm start are reachable on small phone',
