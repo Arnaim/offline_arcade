@@ -25,12 +25,12 @@ class NonogramEngine extends ArcadeEngine {
   @override
   Color get accent => const Color(0xFFF472B6);
   @override
-  String get status => '${side}×$side • ${crossing ? 'Cross' : 'Fill'} mode';
+  String get status => '$side×$side • ${crossing ? 'Cross' : 'Fill'} mode';
   @override
   List<String> get controls => [
     crossing ? 'Fill mode' : 'Cross mode',
     'Undo',
-    if (moves == 0) 'Size: ${side}×$side',
+    if (moves == 0) 'Size: $side×$side',
   ];
   final List<(int, int)> _undo = [];
   static List<int> clues(Iterable<bool> line) {
@@ -44,7 +44,9 @@ class NonogramEngine extends ArcadeEngine {
         n = 0;
       }
     }
-    if (n > 0) out.add(n);
+    if (n > 0) {
+      out.add(n);
+    }
     return out.isEmpty ? [0] : out;
   }
 
@@ -62,8 +64,12 @@ class NonogramEngine extends ArcadeEngine {
   void reset() {
     side = [5, 7, 9][difficulty];
     picture = [for (var i = 0; i < side * side; i++) random.nextDouble() < .48];
-    if (!picture.contains(true)) picture[0] = true;
-    if (!picture.contains(false)) picture[0] = false;
+    if (!picture.contains(true)) {
+      picture[0] = true;
+    }
+    if (!picture.contains(false)) {
+      picture[0] = false;
+    }
     cells = List.filled(side * side, 0);
     _clues();
     crossing = false;
@@ -100,8 +106,9 @@ class NonogramEngine extends ArcadeEngine {
         p.dx < offset ||
         p.dy < offset ||
         p.dx >= 100 ||
-        p.dy >= 100)
+        p.dy >= 100) {
       return;
+    }
     final i =
         ((p.dy - offset) / unit).floor() * side +
         ((p.dx - offset) / unit).floor();
@@ -118,17 +125,19 @@ class NonogramEngine extends ArcadeEngine {
   }
 
   @override
-  void command(String s) {
-    if (finished) return;
-    if (s.startsWith('Size:') && moves == 0) {
+  void command(String label) {
+    if (finished) {
+      return;
+    }
+    if (label.startsWith('Size:') && moves == 0) {
       difficulty = (difficulty + 1) % 3;
       reset();
-    } else if (s == 'Undo' && _undo.isNotEmpty) {
+    } else if (label == 'Undo' && _undo.isNotEmpty) {
       final (i, v) = _undo.removeLast();
       cells[i] = v;
-    } else if (s == 'Fill mode') {
+    } else if (label == 'Fill mode') {
       crossing = false;
-    } else if (s == 'Cross mode') {
+    } else if (label == 'Cross mode') {
       crossing = true;
     }
   }
@@ -155,7 +164,7 @@ class NonogramEngine extends ArcadeEngine {
     }
     for (var col = 0; col < side; col++) {
       final clues = colClues[col];
-      for (var i = 0; i < clues.length; i++)
+      for (var i = 0; i < clues.length; i++) {
         PixelArt.label(
           c,
           '${clues[i]}',
@@ -166,6 +175,7 @@ class NonogramEngine extends ArcadeEngine {
           size: side == 9 ? 3.1 : 4,
           color: colSolved(col) ? const Color(0xFF86EFAC) : Colors.white,
         );
+      }
     }
     for (var i = 0; i < cells.length; i++) {
       final r = rect(i).deflate(.45);
@@ -192,9 +202,9 @@ class NonogramEngine extends ArcadeEngine {
     'crossing': crossing,
   });
   @override
-  bool restore(String raw) {
+  bool restore(String data) {
     try {
-      final m = jsonDecode(raw) as Map<String, dynamic>;
+      final m = jsonDecode(data) as Map<String, dynamic>;
       final n = m['side'] as int;
       final p = List<bool>.from(m['picture']), b = List<int>.from(m['cells']);
       final mvs = m['moves'] as int;
@@ -206,8 +216,9 @@ class NonogramEngine extends ArcadeEngine {
           b.any((v) => v < 0 || v > 2) ||
           mvs < 0 ||
           !p.contains(true) ||
-          !p.contains(false))
+          !p.contains(false)) {
         return false;
+      }
       side = n;
       difficulty = [5, 7, 9].indexOf(n);
       picture = p;

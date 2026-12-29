@@ -65,8 +65,11 @@ void main() {
       final copy = NonogramEngine()..reset();
       expect(copy.restore(g.save()), isTrue);
       expect(copy.rowClues, g.rowClues);
-      for (var i = 0; i < g.picture.length; i++)
-        if (g.picture[i]) g.tap(g.rect(i).center);
+      for (var i = 0; i < g.picture.length; i++) {
+        if (g.picture[i]) {
+          g.tap(g.rect(i).center);
+        }
+      }
       expect(g.finished, isTrue);
       expect(g.won, isTrue);
       expect(g.score, greaterThan(0));
@@ -76,7 +79,9 @@ void main() {
   test('Connect Four gravity, full column, win and CPU block', () {
     final g = ConnectFourEngine(random: math.Random(4))..reset();
     g.command('2 Players');
-    for (var i = 0; i < 6; i++) g.playColumn(0);
+    for (var i = 0; i < 6; i++) {
+      g.playColumn(0);
+    }
     expect(g.moves, 6);
     g.playColumn(0);
     expect(g.moves, 6);
@@ -84,12 +89,16 @@ void main() {
     expect(restored.restore(g.save()), isTrue);
     expect(restored.board, g.board);
     g.reset();
-    for (final c in [0, 1, 0, 1, 0, 1, 0]) g.playColumn(c);
+    for (final c in [0, 1, 0, 1, 0, 1, 0]) {
+      g.playColumn(c);
+    }
     expect(g.finished, isTrue);
     expect(g.winner, 1);
     expect(g.resultTitle, 'PLAYER 1 WINS');
     final diagonal = List.filled(42, 0);
-    for (var i = 0; i < 4; i++) diagonal[(i + 2) * 7 + i] = 2;
+    for (var i = 0; i < 4; i++) {
+      diagonal[(i + 2) * 7 + i] = 2;
+    }
     expect(ConnectFourEngine.winningSide(diagonal), 2);
     final cpu = ConnectFourEngine(random: math.Random(1))..reset();
     // Bottom row has a threat; human's unrelated move must force a block.
@@ -124,7 +133,9 @@ void main() {
       final legal = ReversiEngine.legal(g.board, g.turn);
       expect(legal, isNotEmpty);
       g.playCell(legal[rng.nextInt(legal.length)]);
-      if (g.lastPass != null) passes++;
+      if (g.lastPass != null) {
+        passes++;
+      }
       expect(g.moves, lessThanOrEqualTo(60));
     }
     expect(g.count(1) + g.count(2), lessThanOrEqualTo(64));
@@ -140,7 +151,7 @@ void main() {
     final g = SolitaireEngine(random: math.Random(2))..reset();
     expect(g.stock.length, 24);
     expect(g.tableau.map((p) => p.length), [1, 2, 3, 4, 5, 6, 7]);
-    expect([...g.stock, ...g.tableau.expand((p) => p)].toSet().length, 52);
+    expect({...g.stock, ...g.tableau.expand((p) => p)}.length, 52);
     final before = g.save();
     g.draw();
     expect(g.waste.length, 1);
@@ -149,7 +160,9 @@ void main() {
     g.command('Draw 1');
     g.draw();
     expect(g.waste.length, 3);
-    while (g.stock.isNotEmpty) g.draw();
+    while (g.stock.isNotEmpty) {
+      g.draw();
+    }
     final oldWaste = [...g.waste];
     g.draw();
     expect(g.stock, oldWaste.reversed.toList());

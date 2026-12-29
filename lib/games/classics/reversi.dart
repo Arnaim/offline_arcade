@@ -67,11 +67,15 @@ class ReversiEngine extends ArcadeEngine {
   }
 
   static List<int> flips(List<int> b, int i, int player) {
-    if (i < 0 || i >= 64 || b[i] != 0) return [];
+    if (i < 0 || i >= 64 || b[i] != 0) {
+      return [];
+    }
     final out = <int>[];
-    for (var dy = -1; dy <= 1; dy++)
+    for (var dy = -1; dy <= 1; dy++) {
       for (var dx = -1; dx <= 1; dx++) {
-        if (dx == 0 && dy == 0) continue;
+        if (dx == 0 && dy == 0) {
+          continue;
+        }
         var x = i % 8 + dx, y = i ~/ 8 + dy;
         final line = <int>[];
         while (x >= 0 &&
@@ -88,9 +92,11 @@ class ReversiEngine extends ArcadeEngine {
             x < 8 &&
             y >= 0 &&
             y < 8 &&
-            b[y * 8 + x] == player)
+            b[y * 8 + x] == player) {
           out.addAll(line);
+        }
       }
+    }
     return out;
   }
 
@@ -100,9 +106,13 @@ class ReversiEngine extends ArcadeEngine {
   ];
   bool _move(int i) {
     final f = flips(board, i, turn);
-    if (f.isEmpty || finished) return false;
+    if (f.isEmpty || finished) {
+      return false;
+    }
     board[i] = turn;
-    for (final j in f) board[j] = turn;
+    for (final j in f) {
+      board[j] = turn;
+    }
     moves++;
     lastPass = null;
     final other = 3 - turn;
@@ -125,7 +135,9 @@ class ReversiEngine extends ArcadeEngine {
 
   int _cpu() {
     final available = legal(board, 2);
-    if (!smart) return available[random.nextInt(available.length)];
+    if (!smart) {
+      return available[random.nextInt(available.length)];
+    }
     const corners = {0, 7, 56, 63};
     const danger = {1, 8, 9, 6, 14, 15, 48, 49, 57, 54, 55, 62};
     var best = available.first, bestScore = -9999;
@@ -133,7 +145,9 @@ class ReversiEngine extends ArcadeEngine {
       final b = [...board];
       final f = flips(b, i, 2);
       b[i] = 2;
-      for (final j in f) b[j] = 2;
+      for (final j in f) {
+        b[j] = 2;
+      }
       final mobility = legal(b, 1).length;
       final value =
           (corners.contains(i)
@@ -152,8 +166,12 @@ class ReversiEngine extends ArcadeEngine {
   }
 
   void playCell(int index) {
-    if (finished || (!local && turn != 1)) return;
-    if (!_move(index)) return;
+    if (finished || (!local && turn != 1)) {
+      return;
+    }
+    if (!_move(index)) {
+      return;
+    }
     while (!local && !finished && turn == 2) {
       _move(_cpu());
     }
@@ -161,17 +179,21 @@ class ReversiEngine extends ArcadeEngine {
 
   @override
   void tap(Offset p) {
-    if (p.dx >= 0 && p.dx < 100 && p.dy >= 0 && p.dy < 100)
+    if (p.dx >= 0 && p.dx < 100 && p.dy >= 0 && p.dy < 100) {
       playCell((p.dy * 8 / 100).floor() * 8 + (p.dx * 8 / 100).floor());
+    }
   }
 
   @override
   void command(String label) {
-    if (moves != 0) return;
-    if (label == '2 Players' || label == 'Play CPU')
+    if (moves != 0) {
+      return;
+    }
+    if (label == '2 Players' || label == 'Play CPU') {
       local = !local;
-    else if (label.startsWith('CPU:'))
+    } else if (label.startsWith('CPU:')) {
       smart = !smart;
+    }
   }
 
   @override
@@ -208,8 +230,9 @@ class ReversiEngine extends ArcadeEngine {
           size: 4,
           color: board[i] == 1 ? Colors.white : Colors.black,
         );
-      } else if (moves.contains(i))
+      } else if (moves.contains(i)) {
         c.drawCircle(r.center, r.width * .13, Paint()..color = accent);
+      }
     }
   }
 
@@ -222,9 +245,9 @@ class ReversiEngine extends ArcadeEngine {
     'smart': smart,
   });
   @override
-  bool restore(String raw) {
+  bool restore(String data) {
     try {
-      final m = jsonDecode(raw) as Map<String, dynamic>;
+      final m = jsonDecode(data) as Map<String, dynamic>;
       final b = List<int>.from(m['board']);
       final t = m['turn'] as int;
       final l = m['local'] as bool, q = m['smart'] as bool;
@@ -235,8 +258,9 @@ class ReversiEngine extends ArcadeEngine {
           t > 2 ||
           b.where((v) => v != 0).length < 4 ||
           legal(b, t).isEmpty ||
-          (!l && t != 1))
+          (!l && t != 1)) {
         return false;
+      }
       board = b;
       turn = t;
       local = l;

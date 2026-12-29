@@ -64,29 +64,43 @@ class ConnectFourEngine extends ArcadeEngine {
   }
 
   static int openRow(List<int> b, int col) {
-    if (col < 0 || col >= 7) return -1;
-    for (var r = 5; r >= 0; r--) if (b[r * 7 + col] == 0) return r;
+    if (col < 0 || col >= 7) {
+      return -1;
+    }
+    for (var r = 5; r >= 0; r--) {
+      if (b[r * 7 + col] == 0) {
+        return r;
+      }
+    }
     return -1;
   }
 
   static int winningSide(List<int> b) {
-    for (var r = 0; r < 6; r++)
+    for (var r = 0; r < 6; r++) {
       for (var c = 0; c < 7; c++) {
         final v = b[r * 7 + c];
-        if (v == 0) continue;
+        if (v == 0) {
+          continue;
+        }
         for (final (dr, dc) in const [(0, 1), (1, 0), (1, 1), (1, -1)]) {
           final er = r + dr * 3, ec = c + dc * 3;
-          if (er < 0 || er >= 6 || ec < 0 || ec >= 7) continue;
-          if ([1, 2, 3].every((i) => b[(r + dr * i) * 7 + c + dc * i] == v))
+          if (er < 0 || er >= 6 || ec < 0 || ec >= 7) {
+            continue;
+          }
+          if ([1, 2, 3].every((i) => b[(r + dr * i) * 7 + c + dc * i] == v)) {
             return v;
+          }
         }
       }
+    }
     return 0;
   }
 
   bool _drop(int col) {
     final r = openRow(board, col);
-    if (r < 0 || finished) return false;
+    if (r < 0 || finished) {
+      return false;
+    }
     board[r * 7 + col] = turn;
     moves++;
     winner = winningSide(board);
@@ -109,19 +123,25 @@ class ConnectFourEngine extends ArcadeEngine {
       for (var i = 0; i < 7; i++)
         if (openRow(board, i) >= 0) i,
     ];
-    if (!smart) return legal[random.nextInt(legal.length)];
+    if (!smart) {
+      return legal[random.nextInt(legal.length)];
+    }
     // Try an immediate win, then block an immediate loss. Otherwise compare
     // shallow minimax positions; the center gets a small positional bonus.
     for (final side in [2, 1]) {
       for (final col in legal) {
         final b = [...board];
         b[openRow(b, col) * 7 + col] = side;
-        if (winningSide(b) == side) return col;
+        if (winningSide(b) == side) {
+          return col;
+        }
       }
     }
     int eval(List<int> b, int side, int depth) {
       final winner = winningSide(b);
-      if (winner != 0) return winner == 2 ? 1000 + depth : -1000 - depth;
+      if (winner != 0) {
+        return winner == 2 ? 1000 + depth : -1000 - depth;
+      }
       if (depth == 0 || !b.contains(0)) {
         var s = 0;
         for (var r = 0; r < 6; r++) {
@@ -136,7 +156,9 @@ class ConnectFourEngine extends ArcadeEngine {
       final values = <int>[];
       for (var col = 0; col < 7; col++) {
         final row = openRow(b, col);
-        if (row < 0) continue;
+        if (row < 0) {
+          continue;
+        }
         final next = [...b];
         next[row * 7 + col] = side;
         values.add(eval(next, 3 - side, depth - 1));
@@ -162,23 +184,31 @@ class ConnectFourEngine extends ArcadeEngine {
   }
 
   void playColumn(int col) {
-    if (finished || (!local && turn != 1)) return;
-    if (_drop(col) && !local && !finished) _drop(_cpu());
+    if (finished || (!local && turn != 1)) {
+      return;
+    }
+    if (_drop(col) && !local && !finished) {
+      _drop(_cpu());
+    }
   }
 
   @override
   void tap(Offset p) {
-    if (p.dx >= 0 && p.dx < 100 && p.dy >= 0 && p.dy < 100)
+    if (p.dx >= 0 && p.dx < 100 && p.dy >= 0 && p.dy < 100) {
       playColumn((p.dx * 7 / 100).floor());
+    }
   }
 
   @override
   void command(String label) {
-    if (moves != 0) return;
+    if (moves != 0) {
+      return;
+    }
     if (label == '2 Players' || label == 'Play CPU') {
       local = !local;
-    } else if (label.startsWith('CPU:'))
+    } else if (label.startsWith('CPU:')) {
       smart = !smart;
+    }
   }
 
   @override
@@ -208,7 +238,7 @@ class ConnectFourEngine extends ArcadeEngine {
             ? accent
             : const Color(0xFFF472B6),
       );
-      if (board[i] != 0)
+      if (board[i] != 0) {
         PixelArt.label(
           c,
           board[i] == 1 ? '1' : '2',
@@ -216,6 +246,7 @@ class ConnectFourEngine extends ArcadeEngine {
           size: 4,
           color: const Color(0xFF10101C),
         );
+      }
     }
   }
 
@@ -228,9 +259,9 @@ class ConnectFourEngine extends ArcadeEngine {
     'smart': smart,
   });
   @override
-  bool restore(String raw) {
+  bool restore(String data) {
     try {
-      final m = jsonDecode(raw) as Map<String, dynamic>;
+      final m = jsonDecode(data) as Map<String, dynamic>;
       final b = List<int>.from(m['board']);
       final t = m['turn'] as int;
       final l = m['local'] as bool, q = m['smart'] as bool;
@@ -240,22 +271,25 @@ class ConnectFourEngine extends ArcadeEngine {
           t < 1 ||
           t > 2 ||
           winningSide(b) != 0 ||
-          !b.contains(0))
+          !b.contains(0)) {
         return false;
+      }
       final one = b.where((v) => v == 1).length,
           two = b.where((v) => v == 2).length;
       if (one < two ||
           one > two + 1 ||
           t != (one == two ? 1 : 2) ||
-          (!l && t != 1))
+          (!l && t != 1)) {
         return false;
+      }
       for (var col = 0; col < 7; col++) {
         var empty = false;
         for (var r = 5; r >= 0; r--) {
           if (b[r * 7 + col] == 0) {
             empty = true;
-          } else if (empty)
+          } else if (empty) {
             return false;
+          }
         }
       }
       board = b;

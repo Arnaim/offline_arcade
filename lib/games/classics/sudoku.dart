@@ -61,7 +61,9 @@ class SudokuEngine extends ArcadeEngine {
       } else {
         givens[index] = old;
       }
-      if (removed >= target) break;
+      if (removed >= target) {
+        break;
+      }
     }
     cells = [...givens];
     selected = -1;
@@ -89,29 +91,43 @@ class SudokuEngine extends ArcadeEngine {
   }
 
   static int countSolutions(List<int> puzzle, {int limit = 2}) {
-    if (puzzle.length != 81 || puzzle.any((v) => v < 0 || v > 9)) return 0;
+    if (puzzle.length != 81 || puzzle.any((v) => v < 0 || v > 9)) {
+      return 0;
+    }
     final grid = [...puzzle];
     for (var i = 0; i < 81; i++) {
       final v = grid[i];
-      if (v == 0) continue;
+      if (v == 0) {
+        continue;
+      }
       grid[i] = 0;
       final ok = candidates(grid, i).contains(v);
       grid[i] = v;
-      if (!ok) return 0;
+      if (!ok) {
+        return 0;
+      }
     }
     var solutions = 0;
     void solve() {
-      if (solutions >= limit) return;
+      if (solutions >= limit) {
+        return;
+      }
       int best = -1;
       Set<int>? options;
       for (var i = 0; i < 81; i++) {
-        if (grid[i] != 0) continue;
+        if (grid[i] != 0) {
+          continue;
+        }
         final available = candidates(grid, i);
-        if (available.isEmpty) return;
+        if (available.isEmpty) {
+          return;
+        }
         if (options == null || available.length < options.length) {
           best = i;
           options = available;
-          if (available.length == 1) break;
+          if (available.length == 1) {
+            break;
+          }
         }
       }
       if (best < 0) {
@@ -122,7 +138,9 @@ class SudokuEngine extends ArcadeEngine {
         grid[best] = n;
         solve();
         grid[best] = 0;
-        if (solutions >= limit) return;
+        if (solutions >= limit) {
+          return;
+        }
       }
     }
 
@@ -132,13 +150,18 @@ class SudokuEngine extends ArcadeEngine {
 
   bool conflict(int i) {
     final v = cells[i];
-    if (v == 0) return false;
+    if (v == 0) {
+      return false;
+    }
     for (var j = 0; j < 81; j++) {
-      if (j == i || cells[j] != v) continue;
+      if (j == i || cells[j] != v) {
+        continue;
+      }
       if (i ~/ 9 == j ~/ 9 ||
           i % 9 == j % 9 ||
-          ((i ~/ 9) ~/ 3 == (j ~/ 9) ~/ 3 && (i % 9) ~/ 3 == (j % 9) ~/ 3))
+          ((i ~/ 9) ~/ 3 == (j ~/ 9) ~/ 3 && (i % 9) ~/ 3 == (j % 9) ~/ 3)) {
         return true;
+      }
     }
     return false;
   }
@@ -146,13 +169,17 @@ class SudokuEngine extends ArcadeEngine {
   Rect cell(int i) => PixelArt.cell(i ~/ 9, i % 9, 9, 9, inset: 0.55);
   @override
   void tap(Offset p) {
-    if (finished || p.dx < 0 || p.dx >= 100 || p.dy < 0 || p.dy >= 100) return;
+    if (finished || p.dx < 0 || p.dx >= 100 || p.dy < 0 || p.dy >= 100) {
+      return;
+    }
     selected = (p.dy * 9 / 100).floor() * 9 + (p.dx * 9 / 100).floor();
   }
 
   @override
   void command(String label) {
-    if (finished) return;
+    if (finished) {
+      return;
+    }
     if (label.startsWith('Difficulty:') && moves == 0) {
       difficulty = (difficulty + 1) % 3;
       reset();
@@ -166,10 +193,13 @@ class SudokuEngine extends ArcadeEngine {
       }
       return;
     }
-    if (selected < 0 || givens[selected] != 0) return;
-    final value = label == 'Erase' ? 0 : int.tryParse(label);
-    if (value == null || value < 0 || value > 9 || cells[selected] == value)
+    if (selected < 0 || givens[selected] != 0) {
       return;
+    }
+    final value = label == 'Erase' ? 0 : int.tryParse(label);
+    if (value == null || value < 0 || value > 9 || cells[selected] == value) {
+      return;
+    }
     _undo.add((selected, cells[selected]));
     cells[selected] = value;
     moves++;
@@ -204,7 +234,7 @@ class SudokuEngine extends ArcadeEngine {
                   ? const Color(0xFF183342)
                   : const Color(0xFF233E50)),
       );
-      if (selected == i)
+      if (selected == i) {
         c.drawRect(
           r.deflate(.4),
           Paint()
@@ -212,7 +242,8 @@ class SudokuEngine extends ArcadeEngine {
             ..style = PaintingStyle.stroke
             ..strokeWidth = .7,
         );
-      if (cells[i] != 0)
+      }
+      if (cells[i] != 0) {
         PixelArt.label(
           c,
           '${cells[i]}',
@@ -224,6 +255,7 @@ class SudokuEngine extends ArcadeEngine {
               ? const Color(0xFFFFE1A4)
               : Colors.white,
         );
+      }
     }
     for (var i = 1; i <= 2; i++) {
       final p = i * 100 / 3;
@@ -257,7 +289,9 @@ class SudokuEngine extends ArcadeEngine {
   bool restore(String data) {
     try {
       final m = jsonDecode(data) as Map<String, dynamic>;
-      if (m['v'] != 1) return false;
+      if (m['v'] != 1) {
+        return false;
+      }
       final g = List<int>.from(m['givens']),
           b = List<int>.from(m['cells']),
           s = List<int>.from(m['solution']);
@@ -271,11 +305,17 @@ class SudokuEngine extends ArcadeEngine {
           d > 2 ||
           n < 0 ||
           s.contains(0) ||
-          countSolutions(s) != 1)
+          countSolutions(s) != 1) {
         return false;
-      for (var i = 0; i < 81; i++)
-        if (g[i] != 0 && (g[i] != b[i] || g[i] != s[i])) return false;
-      if (countSolutions(g) != 1) return false;
+      }
+      for (var i = 0; i < 81; i++) {
+        if (g[i] != 0 && (g[i] != b[i] || g[i] != s[i])) {
+          return false;
+        }
+      }
+      if (countSolutions(g) != 1) {
+        return false;
+      }
       givens = g;
       cells = b;
       solution = s;
