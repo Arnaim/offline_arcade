@@ -112,12 +112,7 @@ jobs:
           arch: x86_64
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: |
-            if [ "${{ steps.apk.outputs.signed }}" = true ]; then
-              python3 scripts/android_release_smoke.py upgrade "$RUNNER_TEMP/arcade-qa.apk" "$RUNNER_TEMP/arcade-v2.apk"
-            else
-              python3 scripts/android_release_smoke.py fresh "$RUNNER_TEMP/arcade-qa.apk"
-            fi
+          script: python3 scripts/android_release_smoke.py ${{ steps.apk.outputs.signed == 'true' && 'upgrade' || 'fresh' }} "$RUNNER_TEMP/arcade-qa.apk" "$RUNNER_TEMP/arcade-v2.apk"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

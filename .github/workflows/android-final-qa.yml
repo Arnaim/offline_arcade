@@ -1,0 +1,54 @@
+name: Android 3.0 final artifact QA
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/android-final-qa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  fresh-install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          name: offline-arcade-android-3.0.0-unsigned
+          run-id: 52501575009
+          github-token: ${{ github.token }}
+          path: compiled
+      - name: Verify exact original artifact and make disposable QA copy
+        run: |
+          set -euo pipefail
+          (cd compiled && sha256sum -c SHA256SUMS.txt)
+          tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          dir="$(mktemp -d "$RUNNER_TEMP/arcade-qa.XXXXXX")"
+          trap 'rm -rf "$dir"' EXIT
+          keytool -genkeypair -keystore "$dir/qa.p12" -storetype PKCS12 -alias local-qa -keyalg RSA -keysize 2048 -validity 2 -dname 'CN=Disposable emulator QA' -storepass android -keypass android
+          "$tools/apksigner" sign --ks "$dir/qa.p12" --ks-type PKCS12 --ks-key-alias local-qa --ks-pass pass:android --key-pass pass:android --v4-signing-enabled false --out "$RUNNER_TEMP/arcade-qa.apk" compiled/offline-arcade-3.0.0-unsigned.apk
+      - name: Enable KVM acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run fresh offline emulator acceptance without recompiling the APK
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: default
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: python3 scripts/android_release_smoke.py fresh "$RUNNER_TEMP/arcade-qa.apk"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: offline-arcade-android-3.0-final-qa
+          path: device-qa/
+          if-no-files-found: ignore
