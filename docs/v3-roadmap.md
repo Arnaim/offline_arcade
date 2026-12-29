@@ -1,6 +1,6 @@
 # Offline Arcade 3.0 roadmap
 
-Target: 51 offline games (the existing 19 plus 32 additions, including Color Clash at M2). Implement one
+Target after M7 catalogue audit: 50 playable offline games (the existing 19 plus 31 active additions, including Color Clash at M2). Crazy Eights remains archived for historical records. Implement one
 milestone at a time, keep the production app and its signing lineage intact.
 
 | Milestone | Scope |
@@ -73,3 +73,9 @@ Four solo offline sports games; 44 total. Bowling uses a timed power meter, lane
 ## M6 implementation notes
 
 Three offline racing games; 47 total. Circuit Racing offers three laps against three local CPU racers, automatic throttle, held steering, boost and brake, inside/outside lines, contact penalties and finishing rank (no online race). Highway Dodge is a three-lane endless survival mode with progressively faster traffic, free lanes per spawn wave, three hull points, tap/swipe/buttons and distance plus pass scoring. Retro 3D Racing is a lightweight pseudo-3D time trial with three checkpoints, road curves that push the car outward, traffic, turbo, braking, three scenery palettes and a countdown extended by checkpoint crossings. The renderer uses a bounded 36-strip perspective projection and local canvas artwork, not a 3D engine or downloaded content. Automated projection, interaction, collisions, save/restore, finishing conditions and small-screen layout checks; actual low-end phone FPS/device tests deferred to M8 since no physical device is available. No package builds until M8.
+
+## M7 catalogue audit and implementation
+
+Review of all 47 entries against their actual play loops: Crazy Eights and Color Clash both use rank/suit or number/color matching, wild selection, draw-and-pass and empty-hand victory. Color Clash offers richer skip/reverse/draw-card decisions and is the requested UNO-style game. Archive Crazy Eights from new play/browse, retain its rules, tests, historical ID, stats and art slot. Keep all 19 shipped v2 games. Retain Memory Grid (pattern recall), Memory Cards (pair matching), Simon Says (sequence recall); Pong (paddle/ball rally), Air Hockey (free-moving mallet/puck), Brick Breaker (level clearing); Ludo (four-token race), Snakes & Ladders (single-token luck), Connect Four (gravity), Tic-Tac-Toe (placement); all three racing games (lap competition, endless dodge, perspective time trial). Their inputs and objectives differ sufficiently. Keep 10 Second Challenge as a randomized microgame compilation, not a substitute for full-length games.
+
+Four additions bring the playable total to 50. Target Range is a 45-second abstract neon target score attack with three waves and streak bonuses, not a realistic weapon simulation. Retro Maze FPS is a first-person grid maze with three levels, 64 bounded wall rays, depth-clipped drone sprites, handheld controls, fictional pulses and a minimap. Alien Survival is a 75-second full-arena swarm game with auto-pulses, crystal upgrades and dash; unlike Space Shooter, play is free-directional with enemies pursuing from all sides. Dungeon Crawler uses three turn-based grid floors, keys, potion healing, treasure, power upgrades and monster turns, unlike Maze Escape's real-time navigation alone. No network or new multiplayer. Device verification is deferred to M8; package builds only at final milestone.

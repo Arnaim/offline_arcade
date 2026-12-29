@@ -83,6 +83,10 @@ abstract final class AppColors {
     Color(0xFFFFCB59), // Circuit Racing
     Color(0xFF67E8F9), // Highway Dodge
     Color(0xFFF084C8), // Retro 3D Racing
+    Color(0xFFFFCB59), // Target Range
+    Color(0xFF67E8F9), // Retro Maze FPS
+    Color(0xFF86EFAC), // Alien Survival
+    Color(0xFFE6B54D), // Dungeon Crawler
   ];
 
   /// Accent for a game at [index] in the registry (wraps safely).

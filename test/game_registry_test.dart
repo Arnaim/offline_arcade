@@ -4,8 +4,8 @@ import 'package:offline_games/games/game_registry.dart';
 
 void main() {
   group('gameRegistry', () {
-    test('contains all forty-seven games with unique ids', () {
-      expect(gameRegistry.length, 47);
+    test('contains all fifty playable games with unique ids', () {
+      expect(gameRegistry.length, 50);
       final ids = gameRegistry.map((g) => g.id).toSet();
       expect(ids.length, gameRegistry.length);
       expect(legacyGames.map((g)=>g.id), [
@@ -13,7 +13,7 @@ void main() {
         'connect','quick_math','pattern','number_merge','ten_second','snake',
         'block_puzzle','brick_breaker','minesweeper','color_sort','bubble_shooter',
         'simon_says','maze_escape','tower_stack']);
-      expect(ids, containsAll(['sudoku','nonogram','solitaire','connect_four','reversi','ludo','snakes_ladders','chess','checkers','tic_tac_toe','color_clash','hearts','crazy_eights','memory_cards','pong','air_hockey','endless_runner','platformer','tower_defense','space_shooter','rhythm_tap','bowling','mini_golf','darts','penalty_shootout','circuit_racing','highway_dodge','retro_3d_racing']));
+      expect(ids, containsAll(['sudoku','nonogram','solitaire','connect_four','reversi','ludo','snakes_ladders','chess','checkers','tic_tac_toe','color_clash','hearts','memory_cards','pong','air_hockey','endless_runner','platformer','tower_defense','space_shooter','rhythm_tap','bowling','mini_golf','darts','penalty_shootout','circuit_racing','highway_dodge','retro_3d_racing','target_range','retro_maze_fps','alien_survival','dungeon_crawler']));
     });
 
     test('every entry is complete', () {
@@ -51,7 +51,16 @@ void main() {
       expect(browseGames(category: GameCategory.reflex, query: 'snake').single.id, 'snake');
       expect(browseGames(category: GameCategory.logic, query: 'snake'), isEmpty);
       expect(browseGames(query: 'unknown title'), isEmpty);
-      expect(browseGames().length, 47);
+      expect(browseGames().length, 50);
+    });
+
+    test('retire overlapping standalone Crazy Eights without breaking historical IDs or art order', () {
+      expect(gameRegistry.map((g)=>g.id), isNot(contains('crazy_eights')));
+      expect(browseGames(query: 'crazy eights'), isEmpty);
+      expect(gameById('crazy_eights')?.title, 'Crazy Eights');
+      expect(gameArtIndex('crazy_eights'), 31);
+      expect(gameArtIndex('memory_cards'), 32);
+      expect(gameArtIndex('retro_3d_racing'), 46);
     });
 
     test('gameById finds entries and misses unknown ids', () {

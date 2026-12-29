@@ -34,6 +34,10 @@ import 'sports/penalty_shootout.dart';
 import 'racing/circuit_racing.dart';
 import 'racing/highway_dodge.dart';
 import 'racing/retro_3d_racing.dart';
+import 'adventure/target_range.dart';
+import 'adventure/retro_maze_fps.dart';
+import 'adventure/alien_survival.dart';
+import 'adventure/dungeon_crawler.dart';
 import 'action/endless_runner.dart';
 import 'action/platformer.dart';
 import 'action/tower_defense.dart';
@@ -52,7 +56,7 @@ import 'ten_second/ten_second_screen.dart';
 
 /// The full collection of games. The home screen, stats and settings all read
 /// from this single list — adding a game means adding one entry here.
-final List<GameDefinition> gameRegistry = [
+final List<GameDefinition> _allGameDefinitions = [
   GameDefinition(
     id: ReactionScreen.gameId,
     title: 'Reaction',
@@ -339,11 +343,39 @@ final List<GameDefinition> gameRegistry = [
     icon: Icons.speed, category: GameCategory.racing, difficulty: GameDifficulty.medium,
     instruction: 'Steer through curves, turbo past traffic and cross checkpoints.', builder: (_) => ArcadeScreen(create: Retro3DRacingEngine.new),
   ),
+  GameDefinition(
+    id: 'target_range', title: 'Target Range', description: 'Tap glowing targets in a three-wave score attack.',
+    icon: Icons.adjust, category: GameCategory.reflex, difficulty: GameDifficulty.medium,
+    instruction: 'Tap targets before they vanish and build a combo.', builder: (_) => ArcadeScreen(create: TargetRangeEngine.new),
+  ),
+  GameDefinition(
+    id: 'retro_maze_fps', title: 'Retro Maze FPS', description: 'Explore three lightweight first-person sci-fi mazes.',
+    icon: Icons.view_in_ar, category: GameCategory.action, difficulty: GameDifficulty.medium,
+    instruction: 'Steer, pulse drones and reach the glowing exit.', builder: (_) => ArcadeScreen(create: RetroMazeFpsEngine.new),
+  ),
+  GameDefinition(
+    id: 'alien_survival', title: 'Alien Survival', description: 'Survive a 75-second arena swarm with crystal upgrades.',
+    icon: Icons.public, category: GameCategory.action, difficulty: GameDifficulty.medium,
+    instruction: 'Drag to move; repel aliens, collect crystals and upgrade.', builder: (_) => ArcadeScreen(create: AlienSurvivalEngine.new),
+  ),
+  GameDefinition(
+    id: 'dungeon_crawler', title: 'Dungeon Crawler', description: 'Three turn-based dungeons with monsters, potions and treasure.',
+    icon: Icons.castle, category: GameCategory.adventure, difficulty: GameDifficulty.medium,
+    instruction: 'Move one tile at a time, battle monsters and find keys.', builder: (_) => ArcadeScreen(create: DungeonCrawlerEngine.new),
+  ),
 ];
+
+// Preserve IDs and original artwork order for archived records. Crazy Eights
+// overlaps with the richer Color Clash; omit only from the playable catalogue.
+const retiredGameIds = {'crazy_eights'};
+final List<GameDefinition> gameRegistry = List.unmodifiable(
+  _allGameDefinitions.where((game) => !retiredGameIds.contains(game.id)),
+);
+int gameArtIndex(String id) => _allGameDefinitions.indexWhere((game) => game.id == id);
 
 /// Looks up a game by its stable id (used by statistics / settings).
 GameDefinition? gameById(String id) {
-  for (final game in gameRegistry) {
+  for (final game in _allGameDefinitions) {
     if (game.id == id) return game;
   }
   return null;

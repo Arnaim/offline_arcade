@@ -86,3 +86,18 @@ Kenney [Racing Pack](https://kenney.nl/assets/racing-pack) (CC0 license supplied
 - `PNG/Cars/car_black_2.png`: `649648f72a17eb13173391a6f3ca93f855c3361f23008fd8d0d8d340e2cab3fa`
 
 For Retro 3D Racing, checked Kenney's [Car Kit](https://kenney-assets.itch.io/car-kit), expressly CC0 but actual 3D meshes unnecessary; [Pay 'n' Sprite free rear-view sports car](https://patricio449.itch.io/free-pixel-sport-car-asset-2) permits commercial use but restricts resale on asset stores and provides a layered 128-pixel pack. Use original unbranded rear-view geometry instead, aligned to projected collision width. Circuit, highway, perspective road, curbs, scenery, skyline and HUD are original local geometry. No imported audio.
+
+## M7 adventure and arcade art
+
+Pixel-boy / Sparklin Labs [Superpowers Asset Packs](https://github.com/sparklinlabs/superpowers-asset-packs/tree/e8674a03ab4456802f71f848c4df79eccca23f7a) explicitly CC0 for commercial games. Retrieved and inspected only visual sprites: robot head/body and cursor for the sci-fi maze / arena; goblin, skeleton, cyclop, chest, first red potion frame and coin for dungeon. Transparent sprites encoded locally in `adventure_sprites.dart` (CC0, no runtime fetching). Kenney [Tiny Dungeon](https://kenney-assets.itch.io/tiny-dungeon), [Pixel Shmup](https://kenney-assets.itch.io/pixel-shmup) and [Blaster Kit](https://kenney-assets.itch.io/blaster-kit) are also creator-confirmed CC0; original neon circle geometry aligns Target Range hit areas exactly, and no 3D models or weapon artwork are needed for the sci-fi games.
+
+Source PNG SHA-256:
+- `top-down-shooter/characters/robot/head.png`: `935fde27566d9b256d16cd54bd67bd534ff66233d28a684822686a9cd1da3bad`
+- `top-down-shooter/characters/robot/body.png`: `de0902cc6eeee2139ce8ff3538faf742fc91c1cd337d9c090c445be289ecb3f0`
+- `top-down-shooter/hud/cursor.png`: `4913a11ead5edbcc707b29523b8c88780ebce9f5573999e1f445d9fc187db084`
+- `medieval-fantasy/monsters/goblin.png`: `306ff97147da520386d1d1563dccf00194e7394f75cb6d5d0af84e6b8110e0e7`
+- `medieval-fantasy/monsters/skeleton.png`: `76357139e83ddec54c629ee30c2ce70c5fbc5b8c4058b6fa70e4c65742cc6617`
+- `medieval-fantasy/monsters/cyclop.png`: `de72ad2b94ab90f1df7b15792d3d846c60c19fc1c6c72c029de50e46db3e9a67`
+- `medieval-fantasy/items/food-&-potion/potion.png`: `c63c27e8d4b8770fdc3374990bb07e0c0b1789acb726a60dd22fa9f1c8277012`
+- `medieval-fantasy/items/gold-chest-close.png`: `c0ced82a649ee192fa906ab6140c2397a8450db2e87a5bc0cd1b4c73c56ffeab`
+- `medieval-fantasy/items/gold-&-gem/coin.png`: `4e504b230a9de25df74cb6d541539fa594e7c92f70570d88cbbe776e46aa99b9`
